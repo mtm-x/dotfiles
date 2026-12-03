@@ -95,7 +95,7 @@ install_packages() {
         ttf-cascadia-code-nerd ttf-jetbrains-mono-nerd noto-fonts-cjk
     )
     local aur_pkgs=(
-        swww clipse wlogout tty-clock bluetui sioyek
+        swww clipse wlogout tty-clock bluetui sioyek quickshell
     )
 
     log_info "Installing official Arch packages..."
@@ -131,6 +131,7 @@ deploy_dir "$SCRIPT_DIR/config/clipse"           "$HOME/.config/clipse"         
 deploy_dir "$SCRIPT_DIR/config/yazi"             "$HOME/.config/yazi"             "Yazi"
 deploy_dir "$SCRIPT_DIR/config/sioyek"           "$HOME/.config/sioyek"           "Sioyek"
 deploy_dir "$SCRIPT_DIR/config/wlogout"          "$HOME/.config/wlogout"          "Wlogout"
+deploy_dir "$SCRIPT_DIR/config/quickshell"       "$HOME/.config/quickshell"       "Quickshell switcher"
 deploy_dir "$SCRIPT_DIR/config/personal_scripts" "$HOME/.config/personal_scripts" "Personal scripts"
 
 # Ensure scripts are executable and sync setwall.sh to ~/.local/bin

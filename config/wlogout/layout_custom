@@ -1,6 +1,6 @@
 {
     "label" : "lock",
-    "action" : "sh -c 'if [ -x ~/.local/share/quickshell-lockscreen/lock.sh ]; then ~/.local/share/quickshell-lockscreen/lock.sh; else hyprlock; fi'",
+    "action" : "pidof hyprlock || hyprlock",
     "text" : "LOCK",
     "keybind" : "l"
 }

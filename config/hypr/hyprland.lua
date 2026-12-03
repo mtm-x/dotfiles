@@ -28,6 +28,7 @@ local browser  = "zen-browser"
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("swaync")
+    hl.exec_cmd("qs -c switcher -d")
     hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
     hl.exec_cmd("clipse --listen")
     hl.exec_cmd("kitty --class cliamp --title cliamp -e cliamp --low-power")
@@ -237,13 +238,47 @@ hl.bind(MOD .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, descripti
 hl.bind(MOD .. " + SHIFT + Z", hl.dsp.window.drag(),   { mouse = true, description = "Hold to move window" })
 hl.bind(MOD .. " + SHIFT + X", hl.dsp.window.resize(), { mouse = true, description = "Hold to resize window" })
 
--- Custom Shell (Rofi, SwayNC, Waybar, Lock, Logout)
+-- Custom Shell (Rofi, SwayNC, Waybar, Quickshell Switcher, Lock, Logout)
 hl.bind(MOD .. " + A",         hl.dsp.exec_cmd("pkill -x rofi || rofi -show drun"),                                                       { description = "Application launcher" })
-hl.bind(MOD .. " + TAB",       hl.dsp.exec_cmd("pkill -x rofi || rofi -show window"),                                                     { description = "Window switcher" })
-hl.bind(MOD .. " + N",         hl.dsp.exec_cmd("swaync-client -t -sw"),                                                                   { description = "Control center & notifications" })
+hl.bind(MOD .. " + N",         hl.dsp.exec_cmd("swaync-client -t -sw"),                                                                   { description = "Notifications drawer" })
 hl.bind(MOD .. " + Z",         hl.dsp.exec_cmd("killall -SIGUSR1 waybar"),                                                                { description = "Toggle Waybar" })
-hl.bind(MOD .. " + L",         hl.dsp.exec_cmd("if [ -x ~/.local/share/quickshell-lockscreen/lock.sh ]; then ~/.local/share/quickshell-lockscreen/lock.sh; else hyprlock; fi"), { description = "Lock screen" })
+hl.bind(MOD .. " + L",         hl.dsp.exec_cmd("pidof hyprlock || hyprlock"),                                                             { description = "Lock screen" })
 hl.bind("CTRL + ALT + Delete", hl.dsp.exec_cmd(home .. "/.config/wlogout/logout-simple.sh"),                                              { description = "Logout menu" })
+
+-- Live-preview window/workspace switcher: hold SUPER, tap TAB/SHIFT+TAB, release SUPER to switch
+hl.bind(MOD .. " + TAB", function()
+    hl.exec_cmd("qs -c switcher ipc call switcher next")
+    hl.dispatch(hl.dsp.submap("switcher"))
+end, { description = "Live window switcher" })
+
+hl.bind(MOD .. " + SHIFT + TAB", function()
+    hl.exec_cmd("qs -c switcher ipc call switcher prev")
+    hl.dispatch(hl.dsp.submap("switcher"))
+end, { description = "Live window switcher (reverse)" })
+
+hl.define_submap("switcher", function()
+    local function commit_switcher()
+        hl.exec_cmd("qs -c switcher ipc call switcher commit")
+        hl.dispatch(hl.dsp.submap("reset"))
+    end
+    local function cancel_switcher()
+        hl.exec_cmd("qs -c switcher ipc call switcher cancel")
+        hl.dispatch(hl.dsp.submap("reset"))
+    end
+
+    hl.bind(MOD .. " + TAB",         hl.dsp.exec_cmd("qs -c switcher ipc call switcher next"))
+    hl.bind(MOD .. " + SHIFT + TAB", hl.dsp.exec_cmd("qs -c switcher ipc call switcher prev"))
+    hl.bind("TAB",                   hl.dsp.exec_cmd("qs -c switcher ipc call switcher next"))
+    hl.bind("SHIFT + TAB",           hl.dsp.exec_cmd("qs -c switcher ipc call switcher prev"))
+    hl.bind("Right",                 hl.dsp.exec_cmd("qs -c switcher ipc call switcher next"))
+    hl.bind("Left",                  hl.dsp.exec_cmd("qs -c switcher ipc call switcher prev"))
+    hl.bind("Return",                commit_switcher)
+    hl.bind("Escape",                cancel_switcher)
+    hl.bind(MOD .. " + Super_L",     commit_switcher, { release = true })
+    hl.bind("Super_L",               commit_switcher, { release = true })
+    hl.bind(MOD .. " + Super_R",     commit_switcher, { release = true })
+    hl.bind("Super_R",               commit_switcher, { release = true })
+end)
 
 -- Apps
 hl.bind(MOD .. " + T",         hl.dsp.exec_cmd(terminal),                                            { description = "Terminal" })
@@ -344,6 +379,14 @@ hl.layer_rule({
     blur         = true,
     ignore_alpha = 0.2,
     animation    = "slide right",
+})
+
+hl.layer_rule({
+    name         = "quickshell-switcher",
+    match        = { namespace = "^quickshell-switcher$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+    animation    = "popin 92%",
 })
 
 hl.layer_rule({
