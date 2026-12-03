@@ -4,11 +4,11 @@
 
 local home = os.getenv("HOME") or ""
 
--- Palette (change ACCENT here to re-theme borders instantly)
+-- Palette (Sumi-Ink & Crimson UI accents + Stealth Glass window borders)
 local ACCENT          = "rgba(dc2626ee)" -- Crimson / Vermilion Ink
-local ACCENT_SOFT     = "rgba(ece7dfaa)" -- Bone White slash
 local ACCENT_DEEP     = "rgba(991b1bcc)" -- Deep Blood Ink
-local INACTIVE_BORDER = "rgba(242329cc)" -- Iron Hairline
+local ACTIVE_BORDER   = "rgba(ece7df6e)" -- Frosted Pearl Glass
+local INACTIVE_BORDER = "rgba(ffffff18)" -- Subtle Glass Hairline
 
 ------------------
 ---- MONITORS ----
@@ -53,14 +53,14 @@ hl.config({
         allow_tearing    = false,
         layout           = "dwindle",
         col = {
-            active_border   = { colors = { ACCENT, ACCENT_SOFT, ACCENT_DEEP }, angle = 45 },
+            active_border   = ACTIVE_BORDER,
             inactive_border = INACTIVE_BORDER,
         },
     },
 
     group = {
         col = {
-            border_active          = { colors = { ACCENT, ACCENT_SOFT }, angle = 45 },
+            border_active          = ACTIVE_BORDER,
             border_inactive        = INACTIVE_BORDER,
             border_locked_active   = { colors = { ACCENT_DEEP, ACCENT }, angle = 45 },
             border_locked_inactive = INACTIVE_BORDER,
