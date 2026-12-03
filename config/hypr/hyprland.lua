@@ -240,7 +240,7 @@ hl.bind(MOD .. " + SHIFT + X", hl.dsp.window.resize(), { mouse = true, descripti
 -- Custom Shell (Rofi, SwayNC, Waybar, Quickshell Switcher, Lock, Logout)
 hl.bind(MOD .. " + A",         hl.dsp.exec_cmd("pkill -x rofi || rofi -show drun"),                                                       { description = "Application launcher" })
 hl.bind(MOD .. " + N",         hl.dsp.exec_cmd("swaync-client -t -sw"),                                                                   { description = "Notifications drawer" })
-hl.bind(MOD .. " + Z",         hl.dsp.exec_cmd("killall -SIGUSR1 waybar"),                                                                { description = "Toggle Waybar" })
+hl.bind(MOD .. " + Z",         hl.dsp.exec_cmd("pkill -SIGUSR1 -x waybar || waybar"),                                                    { description = "Toggle Waybar" })
 hl.bind(MOD .. " + L",         hl.dsp.exec_cmd("pidof hyprlock || hyprlock"),                                                             { description = "Lock screen" })
 hl.bind("CTRL + ALT + Delete", hl.dsp.exec_cmd(home .. "/.config/wlogout/logout-simple.sh"),                                              { description = "Logout menu" })
 
@@ -409,6 +409,12 @@ hl.layer_rule({
     blur         = true,
     ignore_alpha = 0.2,
     animation    = "slide right",
+})
+
+hl.layer_rule({
+    name    = "selection-no-anim",
+    match   = { namespace = "^selection$" },
+    no_anim = true,
 })
 
 hl.layer_rule({
