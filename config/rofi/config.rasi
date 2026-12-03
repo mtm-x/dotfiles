@@ -1,0 +1,20 @@
+configuration {
+    modi:                        "drun,window,run";
+    show-icons:                  true;
+    icon-theme:                  "Tela-circle-grey";
+    display-drun:                "ひらく";
+    display-window:              "まど";
+    display-run:                 "じっこう";
+    drun-display-format:         "{name}";
+    window-format:               "{w}  {c} — {t}";
+    font:                        "CaskaydiaCove Nerd Font 11";
+    terminal:                    "kitty";
+    matching:                    "fuzzy";
+    sort:                        true;
+    sorting-method:              "fzf";
+    hover-select:                true;
+    me-select-entry:             "";
+    me-accept-entry:             "MousePrimary";
+}
+
+@theme "~/.config/rofi/theme.rasi"

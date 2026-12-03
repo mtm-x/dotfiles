@@ -1,0 +1,488 @@
+-- Custom Standalone Hyprland 0.57+ Lua Configuration
+-- Theme: Sumi-Ink (墨) & Crimson (紅) — fast, lightweight, Japanese editorial aesthetic
+-- Swap the accent color below in one place whenever you want a new vibe.
+
+local home = os.getenv("HOME") or ""
+
+-- Palette (change ACCENT here to re-theme borders instantly)
+local ACCENT          = "rgba(dc2626ee)" -- Crimson / Vermilion Ink
+local ACCENT_SOFT     = "rgba(ece7dfaa)" -- Bone White slash
+local ACCENT_DEEP     = "rgba(991b1bcc)" -- Deep Blood Ink
+local INACTIVE_BORDER = "rgba(242329cc)" -- Iron Hairline
+
+------------------
+---- MONITORS ----
+------------------
+require("monitors")
+
+---------------------
+---- MY PROGRAMS ----
+---------------------
+local terminal = "kitty"
+local explorer = "yazi"
+local browser  = "zen-browser"
+
+-------------------
+---- AUTOSTART ----
+-------------------
+hl.on("hyprland.start", function()
+    hl.exec_cmd("waybar")
+    hl.exec_cmd("swaync")
+    hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
+    hl.exec_cmd("clipse --listen")
+    hl.exec_cmd("kitty --class cliamp --title cliamp -e cliamp --low-power")
+    hl.exec_cmd(home .. "/.config/personal_scripts/setwall.sh --restore")
+end)
+
+-------------------------------
+---- ENVIRONMENT VARIABLES ----
+-------------------------------
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+
+-----------------------
+---- LOOK AND FEEL ----
+-----------------------
+hl.config({
+    general = {
+        gaps_in          = 5,
+        gaps_out         = 10,
+        border_size      = 2,
+        resize_on_border = true,
+        allow_tearing    = false,
+        layout           = "dwindle",
+        col = {
+            active_border   = { colors = { ACCENT, ACCENT_SOFT, ACCENT_DEEP }, angle = 45 },
+            inactive_border = INACTIVE_BORDER,
+        },
+    },
+
+    group = {
+        col = {
+            border_active          = { colors = { ACCENT, ACCENT_SOFT }, angle = 45 },
+            border_inactive        = INACTIVE_BORDER,
+            border_locked_active   = { colors = { ACCENT_DEEP, ACCENT }, angle = 45 },
+            border_locked_inactive = INACTIVE_BORDER,
+        },
+        groupbar = {
+            enabled          = true,
+            render_titles    = false,
+            gradients        = false,
+            keep_upper_gap   = false,
+            height           = 1,
+            indicator_height = 3,
+            indicator_gap    = 0,
+            gaps_in          = 3,
+            gaps_out         = 2,
+            rounding         = 2,
+            col = {
+                active          = ACCENT,
+                inactive        = INACTIVE_BORDER,
+                locked_active   = ACCENT_DEEP,
+                locked_inactive = INACTIVE_BORDER,
+            },
+        },
+    },
+
+    decoration = {
+        rounding         = 2,
+        rounding_power   = 2,
+        active_opacity   = 1.0,
+        inactive_opacity = 1.0,
+        shadow = {
+            enabled      = true,
+            range        = 16,
+            render_power = 3,
+            color        = "0x99000000",
+        },
+        blur = {
+            enabled           = true,
+            size              = 4,
+            passes            = 3,
+            new_optimizations = true,
+            ignore_opacity    = true,
+            xray              = false,
+            brightness        = 0.84,
+            vibrancy          = 0.14,
+        },
+    },
+
+    animations = {
+        enabled = true,
+    },
+
+    dwindle = {
+        preserve_split = true,
+    },
+
+    master = {
+        new_status = "master",
+    },
+
+    misc = {
+        force_default_wallpaper  = 0,
+        disable_hyprland_logo    = true,
+        disable_splash_rendering = true,
+    },
+
+    input = {
+        kb_layout    = "us",
+        follow_mouse = 1,
+        sensitivity  = 0,
+        touchpad = {
+            natural_scroll = true,
+            scroll_factor  = 0.5,
+        },
+    },
+})
+
+--------------------
+---- ANIMATIONS ----
+--------------------
+-- Fast, kinetic curves — instant response, smooth decelerated landing
+hl.curve("expoOut",   { type = "bezier", points = { { 0.16, 1.0 }, { 0.30, 1.0 }  } })
+hl.curve("windSlide", { type = "bezier", points = { { 0.22, 1.0 }, { 0.36, 1.0 }  } })
+hl.curve("overshot",  { type = "bezier", points = { { 0.05, 0.9 }, { 0.10, 1.05 } } })
+hl.curve("sharpOut",  { type = "bezier", points = { { 0.12, 0.9 }, { 0.25, 1.0 }  } })
+hl.curve("linear",    { type = "bezier", points = { { 0.0,  0.0 }, { 1.0,  1.0 }  } })
+
+hl.animation({ leaf = "global",           enabled = true, speed = 4.0, bezier = "expoOut" })
+hl.animation({ leaf = "border",           enabled = true, speed = 4.5, bezier = "expoOut" })
+hl.animation({ leaf = "windows",          enabled = true, speed = 3.2, bezier = "overshot",  style = "popin 82%" })
+hl.animation({ leaf = "windowsIn",        enabled = true, speed = 3.2, bezier = "overshot",  style = "popin 82%" })
+hl.animation({ leaf = "windowsOut",       enabled = true, speed = 2.4, bezier = "sharpOut",  style = "popin 86%" })
+hl.animation({ leaf = "windowsMove",      enabled = true, speed = 3.0, bezier = "expoOut" })
+hl.animation({ leaf = "fade",             enabled = true, speed = 2.6, bezier = "expoOut" })
+hl.animation({ leaf = "fadeIn",           enabled = true, speed = 2.4, bezier = "expoOut" })
+hl.animation({ leaf = "fadeOut",          enabled = true, speed = 2.0, bezier = "sharpOut" })
+hl.animation({ leaf = "layers",           enabled = true, speed = 3.0, bezier = "expoOut",   style = "slide" })
+hl.animation({ leaf = "layersIn",         enabled = true, speed = 3.0, bezier = "expoOut",   style = "slide" })
+hl.animation({ leaf = "layersOut",        enabled = true, speed = 2.2, bezier = "sharpOut",  style = "slide" })
+hl.animation({ leaf = "fadeLayersIn",     enabled = true, speed = 2.2, bezier = "expoOut" })
+hl.animation({ leaf = "fadeLayersOut",    enabled = true, speed = 1.8, bezier = "sharpOut" })
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 3.8, bezier = "windSlide", style = "slidefade 18%" })
+hl.animation({ leaf = "workspacesIn",     enabled = true, speed = 3.8, bezier = "windSlide", style = "slidefade 18%" })
+hl.animation({ leaf = "workspacesOut",    enabled = true, speed = 3.4, bezier = "windSlide", style = "slidefade 18%" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.4, bezier = "expoOut",   style = "slidevert" })
+hl.animation({ leaf = "zoomFactor",       enabled = true, speed = 5.0, bezier = "expoOut" })
+
+-- Touchpad gestures
+hl.gesture({
+    fingers   = 3,
+    direction = "horizontal",
+    action    = "workspace",
+})
+
+---------------------
+---- KEYBINDINGS ----
+---------------------
+local MOD = "SUPER"
+
+-- Helper: move floating window by pixels, or tiled window by direction
+local function move_window(dir, px)
+    local delta = {
+        left  = { -px, 0 },
+        right = {  px, 0 },
+        up    = { 0, -px },
+        down  = { 0,  px },
+    }
+    return function()
+        local win = hl.get_active_window()
+        if not win then return end
+        if win.floating then
+            hl.dispatch(hl.dsp.window.move({ x = delta[dir][1], y = delta[dir][2], relative = true }))
+        else
+            hl.dispatch(hl.dsp.window.move({ direction = dir }))
+        end
+    end
+end
+
+-- Window management
+hl.bind(MOD .. " + Q",         hl.dsp.window.close(),                      { description = "Close focused window" })
+hl.bind("ALT + F4",            hl.dsp.window.close(),                      { description = "Close focused window" })
+hl.bind(MOD .. " + ALT + F4",  hl.dsp.window.kill(),                       { description = "Kill focused window" })
+hl.bind(MOD .. " + Delete",    hl.dsp.exit(),                              { description = "Exit Hyprland session" })
+hl.bind(MOD .. " + W",         hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
+hl.bind(MOD .. " + G",         hl.dsp.group.toggle(),                      { description = "Toggle group" })
+hl.bind(MOD .. " + X",         hl.dsp.window.fullscreen(),                 { description = "Toggle fullscreen" })
+hl.bind(MOD .. " + SHIFT + F", hl.dsp.window.pin(),                        { description = "Toggle pin window" })
+hl.bind(MOD .. " + J",         hl.dsp.layout("togglesplit"),               { description = "Toggle split" })
+
+-- Group navigation
+hl.bind(MOD .. " + comma",  hl.dsp.group.prev(), { description = "Previous window in group" })
+hl.bind(MOD .. " + period", hl.dsp.group.next(), { description = "Next window in group" })
+
+-- Focus
+hl.bind(MOD .. " + Left",  hl.dsp.focus({ direction = "left" }),  { description = "Focus left" })
+hl.bind(MOD .. " + Right", hl.dsp.focus({ direction = "right" }), { description = "Focus right" })
+hl.bind(MOD .. " + Up",    hl.dsp.focus({ direction = "up" }),    { description = "Focus up" })
+hl.bind(MOD .. " + Down",  hl.dsp.focus({ direction = "down" }),  { description = "Focus down" })
+hl.bind("ALT + Tab",       hl.dsp.window.cycle_next(),            { description = "Cycle focus" })
+
+-- Resize active window
+hl.bind(MOD .. " + SHIFT + Right", hl.dsp.window.resize({ x =  30, y =   0, relative = true }), { repeating = true, description = "Resize right" })
+hl.bind(MOD .. " + SHIFT + Left",  hl.dsp.window.resize({ x = -30, y =   0, relative = true }), { repeating = true, description = "Resize left" })
+hl.bind(MOD .. " + SHIFT + Up",    hl.dsp.window.resize({ x =   0, y = -30, relative = true }), { repeating = true, description = "Resize up" })
+hl.bind(MOD .. " + SHIFT + Down",  hl.dsp.window.resize({ x =   0, y =  30, relative = true }), { repeating = true, description = "Resize down" })
+
+-- Move active window (floating pixels / tiled direction)
+hl.bind(MOD .. " + SHIFT + CTRL + Left",  move_window("left",  30), { repeating = true, description = "Move window left" })
+hl.bind(MOD .. " + SHIFT + CTRL + Right", move_window("right", 30), { repeating = true, description = "Move window right" })
+hl.bind(MOD .. " + SHIFT + CTRL + Up",    move_window("up",    30), { repeating = true, description = "Move window up" })
+hl.bind(MOD .. " + SHIFT + CTRL + Down",  move_window("down",  30), { repeating = true, description = "Move window down" })
+
+-- Mouse drag / resize
+hl.bind(MOD .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true, description = "Hold to move window" })
+hl.bind(MOD .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Hold to resize window" })
+hl.bind(MOD .. " + SHIFT + Z", hl.dsp.window.drag(),   { mouse = true, description = "Hold to move window" })
+hl.bind(MOD .. " + SHIFT + X", hl.dsp.window.resize(), { mouse = true, description = "Hold to resize window" })
+
+-- Custom Shell (Rofi, SwayNC, Waybar, Lock, Logout)
+hl.bind(MOD .. " + A",         hl.dsp.exec_cmd("pkill -x rofi || rofi -show drun"),                                                       { description = "Application launcher" })
+hl.bind(MOD .. " + TAB",       hl.dsp.exec_cmd("pkill -x rofi || rofi -show window"),                                                     { description = "Window switcher" })
+hl.bind(MOD .. " + N",         hl.dsp.exec_cmd("swaync-client -t -sw"),                                                                   { description = "Control center & notifications" })
+hl.bind(MOD .. " + Z",         hl.dsp.exec_cmd("killall -SIGUSR1 waybar"),                                                                { description = "Toggle Waybar" })
+hl.bind(MOD .. " + L",         hl.dsp.exec_cmd("if [ -x ~/.local/share/quickshell-lockscreen/lock.sh ]; then ~/.local/share/quickshell-lockscreen/lock.sh; else hyprlock; fi"), { description = "Lock screen" })
+hl.bind("CTRL + ALT + Delete", hl.dsp.exec_cmd(home .. "/.config/wlogout/logout-simple.sh"),                                              { description = "Logout menu" })
+
+-- Apps
+hl.bind(MOD .. " + T",         hl.dsp.exec_cmd(terminal),                                            { description = "Terminal" })
+hl.bind(MOD .. " + SHIFT + T", hl.dsp.exec_cmd("kitty --class floating-kitty"),                      { description = "Floating terminal" })
+hl.bind(MOD .. " + E",         hl.dsp.exec_cmd(terminal .. " -e " .. explorer),                      { description = "File explorer (yazi)" })
+hl.bind(MOD .. " + ALT + E",   hl.dsp.exec_cmd("thunar"),                                            { description = "File manager (thunar)" })
+hl.bind(MOD .. " + B",         hl.dsp.exec_cmd(browser),                                             { description = "Web browser" })
+hl.bind(MOD .. " + D",         hl.dsp.exec_cmd("discord"),                                           { description = "Discord" })
+hl.bind(MOD .. " + F",         hl.dsp.exec_cmd("sioyek"),                                            { description = "Sioyek PDF reader" })
+hl.bind(MOD .. " + V",         hl.dsp.exec_cmd("kitty --single-instance --class clipse clipse"),     { description = "Clipboard manager (clipse)" })
+hl.bind(MOD .. " + C",         hl.dsp.exec_cmd("kitty --class tty-clock-window tty-clock -c -C 7 -s"), { description = "Clock" })
+hl.bind(MOD .. " + SHIFT + B", hl.dsp.exec_cmd("kitty --class bluetui-window bluetui"),              { description = "Bluetooth (bluetui)" })
+hl.bind(MOD .. " + SHIFT + W", hl.dsp.exec_cmd("kitty yazi '" .. home .. "/Pictures/wallpapers'"),   { description = "Wallpapers in yazi" })
+hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("kitty -e sh -c 'command -v btop >/dev/null && exec btop || exec htop'"), { description = "System monitor" })
+
+-- Personal scripts & compositor profiles
+hl.bind(MOD .. " + SHIFT + N", hl.dsp.exec_cmd(home .. "/.config/personal_scripts/hypr-profile normal"), { description = "Normal compositor profile" })
+hl.bind(MOD .. " + SHIFT + C", hl.dsp.exec_cmd(home .. "/.config/personal_scripts/hypr-profile coding"), { description = "Coding compositor profile" })
+hl.bind(MOD .. " + SHIFT + D", hl.dsp.exec_cmd(home .. "/.config/personal_scripts/hide.sh"),             { description = "Hide/restore all windows" })
+
+-- Screenshots & color picker (grim + slurp + satty)
+hl.bind(MOD .. " + SHIFT + P", hl.dsp.exec_cmd("hyprpicker -an"),                                                                                                 { description = "Color picker" })
+hl.bind(MOD .. " + P",         hl.dsp.exec_cmd('grim -g "$(slurp)" - | satty --filename -'),                                                                      { description = "Snip screen (satty)" })
+hl.bind(MOD .. " + CTRL + P",  hl.dsp.exec_cmd('grim -g "$(slurp)" - | satty --filename -'),                                                                      { description = "Snip screen (satty)" })
+hl.bind(MOD .. " + ALT + P",   hl.dsp.exec_cmd('grim -g "$(slurp -o)" - | satty --filename -'),                                                                   { locked = true, description = "Capture monitor (satty)" })
+hl.bind("Print",               hl.dsp.exec_cmd('grim -o "$(hyprctl monitors -j | jq -r \'.[] | select(.focused) | .name\')" - | satty --filename -'),            { locked = true, description = "Capture focused monitor (satty)" })
+
+-- Audio & brightness (direct wpctl / brightnessctl — zero daemon overhead)
+hl.bind("F10",                   hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, description = "Toggle mute" })
+hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, description = "Toggle mute" })
+hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, description = "Toggle mic mute" })
+hl.bind("F11",                   hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true, description = "Volume down" })
+hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true, description = "Volume down" })
+hl.bind("F12",                   hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true, description = "Volume up" })
+hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true, description = "Volume up" })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true, description = "Brightness up" })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true, description = "Brightness down" })
+
+-- Media & cliamp
+hl.bind("XF86AudioPlay",          hl.dsp.exec_cmd("playerctl play-pause"),         { locked = true, description = "Play/pause media" })
+hl.bind("XF86AudioPause",         hl.dsp.exec_cmd("playerctl play-pause"),         { locked = true, description = "Play/pause media" })
+hl.bind("XF86AudioNext",          hl.dsp.exec_cmd("playerctl next"),               { locked = true, description = "Next track" })
+hl.bind("XF86AudioPrev",          hl.dsp.exec_cmd("playerctl previous"),           { locked = true, description = "Previous track" })
+hl.bind(MOD .. " + bracketright", hl.dsp.exec_cmd("playerctl -p cliamp next"),     { description = "Cliamp next" })
+hl.bind(MOD .. " + bracketleft",  hl.dsp.exec_cmd("playerctl -p cliamp previous"), { description = "Cliamp previous" })
+hl.bind(MOD .. " + Y",            hl.dsp.exec_cmd("playerctl -p cliamp play-pause"), { description = "Cliamp play/pause" })
+hl.bind(MOD .. " + M",            hl.dsp.workspace.toggle_special("cliamp"),       { description = "Toggle cliamp scratchpad" })
+
+-- Workspaces 1..10
+for i = 1, 10 do
+    local key = tostring(i % 10)
+    hl.bind(MOD .. " + " .. key,         hl.dsp.focus({ workspace = i }),                      { description = "Workspace " .. i })
+    hl.bind(MOD .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }),                { description = "Move to workspace " .. i })
+    hl.bind(MOD .. " + ALT + " .. key,   hl.dsp.window.move({ workspace = i, follow = false }), { description = "Move silently to workspace " .. i })
+end
+
+-- Relative & special workspaces
+hl.bind(MOD .. " + CTRL + Right",       hl.dsp.focus({ workspace = "r+1" }),                       { description = "Next relative workspace" })
+hl.bind(MOD .. " + CTRL + Left",        hl.dsp.focus({ workspace = "r-1" }),                       { description = "Previous relative workspace" })
+hl.bind(MOD .. " + CTRL + Down",        hl.dsp.focus({ workspace = "empty" }),                     { description = "Nearest empty workspace" })
+hl.bind(MOD .. " + CTRL + ALT + Right", hl.dsp.window.move({ workspace = "r+1" }),                 { description = "Move window to next workspace" })
+hl.bind(MOD .. " + CTRL + ALT + Left",  hl.dsp.window.move({ workspace = "r-1" }),                 { description = "Move window to prev workspace" })
+hl.bind(MOD .. " + mouse_down",         hl.dsp.focus({ workspace = "e+1" }),                       { description = "Scroll next workspace" })
+hl.bind(MOD .. " + mouse_up",           hl.dsp.focus({ workspace = "e-1" }),                       { description = "Scroll prev workspace" })
+hl.bind(MOD .. " + S",                  hl.dsp.workspace.toggle_special("scratchpad"),             { description = "Toggle scratchpad" })
+hl.bind(MOD .. " + SHIFT + S",          hl.dsp.window.move({ workspace = "special:scratchpad" }),  { description = "Move to scratchpad" })
+hl.bind(MOD .. " + ALT + S",            hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }), { description = "Move silently to scratchpad" })
+
+---------------------
+---- LAYER RULES ----
+---------------------
+hl.layer_rule({
+    name         = "waybar-blur",
+    match        = { namespace = "^waybar$" },
+    blur         = true,
+    ignore_alpha = 0.1,
+})
+
+hl.layer_rule({
+    name         = "rofi-blur-anim",
+    match        = { namespace = "^rofi$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+    animation    = "popin 88%",
+})
+
+hl.layer_rule({
+    name         = "swaync-control-center",
+    match        = { namespace = "^swaync-control-center$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+    animation    = "slide right",
+})
+
+hl.layer_rule({
+    name         = "swaync-notifications",
+    match        = { namespace = "^swaync-notification-window$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+    animation    = "slide right",
+})
+
+hl.layer_rule({
+    name  = "wlogout-blur",
+    match = { namespace = "^logout_dialog$" },
+    blur  = true,
+})
+
+----------------------
+---- WINDOW RULES ----
+----------------------
+hl.window_rule({
+    name           = "suppress-maximize-events",
+    match          = { class = ".*" },
+    suppress_event = "maximize",
+})
+
+hl.window_rule({
+    name  = "fix-xwayland-drags",
+    match = {
+        class      = "^$",
+        title      = "^$",
+        xwayland   = true,
+        float      = true,
+        fullscreen = false,
+        pin        = false,
+    },
+    no_focus = true,
+})
+
+-- Idle inhibit on fullscreen media & browsers
+hl.window_rule({
+    name         = "idle-inhibit-media",
+    match        = { class = "^(.*celluloid.*|.*mpv.*|.*vlc.*|.*[Ss]potify.*|.*LibreWolf.*|.*floorp.*|.*brave-browser.*|.*firefox.*|.*chromium.*|.*zen.*|.*vivaldi.*)$" },
+    idle_inhibit = "fullscreen",
+})
+
+-- Picture-in-Picture
+hl.window_rule({
+    name              = "picture-in-picture",
+    match             = { title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$" },
+    float             = true,
+    keep_aspect_ratio = true,
+    move              = "(monitor_w*0.73) (monitor_h*0.72)",
+    size              = "(monitor_w*0.25) (monitor_h*0.25)",
+    pin               = true,
+})
+
+-- Opacity rules
+hl.window_rule({
+    name    = "opacity-browsers",
+    match   = { class = "^(firefox|zen|brave-browser)$" },
+    opacity = "0.94 0.90 1",
+})
+
+hl.window_rule({
+    name    = "opacity-apps",
+    match   = { class = "^(kitty|code-oss|[Cc]ode|discord|vesktop|org\\.kde\\.dolphin|thunar|nwg-look|qt6ct|kvantummanager)$" },
+    opacity = "0.88 0.84 1",
+})
+
+hl.window_rule({
+    name    = "opacity-blender",
+    match   = { class = "^(blender)$" },
+    opacity = "1.00 1.00 1",
+})
+
+-- Personal floating/scratchpad utilities
+hl.window_rule({
+    name   = "floating-kitty",
+    match  = { class = "^(floating-kitty)$" },
+    float  = true,
+    size   = "(monitor_w*0.55) (monitor_h*0.55)",
+    center = true,
+})
+
+hl.window_rule({
+    name   = "clipse",
+    match  = { class = "^(clipse)$" },
+    float  = true,
+    size   = "(monitor_w*0.5) (monitor_h*0.5)",
+    center = true,
+})
+
+hl.window_rule({
+    name      = "cliamp",
+    match     = { class = "^(cliamp)$" },
+    float     = true,
+    size      = "(monitor_w*0.7) (monitor_h*0.7)",
+    center    = true,
+    workspace = "special:cliamp silent",
+})
+
+hl.window_rule({
+    name   = "tty-clock",
+    match  = { class = "^(tty-clock-window)$" },
+    float  = true,
+    size   = "(monitor_w*0.4) (monitor_h*0.35)",
+    center = true,
+})
+
+hl.window_rule({
+    name   = "bluetui",
+    match  = { class = "^(bluetui-window)$" },
+    float  = true,
+    size   = "(monitor_w*0.7) (monitor_h*0.7)",
+    center = true,
+})
+
+hl.window_rule({
+    name   = "satty",
+    match  = { class = "^(com\\.gabm\\.satty)$" },
+    float  = true,
+    size   = "(monitor_w*0.8) (monitor_h*0.8)",
+    center = true,
+})
+
+hl.window_rule({
+    name  = "ghidra-project-manager",
+    match = { initial_title = "^(Ghidra: NO ACTIVE PROJECT)" },
+    float = true,
+})
+
+hl.window_rule({
+    name  = "blender-image-editor",
+    match = { class = "^(blender)$", initial_title = "^(Image Editor)$" },
+    float = true,
+    size  = "(monitor_w*0.5) (monitor_h*0.5)",
+})
+
+hl.window_rule({
+    name             = "jetbrains-popups",
+    match            = { class = "^(.*jetbrains.*)$", title = "^(win[0-9]+)$" },
+    no_initial_focus = true,
+})
+
+-- Common floating dialogs
+hl.window_rule({
+    name  = "common-floating-apps",
+    match = { class = "^(org\\.pulseaudio\\.pavucontrol|blueman-manager|nm-connection-editor|hyprpolkitagent|hyprland-share-picker|org\\.freedesktop\\.impl\\.portal\\.desktop\\.(gtk|hyprland))$" },
+    float = true,
+})

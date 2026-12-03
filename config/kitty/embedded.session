@@ -1,0 +1,8 @@
+new_tab Editor
+launch vim
+
+new_tab Build
+launch zsh -ic 'printf "Build tab: run zbuild <board> or make\n"; exec zsh'
+
+new_tab Serial
+launch zsh -ic 'printf "Serial tab: run tio <device> or your board console command\n"; exec zsh'

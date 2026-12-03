@@ -1,0 +1,20 @@
+# Shell history & completion caches
+.zsh_history*
+.zcompdump*
+.netrwhist
+
+# Runtime state, logs & clipboard history
+clipboard_history.json
+*.log
+tmp_files/
+*.bak
+*.bak-*
+
+# Generated local symlinks
+current_wallpaper
+banner.png
+
+# Editor / OS junk
+.vscode/
+.DS_Store
+Thumbs.db

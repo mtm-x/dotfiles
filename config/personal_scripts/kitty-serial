@@ -1,0 +1,27 @@
+#!/bin/sh
+
+if ! command -v tio >/dev/null 2>&1; then
+    printf 'tio is not installed\n' >&2
+    exec "${SHELL:-/bin/sh}"
+fi
+
+devices=$(find /dev/serial/by-id -type c -print 2>/dev/null)
+if [ -z "$devices" ]; then
+    devices=$(find /dev -maxdepth 1 -type c \( -name 'ttyACM*' -o -name 'ttyUSB*' \) -print 2>/dev/null)
+fi
+
+if [ -z "$devices" ]; then
+    printf 'No serial devices found. Connect a board and run the shortcut again.\n'
+    exec "${SHELL:-/bin/sh}"
+fi
+
+if command -v fzf >/dev/null 2>&1; then
+    device=$(printf '%s\n' "$devices" | fzf --prompt='Serial device > ' --height=40% --layout=reverse)
+else
+    printf '%s\n' "$devices"
+    printf 'Select a device: '
+    read -r device
+fi
+
+[ -n "$device" ] || exit 0
+exec tio "$device" -b "${TIO_BAUD:-115200}"

@@ -1,0 +1,146 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 34,
+    "spacing": 0,
+    "margin-top": 0,
+    "margin-left": 0,
+    "margin-right": 0,
+    "exclusive": true,
+    "reload_style_on_change": true,
+
+    "modules-left": [
+        "custom/emblem",
+        "wlr/taskbar",
+        "mpris"
+    ],
+
+    "modules-center": [
+        "clock"
+    ],
+
+    "modules-right": [
+        "pulseaudio",
+        "network",
+        "battery",
+        "tray",
+        "custom/notification"
+    ],
+
+    "custom/emblem": {
+        "format": "✦",
+        "tooltip-format": "Launcher (SUPER + A)",
+        "on-click": "pkill -x rofi || rofi -show drun",
+        "on-click-right": "~/.config/wlogout/logout-simple.sh"
+    },
+
+    "wlr/taskbar": {
+        "all-outputs": true,
+        "active-first": false,
+        "format": "{icon}",
+        "icon-size": 19,
+        "spacing": 4,
+        "tooltip-format": "{title}",
+        "on-click": "activate",
+        "on-click-middle": "close",
+        "on-click-right": "fullscreen",
+        "ignore-list": [
+            "cliamp"
+        ],
+        "app_ids-mapping": {
+            "firefoxdeveloperedition": "firefox-developer-edition"
+        }
+    },
+
+    "mpris": {
+        "format": "♪  {dynamic}",
+        "format-paused": "‖  <i>{dynamic}</i>",
+        "format-stopped": "",
+        "hide-on-inactive": true,
+        "dynamic-order": ["title", "artist"],
+        "dynamic-len": 26,
+        "max-length": 30,
+        "tooltip-format": "{player} ({status})\n{title} — {artist}\nLeft: Play/Pause | Right: Next | Middle: Prev"
+    },
+
+    "clock": {
+        "interval": 1,
+        "format": "{:%H:%M  <span color='#dc2626'>|</span>  %m.%d}",
+        "format-alt": "{:%Y.%m.%d (%a)  %H:%M:%S}",
+        "tooltip-format": "<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "mode-mon-col": 3,
+            "weeks-pos": "right",
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#ece7df'><b>{}</b></span>",
+                "days": "<span color='#a8a29e'>{}</span>",
+                "weeks": "<span color='#57534e'>W{}</span>",
+                "weekdays": "<span color='#dc2626'><b>{}</b></span>",
+                "today": "<span color='#070709' background='#dc2626'><b> {} </b></span>"
+            }
+        }
+    },
+
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": "󰝟 MUTE",
+        "format-icons": {
+            "headphone": "󰋋",
+            "default": ["󰕿", "󰖀", "󰕾"]
+        },
+        "scroll-step": 5,
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-right": "pavucontrol"
+    },
+
+    "network": {
+        "format-wifi": "󰤨 {signalStrength}%",
+        "format-ethernet": "󰈀 ETH",
+        "format-disconnected": "󰤭 OFF",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
+        "tooltip-format-ethernet": "{ifname}: {ipaddr}",
+        "tooltip-format-disconnected": "Disconnected",
+        "on-click": "nm-connection-editor"
+    },
+
+    "battery": {
+        "interval": 10,
+        "states": {
+            "warning": 25,
+            "critical": 12
+        },
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-plugged": "󰚥 {capacity}%",
+        "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+        "tooltip-format": "{timeTo} ({power}W)"
+    },
+
+    "tray": {
+        "icon-size": 15,
+        "spacing": 8
+    },
+
+    "custom/notification": {
+        "tooltip": false,
+        "format": "{icon}",
+        "format-icons": {
+            "notification": "󱅫",
+            "none": "󰂚",
+            "dnd-notification": "󰂛",
+            "dnd-none": "󰂛",
+            "inhibited-notification": "󱅫",
+            "inhibited-none": "󰂚",
+            "dnd-inhibited-notification": "󰂛",
+            "dnd-inhibited-none": "󰂛"
+        },
+        "return-type": "json",
+        "exec-if": "which swaync-client",
+        "exec": "swaync-client -swb",
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "escape": true
+    }
+}

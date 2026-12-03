@@ -1,0 +1,48 @@
+#!/bin/sh
+
+profile="${1:-}"
+
+if ! command -v hyprctl >/dev/null 2>&1; then
+    printf 'hyprctl was not found\n' >&2
+    exit 1
+fi
+
+case "$profile" in
+    normal)
+        hyprctl eval 'hl.config({
+            animations = { enabled = true },
+            decoration = {
+                blur = { enabled = true },
+                shadow = { enabled = false },
+                active_opacity = 1.0,
+                inactive_opacity = 1.0,
+            },
+        })' >/dev/null
+        kitty_opacity=0.80
+        notify_color="rgb(89b4fa)"
+        ;;
+    coding)
+        hyprctl eval 'hl.config({
+            animations = { enabled = false },
+            decoration = {
+                blur = { enabled = false },
+                shadow = { enabled = false },
+                active_opacity = 1.0,
+                inactive_opacity = 1.0,
+            },
+        })' >/dev/null
+        kitty_opacity=1.00
+        notify_color="rgb(a6e3a1)"
+        ;;
+    *)
+        printf 'Usage: %s {normal|coding}\n' "$0" >&2
+        exit 2
+        ;;
+esac
+
+hyprctl clients -j | jq -r '.[] | select(.class == "kitty") | .address' |
+    while IFS= read -r address; do
+        [ -n "$address" ] && hyprctl setprop address:"$address" opacity "$kitty_opacity" lock >/dev/null
+    done
+
+hyprctl notify 5 2000 "$notify_color" "  $profile" >/dev/null
