@@ -455,10 +455,12 @@ ShellRoot {
             color: "transparent"
 
             anchors {
-                bottom: true
+                top: true
+                right: true
             }
             margins {
-                bottom: 58
+                top: 44
+                right: 14
             }
 
             implicitWidth: 256

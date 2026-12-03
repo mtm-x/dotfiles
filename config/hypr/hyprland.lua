@@ -409,7 +409,7 @@ hl.layer_rule({
     match        = { namespace = "^quickshell-osd$" },
     blur         = true,
     ignore_alpha = 0.2,
-    animation    = "slide bottom",
+    animation    = "slide right",
 })
 
 hl.layer_rule({
