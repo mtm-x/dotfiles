@@ -18,7 +18,7 @@ case "$profile" in
                 inactive_opacity = 1.0,
             },
         })' >/dev/null
-        kitty_opacity=0.88
+        kitty_opacity="0.88 0.84 1.0"
         notify_color="rgb(ece7df)"
         ;;
     coding)
@@ -31,7 +31,7 @@ case "$profile" in
                 inactive_opacity = 1.0,
             },
         })' >/dev/null
-        kitty_opacity=1.00
+        kitty_opacity="1.0 1.0 1.0"
         notify_color="rgb(a6e3a1)"
         ;;
     *)

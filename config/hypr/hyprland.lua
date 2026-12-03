@@ -468,7 +468,14 @@ hl.window_rule({
 hl.window_rule({
     name    = "opacity-apps",
     match   = { class = "^(kitty|code-oss|[Cc]ode|discord|vesktop|org\\.kde\\.dolphin|thunar|nwg-look|qt6ct|kvantummanager)$" },
-    opacity = "0.88 0.84 1",
+    opacity = "0.88 0.84 1.0",
+})
+
+hl.window_rule({
+    name    = "kitty-fullscreen-opaque",
+    match   = { class = "^(kitty)$", fullscreen = true },
+    opaque  = true,
+    opacity = "1.0 1.0 1.0",
 })
 
 hl.window_rule({
