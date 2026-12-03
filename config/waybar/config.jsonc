@@ -44,9 +44,6 @@
         "on-click": "activate",
         "on-click-middle": "close",
         "on-click-right": "fullscreen",
-        "ignore-list": [
-            "cliamp"
-        ],
         "app_ids-mapping": {
             "firefoxdeveloperedition": "firefox-developer-edition"
         }

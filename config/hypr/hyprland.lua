@@ -31,7 +31,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("qs -c switcher -d")
     hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
     hl.exec_cmd("clipse --listen")
-    hl.exec_cmd("kitty --class cliamp --title cliamp -e cliamp --low-power")
     hl.exec_cmd(home .. "/.config/personal_scripts/setwall.sh --restore")
 end)
 
@@ -332,15 +331,22 @@ hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd(home .. "/.config/personal_scri
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(home .. "/.config/personal_scripts/osd.sh bright-up"),   { locked = true, repeating = true, description = "Brightness up" })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(home .. "/.config/personal_scripts/osd.sh bright-down"), { locked = true, repeating = true, description = "Brightness down" })
 
--- Media & cliamp
-hl.bind("XF86AudioPlay",          hl.dsp.exec_cmd("playerctl play-pause"),         { locked = true, description = "Play/pause media" })
-hl.bind("XF86AudioPause",         hl.dsp.exec_cmd("playerctl play-pause"),         { locked = true, description = "Play/pause media" })
-hl.bind("XF86AudioNext",          hl.dsp.exec_cmd("playerctl next"),               { locked = true, description = "Next track" })
-hl.bind("XF86AudioPrev",          hl.dsp.exec_cmd("playerctl previous"),           { locked = true, description = "Previous track" })
-hl.bind(MOD .. " + bracketright", hl.dsp.exec_cmd("playerctl -p cliamp next"),     { description = "Cliamp next" })
-hl.bind(MOD .. " + bracketleft",  hl.dsp.exec_cmd("playerctl -p cliamp previous"), { description = "Cliamp previous" })
-hl.bind(MOD .. " + Y",            hl.dsp.exec_cmd("playerctl -p cliamp play-pause"), { description = "Cliamp play/pause" })
-hl.bind(MOD .. " + M",            hl.dsp.workspace.toggle_special("cliamp"),       { description = "Toggle cliamp scratchpad" })
+-- Media controls (targets currently Playing player, falls back to any player)
+local function media_cmd(action)
+    return hl.dsp.exec_cmd(
+        "sh -c 'p=$(playerctl -a -f \"{{playerInstance}} {{status}}\" status 2>/dev/null | grep -m1 \" Playing$\" | cut -d\" \" -f1); playerctl --player=\"${p:-%any}\" " .. action .. "'"
+    )
+end
+
+hl.bind("XF86AudioPlay",                  media_cmd("play-pause"), { locked = true, description = "Play/pause media" })
+hl.bind("XF86AudioPause",                 media_cmd("play-pause"), { locked = true, description = "Play/pause media" })
+hl.bind("XF86AudioNext",                  media_cmd("next"),       { locked = true, description = "Next track" })
+hl.bind("XF86AudioPrev",                  media_cmd("previous"),   { locked = true, description = "Previous track" })
+hl.bind(MOD .. " + bracketright",         media_cmd("next"),       { description = "Media next" })
+hl.bind(MOD .. " + SHIFT + bracketright", media_cmd("next"),       { description = "Media next" })
+hl.bind(MOD .. " + bracketleft",          media_cmd("previous"),   { description = "Media previous" })
+hl.bind(MOD .. " + SHIFT + bracketleft",  media_cmd("previous"),   { description = "Media previous" })
+hl.bind(MOD .. " + Y",                    media_cmd("play-pause"), { description = "Media play/pause" })
 
 -- Workspaces 1..10
 for i = 1, 10 do
@@ -365,13 +371,6 @@ hl.bind(MOD .. " + ALT + S",            hl.dsp.window.move({ workspace = "specia
 ---------------------
 ---- LAYER RULES ----
 ---------------------
-hl.layer_rule({
-    name         = "waybar-blur",
-    match        = { namespace = "^waybar$" },
-    blur         = true,
-    ignore_alpha = 0.1,
-})
-
 hl.layer_rule({
     name         = "rofi-blur-anim",
     match        = { namespace = "^rofi$" },
@@ -499,15 +498,6 @@ hl.window_rule({
     float  = true,
     size   = "(monitor_w*0.5) (monitor_h*0.5)",
     center = true,
-})
-
-hl.window_rule({
-    name      = "cliamp",
-    match     = { class = "^(cliamp)$" },
-    float     = true,
-    size      = "(monitor_w*0.7) (monitor_h*0.7)",
-    center    = true,
-    workspace = "special:cliamp silent",
 })
 
 hl.window_rule({

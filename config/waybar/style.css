@@ -3,8 +3,8 @@
  * Change @accent below to re-theme the bar in one edit.
  * ===================================================================== */
 
-@define-color bg         rgba(7, 7, 9, 0.84);
-@define-color bg-solid   #070709;
+@define-color bg         #000000;
+@define-color bg-solid   #000000;
 @define-color surface    rgba(22, 22, 28, 0.90);
 @define-color border     rgba(255, 255, 255, 0.08);
 @define-color fg         #ece7df;
