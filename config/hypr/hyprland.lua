@@ -99,11 +99,11 @@ hl.config({
         blur = {
             enabled           = true,
             size              = 4,
-            passes            = 3,
+            passes            = 7,
             new_optimizations = true,
             ignore_opacity    = true,
             xray              = false,
-            brightness        = 0.84,
+            brightness        = 0.90,
             vibrancy          = 0.14,
         },
     },
