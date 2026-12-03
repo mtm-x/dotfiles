@@ -1,43 +1,46 @@
+/* =====================================================================
+ * Sumi-Ink (墨) & Crimson (紅) — Sleek Horizontal Wlogout Power Strip
+ * ===================================================================== */
+
 * {
-    font-family: "JetBrainsMono Nerd Font", "Font Awesome 6 Free", "Symbols Nerd Font", sans-serif;
-    font-size: 22px;
-    color: #d8dee9;
+    background-image: none;
+    box-shadow: none;
+    font-family: "CaskaydiaCove Nerd Font", "Noto Sans CJK JP", monospace;
 }
 
 window {
-    background-color: rgba(9, 11, 15, 0.86);
+    background-color: rgba(5, 5, 7, 0.72);
 }
 
 button {
-    background-color: rgba(27, 31, 39, 0.82);
+    background-color: rgba(13, 13, 17, 0.88);
     background-repeat: no-repeat;
-    background-position: center;
-    background-size: 24%;
-    border: 1px solid rgba(216, 222, 233, 0.14);
-    border-radius: 10px;
-    margin: 8px;
-    padding: 0;
-    min-width: 82px;
-    min-height: 82px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+    background-position: center 36%;
+    background-size: 28%;
+    color: #7a7572;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding-top: 76px;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-button label {
-    color: transparent;
-    font-size: 15px;
-}
-
-button:hover {
-    background-color: rgba(216, 222, 233, 0.13);
-    border-color: rgba(216, 222, 233, 0.6);
-    background-size: 0%;
-}
-
+button:hover,
 button:focus {
-    background-color: rgba(216, 222, 233, 0.2);
-    border-color: #d8dee9;
-    background-size: 0%;
+    background-color: rgba(220, 38, 38, 0.14);
+    background-size: 32%;
+    color: #ece7df;
+    border: 1px solid #dc2626;
     outline: none;
+}
+
+#shutdown:hover,
+#shutdown:focus {
+    background-color: rgba(220, 38, 38, 0.85);
+    color: #070709;
+    border: 1px solid #ef4444;
 }
 
 #lock {
@@ -56,44 +59,10 @@ button:focus {
     background-image: image(url("/home/mtm/.config/wlogout/icons/hibernate_white.png"));
 }
 
-#shutdown {
-    background-image: image(url("/home/mtm/.config/wlogout/icons/shutdown_white.png"));
-}
-
 #reboot {
     background-image: image(url("/home/mtm/.config/wlogout/icons/reboot_white.png"));
 }
 
-button:hover label, button:focus label {
-    color: inherit;
-}
-
-#lock:hover, #lock:focus {
-    border-color: #f2cc8f;
-    color: #f2cc8f;
-}
-
-#logout:hover, #logout:focus {
-    border-color: #ef9a9a;
-    color: #ef9a9a;
-}
-
-#suspend:hover, #suspend:focus {
-    border-color: #9ccfd8;
-    color: #9ccfd8;
-}
-
-#hibernate:hover, #hibernate:focus {
-    border-color: #b7d7a8;
-    color: #b7d7a8;
-}
-
-#shutdown:hover, #shutdown:focus {
-    border-color: #f28f8f;
-    color: #f28f8f;
-}
-
-#reboot:hover, #reboot:focus {
-    border-color: #a8c7fa;
-    color: #a8c7fa;
+#shutdown {
+    background-image: image(url("/home/mtm/.config/wlogout/icons/shutdown_white.png"));
 }

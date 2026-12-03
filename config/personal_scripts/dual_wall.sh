@@ -42,7 +42,14 @@ usage() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --source) SOURCE="$2"; shift 2 ;;
+    --source)
+      if [[ $# -lt 2 ]]; then
+        echo "Error: --source requires a file path"
+        usage
+      fi
+      SOURCE="$2"
+      shift 2
+      ;;
     --apply-only) APPLY_ONLY=true; shift ;;
     -h|--help) usage ;;
     *) echo "Unknown option: $1"; usage ;;

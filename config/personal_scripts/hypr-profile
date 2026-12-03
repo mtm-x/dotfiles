@@ -13,13 +13,13 @@ case "$profile" in
             animations = { enabled = true },
             decoration = {
                 blur = { enabled = true },
-                shadow = { enabled = false },
+                shadow = { enabled = true },
                 active_opacity = 1.0,
                 inactive_opacity = 1.0,
             },
         })' >/dev/null
-        kitty_opacity=0.80
-        notify_color="rgb(89b4fa)"
+        kitty_opacity=0.88
+        notify_color="rgb(ece7df)"
         ;;
     coding)
         hyprctl eval 'hl.config({
@@ -42,7 +42,7 @@ esac
 
 hyprctl clients -j | jq -r '.[] | select(.class == "kitty") | .address' |
     while IFS= read -r address; do
-        [ -n "$address" ] && hyprctl setprop address:"$address" opacity "$kitty_opacity" lock >/dev/null
+        [ -n "$address" ] && hyprctl eval "hl.dispatch(hl.dsp.window.set_prop({ window = 'address:$address', prop = 'opacity', value = '$kitty_opacity' }))" >/dev/null
     done
 
 hyprctl notify 5 2000 "$notify_color" "  $profile" >/dev/null

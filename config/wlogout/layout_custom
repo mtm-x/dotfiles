@@ -1,36 +1,36 @@
 {
     "label" : "lock",
-    "action" : "hyprlock",
-    "text" : "Lock",
+    "action" : "sh -c 'if [ -x ~/.local/share/quickshell-lockscreen/lock.sh ]; then ~/.local/share/quickshell-lockscreen/lock.sh; else hyprlock; fi'",
+    "text" : "LOCK",
     "keybind" : "l"
 }
 {
     "label" : "logout",
-    "action" : "hyprctl dispatch exit",
-    "text" : "Logout",
+    "action" : "hyprctl eval 'hl.dispatch(hl.dsp.exit())'",
+    "text" : "LOGOUT",
     "keybind" : "e"
 }
 {
     "label" : "suspend",
     "action" : "systemctl suspend",
-    "text" : "Suspend",
+    "text" : "SUSPEND",
     "keybind" : "s"
 }
 {
     "label" : "hibernate",
     "action" : "systemctl hibernate",
-    "text" : "Hibernate",
+    "text" : "HIBERNATE",
     "keybind" : "h"
-}
-{
-    "label" : "shutdown",
-    "action" : "systemctl poweroff",
-    "text" : "Shutdown",
-    "keybind" : "p"
 }
 {
     "label" : "reboot",
     "action" : "systemctl reboot",
-    "text" : "Reboot",
+    "text" : "REBOOT",
     "keybind" : "r"
+}
+{
+    "label" : "shutdown",
+    "action" : "systemctl poweroff",
+    "text" : "POWER",
+    "keybind" : "p"
 }
