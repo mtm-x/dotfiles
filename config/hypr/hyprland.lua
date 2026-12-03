@@ -321,16 +321,16 @@ hl.bind(MOD .. " + CTRL + P",  hl.dsp.exec_cmd('grim -g "$(slurp)" - | satty --f
 hl.bind(MOD .. " + ALT + P",   hl.dsp.exec_cmd('grim -g "$(slurp -o)" - | satty --filename -'),                                                                   { locked = true, description = "Capture monitor (satty)" })
 hl.bind("Print",               hl.dsp.exec_cmd('grim -o "$(hyprctl monitors -j | jq -r \'.[] | select(.focused) | .name\')" - | satty --filename -'),            { locked = true, description = "Capture focused monitor (satty)" })
 
--- Audio & brightness (direct wpctl / brightnessctl — zero daemon overhead)
-hl.bind("F10",                   hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, description = "Toggle mute" })
-hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, description = "Toggle mute" })
-hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, description = "Toggle mic mute" })
-hl.bind("F11",                   hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true, description = "Volume down" })
-hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true, description = "Volume down" })
-hl.bind("F12",                   hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true, description = "Volume up" })
-hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true, description = "Volume up" })
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true, description = "Brightness up" })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true, description = "Brightness down" })
+-- Audio & brightness (wpctl / brightnessctl + Quickshell OSD)
+hl.bind("F10",                   hl.dsp.exec_cmd(home .. "/.config/personal_scripts/osd.sh vol-mute"),    { locked = true, description = "Toggle mute" })
+hl.bind("XF86AudioMute",         hl.dsp.exec_cmd(home .. "/.config/personal_scripts/osd.sh vol-mute"),    { locked = true, description = "Toggle mute" })
+hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd(home .. "/.config/personal_scripts/osd.sh mic-mute"),    { locked = true, description = "Toggle mic mute" })
+hl.bind("F11",                   hl.dsp.exec_cmd(home .. "/.config/personal_scripts/osd.sh vol-down"),    { locked = true, repeating = true, description = "Volume down" })
+hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd(home .. "/.config/personal_scripts/osd.sh vol-down"),    { locked = true, repeating = true, description = "Volume down" })
+hl.bind("F12",                   hl.dsp.exec_cmd(home .. "/.config/personal_scripts/osd.sh vol-up"),      { locked = true, repeating = true, description = "Volume up" })
+hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd(home .. "/.config/personal_scripts/osd.sh vol-up"),      { locked = true, repeating = true, description = "Volume up" })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(home .. "/.config/personal_scripts/osd.sh bright-up"),   { locked = true, repeating = true, description = "Brightness up" })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(home .. "/.config/personal_scripts/osd.sh bright-down"), { locked = true, repeating = true, description = "Brightness down" })
 
 -- Media & cliamp
 hl.bind("XF86AudioPlay",          hl.dsp.exec_cmd("playerctl play-pause"),         { locked = true, description = "Play/pause media" })
@@ -402,6 +402,14 @@ hl.layer_rule({
     blur         = true,
     ignore_alpha = 0.2,
     animation    = "popin 92%",
+})
+
+hl.layer_rule({
+    name         = "quickshell-osd",
+    match        = { namespace = "^quickshell-osd$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+    animation    = "slide bottom",
 })
 
 hl.layer_rule({

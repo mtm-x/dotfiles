@@ -13,6 +13,27 @@ ShellRoot {
     property int currentIndex: 0
     property var items: []
 
+    // OSD state (volume / mic / brightness — shares this process at 0 extra RAM)
+    property bool osdOpen: false
+    property string osdKind: "volume"
+    property int osdValue: 0
+    property bool osdMuted: false
+
+    Timer {
+        id: osdHideTimer
+        interval: 1350
+        repeat: false
+        onTriggered: root.osdOpen = false
+    }
+
+    function showOsd(kind, value, muted) {
+        root.osdKind = kind;
+        root.osdValue = Math.max(0, Math.min(100, value));
+        root.osdMuted = muted;
+        root.osdOpen = true;
+        osdHideTimer.restart();
+    }
+
     function resolveIcon(appClass) {
         if (!appClass) return "";
         var entry = DesktopEntries.heuristicLookup(appClass);
@@ -118,6 +139,14 @@ ShellRoot {
         function prev(): void   { root.step(-1); }
         function commit(): void { root.commit(); }
         function cancel(): void { root.cancel(); }
+    }
+
+    IpcHandler {
+        target: "osd"
+
+        function display(kind: string, value: int, muted: bool): void {
+            root.showOsd(kind, value, muted);
+        }
     }
 
     LazyLoader {
@@ -407,6 +436,105 @@ ShellRoot {
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    // Sleek Volume / Brightness OSD pill (zero extra RAM, lazy-loaded)
+    LazyLoader {
+        active: root.osdOpen
+
+        PanelWindow {
+            id: osdWin
+
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "quickshell-osd"
+            exclusionMode: ExclusionMode.Ignore
+            color: "transparent"
+
+            anchors {
+                bottom: true
+            }
+            margins {
+                bottom: 58
+            }
+
+            implicitWidth: 256
+            implicitHeight: 46
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 10
+                color: "#E807070A"
+                border.width: 1
+                border.color: root.osdMuted ? "#33dc2626" : "#1EFFFFFF"
+
+                // Subtle crimson top accent hairline
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 84
+                    height: 2
+                    radius: 1
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: "transparent" }
+                        GradientStop { position: 0.5; color: "#dc2626" }
+                        GradientStop { position: 1.0; color: "transparent" }
+                    }
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 14
+                    spacing: 12
+
+                    Text {
+                        text: {
+                            if (root.osdKind === "brightness") return "󰃠";
+                            if (root.osdKind === "mic") return root.osdMuted ? "󰍭" : "󰍬";
+                            if (root.osdMuted || root.osdValue === 0) return "󰝟";
+                            if (root.osdValue < 35) return "󰕿";
+                            if (root.osdValue < 70) return "󰖀";
+                            return "󰕾";
+                        }
+                        color: root.osdMuted ? "#dc2626" : "#ece7df"
+                        font.family: "CaskaydiaCove Nerd Font"
+                        font.pixelSize: 17
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 5
+                        radius: 3
+                        color: "#22FFFFFF"
+                        clip: true
+
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            radius: 3
+                            width: root.osdMuted ? 0 : Math.round(parent.width * (root.osdValue / 100.0))
+                            color: root.osdKind === "brightness" ? "#ece7df" : "#dc2626"
+
+                            Behavior on width {
+                                NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
+                            }
+                        }
+                    }
+
+                    Text {
+                        Layout.minimumWidth: 38
+                        horizontalAlignment: Text.AlignRight
+                        text: root.osdMuted ? "MUTE" : (root.osdValue + "%")
+                        color: root.osdMuted ? "#dc2626" : "#ece7df"
+                        font.family: "CaskaydiaCove Nerd Font"
+                        font.pixelSize: 12
+                        font.bold: true
                     }
                 }
             }
