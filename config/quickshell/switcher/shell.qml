@@ -226,17 +226,15 @@ ShellRoot {
                             Layout.fillHeight: true
                             orientation: ListView.Horizontal
                             spacing: overlay.cardGap
-                            clip: false
+                            clip: true
+                            interactive: false
                             model: root.items
                             currentIndex: root.currentIndex
-                            highlightMoveDuration: 170
-                            highlightRangeMode: ListView.ApplyRange
+                            highlightMoveDuration: 180
+                            highlightMoveVelocity: -1
+                            highlightRangeMode: root.items.length > 4 ? ListView.ApplyRange : ListView.NoHighlightRange
                             preferredHighlightBegin: (width - overlay.cardW) / 2
                             preferredHighlightEnd: (width + overlay.cardW) / 2
-
-                            onCurrentIndexChanged: {
-                                positionViewAtIndex(currentIndex, ListView.Contain);
-                            }
 
                             delegate: Item {
                                 id: cardSlot
@@ -249,7 +247,8 @@ ShellRoot {
                                 Item {
                                     id: cardScale
                                     anchors.fill: parent
-                                    scale: cardSlot.selected ? 1.03 : 0.92
+                                    anchors.margins: 8
+                                    scale: cardSlot.selected ? 1.03 : 0.94
                                     opacity: cardSlot.selected ? 1.0 : 0.56
 
                                     Behavior on scale {
@@ -401,8 +400,7 @@ ShellRoot {
 
                                         MouseArea {
                                             anchors.fill: parent
-                                            hoverEnabled: true
-                                            onEntered: root.currentIndex = index
+                                            cursorShape: Qt.PointingHandCursor
                                             onClicked: {
                                                 root.currentIndex = index;
                                                 root.commit();
