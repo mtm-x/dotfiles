@@ -101,7 +101,8 @@
         "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
         "tooltip-format-ethernet": "{ifname}: {ipaddr}",
         "tooltip-format-disconnected": "Disconnected",
-        "on-click": "nm-connection-editor"
+        "on-click": "kitty --class nmtui-window -o color0=#000000 -o color1=#dc2626 -e env NEWT_COLORS='root=,black:window=,black:shadow=,black:border=gray,black:title=red,black:textbox=white,black:entry=white,black:listbox=white,black:actlistbox=white,red:actsellistbox=white,red:button=white,red:actbutton=black,white:compactbutton=white,black:checkbox=white,black:actcheckbox=white,red:label=gray,black' nmtui",
+        "on-click-right": "nm-connection-editor"
     },
 
     "battery": {
