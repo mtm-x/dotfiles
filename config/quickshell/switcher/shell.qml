@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import Quickshell.Widgets
 import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
@@ -12,6 +13,14 @@ ShellRoot {
     property int currentIndex: 0
     property var items: []
 
+    function resolveIcon(appClass) {
+        if (!appClass) return "";
+        var entry = DesktopEntries.heuristicLookup(appClass);
+        if (entry && entry.icon)
+            return Quickshell.iconPath(entry.icon, true);
+        return Quickshell.iconPath(appClass.toLowerCase(), true);
+    }
+
     function collectWindows() {
         Hyprland.refreshToplevels();
         var list = [];
@@ -21,10 +30,12 @@ ShellRoot {
             if (!t || !t.workspace || t.workspace.id <= 0)
                 continue;
             var ipc = t.lastIpcObject || {};
+            var appClass = ipc.class || ipc.initialClass || "";
             list.push({
                 address: t.address,
-                title: t.title || ipc.class || "Window",
-                appClass: ipc.class || ipc.initialClass || "",
+                title: t.title || appClass || "Window",
+                appClass: appClass,
+                iconUrl: resolveIcon(appClass),
                 wsId: t.workspace.id,
                 wsName: t.workspace.name || String(t.workspace.id),
                 focusHistoryID: (ipc.focusHistoryID !== undefined) ? ipc.focusHistoryID : 999,
@@ -103,24 +114,12 @@ ShellRoot {
     IpcHandler {
         target: "switcher"
 
-        function next(): void {
-            root.step(1);
-        }
-
-        function prev(): void {
-            root.step(-1);
-        }
-
-        function commit(): void {
-            root.commit();
-        }
-
-        function cancel(): void {
-            root.cancel();
-        }
+        function next(): void   { root.step(1); }
+        function prev(): void   { root.step(-1); }
+        function commit(): void { root.commit(); }
+        function cancel(): void { root.cancel(); }
     }
 
-    // LazyLoader destroys the window and all ScreencopyView streams completely when closed
     LazyLoader {
         active: root.open
 
@@ -132,175 +131,281 @@ ShellRoot {
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
 
-            readonly property int cardW: 300
-            readonly property int cardH: 210
-            readonly property int cardGap: 14
-            readonly property int pad: 18
+            readonly property int cardW: 340
+            readonly property int cardH: 236
+            readonly property int cardGap: 18
+            readonly property int padX: 28
+            readonly property int padY: 24
             readonly property int maxVisible: Math.min(root.items.length, 4)
 
-            implicitWidth: Math.min(screen.width - 80, maxVisible * cardW + Math.max(0, maxVisible - 1) * cardGap + pad * 2)
-            implicitHeight: cardH + pad * 2 + 28
+            implicitWidth: Math.min(screen.width - 72, maxVisible * cardW + Math.max(0, maxVisible - 1) * cardGap + padX * 2)
+            implicitHeight: cardH + padY * 2 + 26
 
-            Rectangle {
-                id: frame
+            Item {
+                id: rootAnim
                 anchors.fill: parent
-                radius: 10
-                color: "#E8070709"
-                border.width: 1
-                border.color: "#22FFFFFF"
+                opacity: 0
+                scale: 0.94
 
-                ColumnLayout {
+                Component.onCompleted: {
+                    opacity = 1;
+                    scale = 1.0;
+                }
+
+                Behavior on opacity {
+                    NumberAnimation { duration: 130; easing.type: Easing.OutCubic }
+                }
+                Behavior on scale {
+                    NumberAnimation { duration: 160; easing.type: Easing.OutExpo }
+                }
+
+                // Main smoky glass dock
+                Rectangle {
+                    id: deck
                     anchors.fill: parent
-                    anchors.margins: overlay.pad
-                    spacing: 10
+                    radius: 14
+                    color: "#DE07070A"
+                    border.width: 1
+                    border.color: "#1EFFFFFF"
 
-                    ListView {
-                        id: carousel
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        orientation: ListView.Horizontal
-                        spacing: overlay.cardGap
-                        clip: true
-                        model: root.items
-                        currentIndex: root.currentIndex
-                        highlightMoveDuration: 150
-                        highlightRangeMode: ListView.ApplyRange
-                        preferredHighlightBegin: (width - overlay.cardW) / 2
-                        preferredHighlightEnd: (width + overlay.cardW) / 2
-
-                        onCurrentIndexChanged: {
-                            positionViewAtIndex(currentIndex, ListView.Contain);
+                    // Subtle crimson top light-bar crown
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: Math.min(parent.width * 0.42, 260)
+                        height: 2
+                        radius: 1
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0.0; color: "transparent" }
+                            GradientStop { position: 0.5; color: "#dc2626" }
+                            GradientStop { position: 1.0; color: "transparent" }
                         }
+                    }
 
-                        delegate: Item {
-                            id: cardWrapper
-                            width: overlay.cardW
-                            height: overlay.cardH
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: overlay.padX
+                        anchors.rightMargin: overlay.padX
+                        anchors.topMargin: overlay.padY
+                        anchors.bottomMargin: 16
+                        spacing: 14
 
-                            readonly property bool isSelected: index === root.currentIndex
+                        ListView {
+                            id: carousel
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            orientation: ListView.Horizontal
+                            spacing: overlay.cardGap
+                            clip: false
+                            model: root.items
+                            currentIndex: root.currentIndex
+                            highlightMoveDuration: 170
+                            highlightRangeMode: ListView.ApplyRange
+                            preferredHighlightBegin: (width - overlay.cardW) / 2
+                            preferredHighlightEnd: (width + overlay.cardW) / 2
 
-                            Rectangle {
-                                id: card
-                                anchors.fill: parent
-                                anchors.margins: isSelected ? 0 : 4
-                                radius: 7
-                                color: isSelected ? "#FF121218" : "#DD0D0D11"
-                                border.width: isSelected ? 2 : 1
-                                border.color: isSelected ? "#dc2626" : "#1AFFFFFF"
+                            onCurrentIndexChanged: {
+                                positionViewAtIndex(currentIndex, ListView.Contain);
+                            }
 
-                                Behavior on anchors.margins {
-                                    NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
-                                }
-                                Behavior on border.color {
-                                    ColorAnimation { duration: 120 }
-                                }
+                            delegate: Item {
+                                id: cardSlot
+                                width: overlay.cardW
+                                height: overlay.cardH
 
-                                ColumnLayout {
+                                readonly property bool selected: index === root.currentIndex
+                                z: selected ? 10 : 1
+
+                                Item {
+                                    id: cardScale
                                     anchors.fill: parent
-                                    anchors.margins: 8
-                                    spacing: 6
+                                    scale: cardSlot.selected ? 1.03 : 0.92
+                                    opacity: cardSlot.selected ? 1.0 : 0.56
 
-                                    // Top metadata row: workspace badge + title
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 8
-
-                                        Rectangle {
-                                            radius: 4
-                                            color: isSelected ? "#dc2626" : "#22FFFFFF"
-                                            implicitWidth: wsLabel.implicitWidth + 12
-                                            implicitHeight: 20
-
-                                            Text {
-                                                id: wsLabel
-                                                anchors.centerIn: parent
-                                                text: "WS " + modelData.wsName
-                                                color: isSelected ? "#070709" : "#b8b2aa"
-                                                font.family: "CaskaydiaCove Nerd Font"
-                                                font.pixelSize: 10
-                                                font.bold: true
-                                            }
-                                        }
-
-                                        Text {
-                                            Layout.fillWidth: true
-                                            text: modelData.title
-                                            color: isSelected ? "#ece7df" : "#8a8580"
-                                            font.family: "CaskaydiaCove Nerd Font"
-                                            font.pixelSize: 12
-                                            font.bold: isSelected
-                                            elide: Text.ElideRight
-                                        }
+                                    Behavior on scale {
+                                        NumberAnimation { duration: 170; easing.type: Easing.OutCubic }
+                                    }
+                                    Behavior on opacity {
+                                        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
                                     }
 
-                                    // Live window preview via ScreencopyView
+                                    // Soft crimson outer aura for the selected card
                                     Rectangle {
-                                        Layout.fillWidth: true
-                                        Layout.fillHeight: true
-                                        radius: 4
-                                        color: "#FF050507"
-                                        clip: true
-
-                                        ScreencopyView {
-                                            id: preview
-                                            anchors.centerIn: parent
-                                            live: true
-                                            captureSource: modelData.wayland
-                                            constraintSize: Qt.size(parent.width, parent.height)
-                                            width: {
-                                                if (sourceSize.width <= 0 || sourceSize.height <= 0)
-                                                    return parent.width;
-                                                var r = Math.min(parent.width / sourceSize.width, parent.height / sourceSize.height);
-                                                return Math.round(sourceSize.width * r);
-                                            }
-                                            height: {
-                                                if (sourceSize.width <= 0 || sourceSize.height <= 0)
-                                                    return parent.height;
-                                                var r = Math.min(parent.width / sourceSize.width, parent.height / sourceSize.height);
-                                                return Math.round(sourceSize.height * r);
-                                            }
-                                        }
-
-                                        Text {
-                                            anchors.centerIn: parent
-                                            visible: !preview.hasContent
-                                            text: modelData.appClass || "..."
-                                            color: "#57534e"
-                                            font.family: "CaskaydiaCove Nerd Font"
-                                            font.pixelSize: 12
-                                        }
+                                        anchors.fill: parent
+                                        anchors.margins: -3
+                                        radius: 13
+                                        color: "transparent"
+                                        border.width: cardSlot.selected ? 3 : 0
+                                        border.color: "#38dc2626"
+                                        visible: cardSlot.selected
                                     }
-                                }
 
-                                MouseArea {
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    onEntered: root.currentIndex = index
-                                    onClicked: {
-                                        root.currentIndex = index;
-                                        root.commit();
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: 10
+                                        color: cardSlot.selected ? "#FF111116" : "#CC0B0B0F"
+                                        border.width: cardSlot.selected ? 1.5 : 1
+                                        border.color: cardSlot.selected ? "#dc2626" : "#18FFFFFF"
+
+                                        Behavior on border.color {
+                                            ColorAnimation { duration: 140 }
+                                        }
+
+                                        ColumnLayout {
+                                            anchors.fill: parent
+                                            anchors.margins: 8
+                                            spacing: 8
+
+                                            // Rounded live window preview
+                                            ClippingRectangle {
+                                                Layout.fillWidth: true
+                                                Layout.fillHeight: true
+                                                radius: 7
+                                                color: "#FF050507"
+
+                                                ScreencopyView {
+                                                    id: preview
+                                                    anchors.centerIn: parent
+                                                    live: true
+                                                    captureSource: modelData.wayland
+                                                    constraintSize: Qt.size(parent.width, parent.height)
+                                                    width: {
+                                                        if (sourceSize.width <= 0 || sourceSize.height <= 0)
+                                                            return parent.width;
+                                                        var r = Math.min(parent.width / sourceSize.width, parent.height / sourceSize.height);
+                                                        return Math.round(sourceSize.width * r);
+                                                    }
+                                                    height: {
+                                                        if (sourceSize.width <= 0 || sourceSize.height <= 0)
+                                                            return parent.height;
+                                                        var r = Math.min(parent.width / sourceSize.width, parent.height / sourceSize.height);
+                                                        return Math.round(sourceSize.height * r);
+                                                    }
+                                                }
+
+                                                // Subtle dark bottom vignette for readability
+                                                Rectangle {
+                                                    anchors.left: parent.left
+                                                    anchors.right: parent.right
+                                                    anchors.bottom: parent.bottom
+                                                    height: 44
+                                                    gradient: Gradient {
+                                                        GradientStop { position: 0.0; color: "transparent" }
+                                                        GradientStop { position: 1.0; color: "#CC050507" }
+                                                    }
+                                                }
+
+                                                // Floating workspace pill (top-left)
+                                                Rectangle {
+                                                    anchors.top: parent.top
+                                                    anchors.left: parent.left
+                                                    anchors.margins: 8
+                                                    radius: 5
+                                                    color: cardSlot.selected ? "#E6dc2626" : "#B807070A"
+                                                    border.width: cardSlot.selected ? 0 : 1
+                                                    border.color: "#24FFFFFF"
+                                                    implicitWidth: wsText.implicitWidth + 14
+                                                    implicitHeight: 22
+
+                                                    Text {
+                                                        id: wsText
+                                                        anchors.centerIn: parent
+                                                        text: (modelData.wsId < 10 ? "0" : "") + modelData.wsName
+                                                        color: cardSlot.selected ? "#070709" : "#d4cfc7"
+                                                        font.family: "CaskaydiaCove Nerd Font"
+                                                        font.pixelSize: 10
+                                                        font.bold: true
+                                                    }
+                                                }
+
+                                                // Fallback center icon if frame not ready yet
+                                                IconImage {
+                                                    anchors.centerIn: parent
+                                                    visible: !preview.hasContent && modelData.iconUrl !== ""
+                                                    source: modelData.iconUrl
+                                                    implicitSize: 42
+                                                    mipmap: true
+                                                }
+                                            }
+
+                                            // Bottom metadata bar: app icon + title + class
+                                            RowLayout {
+                                                Layout.fillWidth: true
+                                                Layout.leftMargin: 4
+                                                Layout.rightMargin: 4
+                                                spacing: 9
+
+                                                IconImage {
+                                                    visible: modelData.iconUrl !== ""
+                                                    source: modelData.iconUrl
+                                                    implicitSize: 20
+                                                    mipmap: true
+                                                }
+
+                                                ColumnLayout {
+                                                    Layout.fillWidth: true
+                                                    spacing: 1
+
+                                                    Text {
+                                                        Layout.fillWidth: true
+                                                        text: modelData.title
+                                                        color: cardSlot.selected ? "#f2ede6" : "#9c9690"
+                                                        font.family: "CaskaydiaCove Nerd Font"
+                                                        font.pixelSize: 12
+                                                        font.bold: cardSlot.selected
+                                                        elide: Text.ElideRight
+                                                    }
+
+                                                    Text {
+                                                        Layout.fillWidth: true
+                                                        visible: modelData.appClass !== ""
+                                                        text: modelData.appClass
+                                                        color: cardSlot.selected ? "#8a8580" : "#5a5652"
+                                                        font.family: "CaskaydiaCove Nerd Font"
+                                                        font.pixelSize: 10
+                                                        elide: Text.ElideRight
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            onEntered: root.currentIndex = index
+                                            onClicked: {
+                                                root.currentIndex = index;
+                                                root.commit();
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    // Bottom hint bar
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Text {
-                            text: (root.currentIndex + 1) + " / " + root.items.length
-                            color: "#dc2626"
-                            font.family: "CaskaydiaCove Nerd Font"
-                            font.pixelSize: 11
-                            font.bold: true
-                        }
-                        Item { Layout.fillWidth: true }
-                        Text {
-                            text: "TAB next  •  SHIFT+TAB prev  •  release SUPER to switch  •  ESC cancel"
-                            color: "#6e6a68"
-                            font.family: "CaskaydiaCove Nerd Font"
-                            font.pixelSize: 10
+                        // Minimal indicator dots (no cluttered text footer)
+                        Row {
+                            Layout.alignment: Qt.AlignHCenter
+                            spacing: 6
+
+                            Repeater {
+                                model: root.items.length
+                                delegate: Rectangle {
+                                    readonly property bool active: index === root.currentIndex
+                                    width: active ? 22 : 6
+                                    height: 5
+                                    radius: 3
+                                    color: active ? "#dc2626" : "#30FFFFFF"
+
+                                    Behavior on width {
+                                        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                                    }
+                                    Behavior on color {
+                                        ColorAnimation { duration: 140 }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

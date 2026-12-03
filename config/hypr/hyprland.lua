@@ -246,26 +246,43 @@ hl.bind(MOD .. " + L",         hl.dsp.exec_cmd("pidof hyprlock || hyprlock"),   
 hl.bind("CTRL + ALT + Delete", hl.dsp.exec_cmd(home .. "/.config/wlogout/logout-simple.sh"),                                              { description = "Logout menu" })
 
 -- Live-preview window/workspace switcher: hold SUPER, tap TAB/SHIFT+TAB, release SUPER to switch
-hl.bind(MOD .. " + TAB", function()
-    hl.exec_cmd("qs -c switcher ipc call switcher next")
-    hl.dispatch(hl.dsp.submap("switcher"))
-end, { description = "Live window switcher" })
+local switcher_active = false
+local switcher_guard  = nil
 
-hl.bind(MOD .. " + SHIFT + TAB", function()
-    hl.exec_cmd("qs -c switcher ipc call switcher prev")
+local function commit_switcher()
+    if not switcher_active then return end
+    switcher_active = false
+    if switcher_guard then switcher_guard:set_enabled(false) end
+    hl.exec_cmd("qs -c switcher ipc call switcher commit")
+    hl.dispatch(hl.dsp.submap("reset"))
+end
+
+local function cancel_switcher()
+    if not switcher_active then return end
+    switcher_active = false
+    if switcher_guard then switcher_guard:set_enabled(false) end
+    hl.exec_cmd("qs -c switcher ipc call switcher cancel")
+    hl.dispatch(hl.dsp.submap("reset"))
+end
+
+switcher_guard = hl.timer(function()
+    if switcher_active and not hl.is_key_down("Super_L") and not hl.is_key_down("Super_R") then
+        commit_switcher()
+    end
+end, { timeout = 25, type = "repeat" })
+switcher_guard:set_enabled(false)
+
+local function open_switcher(dir)
+    switcher_active = true
+    hl.exec_cmd("qs -c switcher ipc call switcher " .. dir)
     hl.dispatch(hl.dsp.submap("switcher"))
-end, { description = "Live window switcher (reverse)" })
+    switcher_guard:set_enabled(true)
+end
+
+hl.bind(MOD .. " + TAB",         function() open_switcher("next") end, { description = "Live window switcher" })
+hl.bind(MOD .. " + SHIFT + TAB", function() open_switcher("prev") end, { description = "Live window switcher (reverse)" })
 
 hl.define_submap("switcher", function()
-    local function commit_switcher()
-        hl.exec_cmd("qs -c switcher ipc call switcher commit")
-        hl.dispatch(hl.dsp.submap("reset"))
-    end
-    local function cancel_switcher()
-        hl.exec_cmd("qs -c switcher ipc call switcher cancel")
-        hl.dispatch(hl.dsp.submap("reset"))
-    end
-
     hl.bind(MOD .. " + TAB",         hl.dsp.exec_cmd("qs -c switcher ipc call switcher next"))
     hl.bind(MOD .. " + SHIFT + TAB", hl.dsp.exec_cmd("qs -c switcher ipc call switcher prev"))
     hl.bind("TAB",                   hl.dsp.exec_cmd("qs -c switcher ipc call switcher next"))
@@ -274,10 +291,8 @@ hl.define_submap("switcher", function()
     hl.bind("Left",                  hl.dsp.exec_cmd("qs -c switcher ipc call switcher prev"))
     hl.bind("Return",                commit_switcher)
     hl.bind("Escape",                cancel_switcher)
-    hl.bind(MOD .. " + Super_L",     commit_switcher, { release = true })
-    hl.bind("Super_L",               commit_switcher, { release = true })
-    hl.bind(MOD .. " + Super_R",     commit_switcher, { release = true })
-    hl.bind("Super_R",               commit_switcher, { release = true })
+    hl.bind("Super_L",               commit_switcher, { release = true, ignore_mods = true, transparent = true, non_consuming = true })
+    hl.bind("Super_R",               commit_switcher, { release = true, ignore_mods = true, transparent = true, non_consuming = true })
 end)
 
 -- Apps
