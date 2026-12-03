@@ -18,6 +18,7 @@ ShellRoot {
     property string osdKind: "volume"
     property int osdValue: 0
     property bool osdMuted: false
+    property string osdLabel: ""
 
     Timer {
         id: osdHideTimer
@@ -26,10 +27,11 @@ ShellRoot {
         onTriggered: root.osdOpen = false
     }
 
-    function showOsd(kind, value, muted) {
+    function showOsd(kind, value, muted, label) {
         root.osdKind = kind;
         root.osdValue = Math.max(0, Math.min(100, value));
         root.osdMuted = muted;
+        root.osdLabel = label || "";
         root.osdOpen = true;
         osdHideTimer.restart();
     }
@@ -144,8 +146,8 @@ ShellRoot {
     IpcHandler {
         target: "osd"
 
-        function display(kind: string, value: int, muted: bool): void {
-            root.showOsd(kind, value, muted);
+        function display(kind: string, value: int, muted: bool, label: string): void {
+            root.showOsd(kind, value, muted, label);
         }
     }
 
@@ -461,8 +463,8 @@ ShellRoot {
                 right: 14
             }
 
-            implicitWidth: 256
-            implicitHeight: 46
+            implicitWidth: root.osdLabel !== "" ? 276 : 256
+            implicitHeight: root.osdLabel !== "" ? 58 : 46
 
             Rectangle {
                 anchors.fill: parent
@@ -503,38 +505,72 @@ ShellRoot {
                         }
                         color: root.osdMuted ? "#dc2626" : "#ece7df"
                         font.family: "CaskaydiaCove Nerd Font"
-                        font.pixelSize: 17
+                        font.pixelSize: root.osdLabel !== "" ? 19 : 17
                     }
 
-                    Rectangle {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        height: 5
-                        radius: 3
-                        color: "#22FFFFFF"
-                        clip: true
+                        spacing: root.osdLabel !== "" ? 6 : 0
 
-                        Rectangle {
-                            anchors.left: parent.left
-                            anchors.top: parent.top
-                            anchors.bottom: parent.bottom
-                            radius: 3
-                            width: root.osdMuted ? 0 : Math.round(parent.width * (root.osdValue / 100.0))
-                            color: root.osdKind === "brightness" ? "#ece7df" : "#dc2626"
+                        RowLayout {
+                            Layout.fillWidth: true
+                            visible: root.osdLabel !== ""
+                            spacing: 8
 
-                            Behavior on width {
-                                NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
+                            Text {
+                                Layout.fillWidth: true
+                                text: root.osdLabel
+                                color: "#a8a29c"
+                                font.family: "CaskaydiaCove Nerd Font"
+                                font.pixelSize: 11
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                text: root.osdMuted ? "MUTE" : (root.osdValue + "%")
+                                color: root.osdMuted ? "#dc2626" : "#ece7df"
+                                font.family: "CaskaydiaCove Nerd Font"
+                                font.pixelSize: 11
+                                font.bold: true
                             }
                         }
-                    }
 
-                    Text {
-                        Layout.minimumWidth: 38
-                        horizontalAlignment: Text.AlignRight
-                        text: root.osdMuted ? "MUTE" : (root.osdValue + "%")
-                        color: root.osdMuted ? "#dc2626" : "#ece7df"
-                        font.family: "CaskaydiaCove Nerd Font"
-                        font.pixelSize: 12
-                        font.bold: true
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 12
+
+                            Rectangle {
+                                Layout.fillWidth: true
+                                height: 5
+                                radius: 3
+                                color: "#22FFFFFF"
+                                clip: true
+
+                                Rectangle {
+                                    anchors.left: parent.left
+                                    anchors.top: parent.top
+                                    anchors.bottom: parent.bottom
+                                    radius: 3
+                                    width: root.osdMuted ? 0 : Math.round(parent.width * (root.osdValue / 100.0))
+                                    color: root.osdKind === "brightness" ? "#ece7df" : "#dc2626"
+
+                                    Behavior on width {
+                                        NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
+                                    }
+                                }
+                            }
+
+                            Text {
+                                visible: root.osdLabel === ""
+                                Layout.minimumWidth: 38
+                                horizontalAlignment: Text.AlignRight
+                                text: root.osdMuted ? "MUTE" : (root.osdValue + "%")
+                                color: root.osdMuted ? "#dc2626" : "#ece7df"
+                                font.family: "CaskaydiaCove Nerd Font"
+                                font.pixelSize: 12
+                                font.bold: true
+                            }
+                        }
                     }
                 }
             }
