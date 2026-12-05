@@ -13,6 +13,188 @@ ShellRoot {
     property int currentIndex: 0
     property var items: []
 
+    // Active theme palette (synced via IPC or startup check — 0 extra RAM)
+    property string activeThemeId: "sumi-ink"
+    property color themeAccent: "#dc2626"
+    property color themeAccentAlt: "#991b1b"
+    property color themeAccentAura: "#38dc2626"
+    property color themeAccentPill: "#E6dc2626"
+    property color themeFgOnAccent: "#070709"
+    property color themeBg: "#DE07070A"
+    property color themeCardBg: "#FF111116"
+    property color themeCardIdleBg: "#CC0B0B0F"
+    property color themeBorder: "#1EFFFFFF"
+    property int themeOsdTop: 44
+    property int themeRadius: 10
+
+    // Visual Theme Picker Deck state (LazyLoaded = 0 KB RAM when closed)
+    property bool pickerOpen: false
+    property int pickerIndex: 0
+    readonly property var themeCatalog: [
+        {
+            id: "sumi-ink",
+            num: "01",
+            name: "Sumi-Ink",
+            jp: "墨",
+            style: "flat",
+            barBg: "#000000",
+            winBg: "#121216",
+            winRadius: 2,
+            accent: "#dc2626",
+            fg: "#ece7df",
+            swatches: ["#000000", "#16161c", "#ece7df", "#dc2626"]
+        },
+        {
+            id: "monolith",
+            num: "02",
+            name: "Monolith",
+            jp: "零",
+            style: "floating",
+            barBg: "#141418",
+            winBg: "#141418",
+            winRadius: 7,
+            accent: "#f4f1ea",
+            fg: "#f4f1ea",
+            swatches: ["#09090b", "#18181c", "#f4f1ea", "#dc2626"]
+        },
+        {
+            id: "kintsugi",
+            num: "03",
+            name: "Kintsugi",
+            jp: "金",
+            style: "kintsugi",
+            barBg: "#0b0a08",
+            winBg: "#14120e",
+            winRadius: 7,
+            accent: "#d4b16a",
+            fg: "#f3ece0",
+            swatches: ["#0b0a08", "#181510", "#f3ece0", "#d4b16a"]
+        }
+    ]
+
+    // Subtle smoked-glass crossfade veil (LazyLoaded = 0 KB RAM when idle)
+    property bool transitionActive: false
+    property bool transitionClosing: false
+    property string transitionMark: ""
+
+    function applyThemePreset(id) {
+        if (id === "kintsugi") {
+            root.activeThemeId = "kintsugi";
+            root.themeAccent = "#d4b16a";
+            root.themeAccentAlt = "#8a6a32";
+            root.themeAccentAura = "#38d4b16a";
+            root.themeAccentPill = "#EBd4b16a";
+            root.themeFgOnAccent = "#0b0a08";
+            root.themeBg = "#E60B0A08";
+            root.themeCardBg = "#FF15130F";
+            root.themeCardIdleBg = "#CC0E0C09";
+            root.themeBorder = "#2Ed4b16a";
+            root.themeOsdTop = 54;
+            root.themeRadius = 14;
+        } else if (id === "monolith") {
+            root.activeThemeId = "monolith";
+            root.themeAccent = "#f4f1ea";
+            root.themeAccentAlt = "#a8a49c";
+            root.themeAccentAura = "#28f4f1ea";
+            root.themeAccentPill = "#F0f4f1ea";
+            root.themeFgOnAccent = "#09090b";
+            root.themeBg = "#E00A0A0C";
+            root.themeCardBg = "#FF151519";
+            root.themeCardIdleBg = "#CC0E0E11";
+            root.themeBorder = "#1FFFFFFF";
+            root.themeOsdTop = 52;
+            root.themeRadius = 14;
+        } else {
+            root.activeThemeId = "sumi-ink";
+            root.themeAccent = "#dc2626";
+            root.themeAccentAlt = "#991b1b";
+            root.themeAccentAura = "#38dc2626";
+            root.themeAccentPill = "#E6dc2626";
+            root.themeFgOnAccent = "#070709";
+            root.themeBg = "#DE07070A";
+            root.themeCardBg = "#FF111116";
+            root.themeCardIdleBg = "#CC0B0B0F";
+            root.themeBorder = "#1EFFFFFF";
+            root.themeOsdTop = 44;
+            root.themeRadius = 10;
+        }
+    }
+
+    function openThemePicker() {
+        if (root.pickerOpen) {
+            root.pickerOpen = false;
+            return;
+        }
+        var idx = 0;
+        for (var i = 0; i < root.themeCatalog.length; i++) {
+            if (root.themeCatalog[i].id === root.activeThemeId) {
+                idx = i;
+                break;
+            }
+        }
+        root.pickerIndex = idx;
+        root.pickerOpen = true;
+    }
+
+    function selectThemeFromPicker(idx) {
+        if (idx < 0 || idx >= root.themeCatalog.length)
+            return;
+        var chosen = root.themeCatalog[idx];
+        root.pickerOpen = false;
+        switchThemeProc.command = [
+            "sh", "-c",
+            "\"$HOME/.config/personal_scripts/theme-switch.sh\" " + chosen.id
+        ];
+        switchThemeProc.running = true;
+    }
+
+    Process {
+        id: switchThemeProc
+        running: false
+    }
+
+    Timer {
+        id: transitionHoldTimer
+        interval: 420
+        repeat: false
+        onTriggered: {
+            root.transitionClosing = true;
+            transitionUnloadTimer.restart();
+        }
+    }
+
+    Timer {
+        id: transitionUnloadTimer
+        interval: 260
+        repeat: false
+        onTriggered: {
+            root.transitionActive = false;
+            root.transitionClosing = false;
+        }
+    }
+
+    function playThemeTransition(id, mark) {
+        applyThemePreset(id);
+        root.transitionMark = mark || ((id === "kintsugi") ? "金" : ((id === "monolith") ? "零" : "墨"));
+        root.transitionClosing = false;
+        root.transitionActive = true;
+        transitionUnloadTimer.stop();
+        transitionHoldTimer.restart();
+    }
+
+    Process {
+        id: initThemeProc
+        running: true
+        command: ["sh", "-c", "cat \"$HOME/.config/hypr-themes/current\" 2>/dev/null || echo sumi-ink"]
+        stdout: SplitParser {
+            onRead: function(line) {
+                var id = line.trim();
+                if (id !== "")
+                    root.applyThemePreset(id);
+            }
+        }
+    }
+
     // OSD state (volume / mic / brightness — shares this process at 0 extra RAM)
     property bool osdOpen: false
     property string osdKind: "volume"
@@ -151,6 +333,102 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "theme"
+
+        function apply(id: string): void {
+            root.applyThemePreset(id);
+        }
+
+        function picker(): void {
+            root.openThemePicker();
+        }
+
+        function morph(id: string, mark: string): void {
+            root.playThemeTransition(id, mark);
+        }
+
+        function deck(): void {
+            if (kintsugiBarLoader.item)
+                kintsugiBarLoader.item.toggleDeck();
+        }
+    }
+
+    // Kintsugi Bespoke Morphing Top Bar + Deck (LazyLoaded: active ONLY in Theme 3)
+    LazyLoader {
+        id: kintsugiBarLoader
+        active: root.activeThemeId === "kintsugi"
+
+        KintsugiBar {
+            unreadCount: notifyCenter.history.length
+            dndActive: notifyCenter.dnd
+            onToggleNotifications: notifyCenter.toggleDrawer()
+            onToggleDnd: notifyCenter.toggleDnd()
+            onToggleAudio: audioPanel.toggle()
+            onOpenThemePicker: root.openThemePicker()
+            onToggleTheme: {
+                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
+                switchThemeProc.running = true;
+            }
+        }
+    }
+
+    IpcHandler {
+        target: "audio"
+
+        function toggle(): void {
+            audioPanel.toggle();
+        }
+
+        function close(): void {
+            audioPanel.close();
+        }
+    }
+
+    // Native PipeWire Audio Popup (replaces pavucontrol — zero mic capture streams)
+    AudioPanel {
+        id: audioPanel
+        accentColor: root.themeAccent
+        accentAlt: root.themeAccentAlt
+        accentAura: root.themeAccentAura
+        fgOnAccent: root.themeFgOnAccent
+        panelBg: root.themeBg
+        cardBg: root.themeCardBg
+        cardIdleBg: root.themeCardIdleBg
+        borderColor: root.themeBorder
+        panelRadius: root.themeRadius + 2
+        topMargin: root.themeOsdTop
+    }
+
+    IpcHandler {
+        target: "notify"
+
+        function toggle(): void {
+            notifyCenter.toggleDrawer();
+        }
+
+        function dnd(): void {
+            notifyCenter.toggleDnd();
+        }
+
+        function clear(): void {
+            notifyCenter.clearAll();
+        }
+
+        function sync(): void {
+            notifyCenter.syncWaybar();
+        }
+    }
+
+    // Unified Notification Center & Toasts across ALL themes (replaces SwayNC, saves ~45 MB RAM)
+    NotifyCenter {
+        id: notifyCenter
+        accentColor: root.themeAccent
+        fgOnAccent: root.themeFgOnAccent
+        panelRadius: root.themeRadius + 2
+        topMargin: root.themeOsdTop
+    }
+
     LazyLoader {
         active: root.open
 
@@ -194,12 +472,12 @@ ShellRoot {
                 Rectangle {
                     id: deck
                     anchors.fill: parent
-                    radius: 14
-                    color: "#DE07070A"
+                    radius: root.themeRadius + 4
+                    color: root.themeBg
                     border.width: 1
-                    border.color: "#1EFFFFFF"
+                    border.color: root.themeBorder
 
-                    // Subtle crimson top light-bar crown
+                    // Subtle theme-synced top light-bar crown
                     Rectangle {
                         anchors.top: parent.top
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -209,7 +487,8 @@ ShellRoot {
                         gradient: Gradient {
                             orientation: Gradient.Horizontal
                             GradientStop { position: 0.0; color: "transparent" }
-                            GradientStop { position: 0.5; color: "#dc2626" }
+                            GradientStop { position: 0.35; color: root.themeAccent }
+                            GradientStop { position: 0.65; color: root.themeAccentAlt }
                             GradientStop { position: 1.0; color: "transparent" }
                         }
                     }
@@ -260,23 +539,23 @@ ShellRoot {
                                         NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
                                     }
 
-                                    // Soft crimson outer aura for the selected card
+                                    // Soft theme-synced outer aura for the selected card
                                     Rectangle {
                                         anchors.fill: parent
                                         anchors.margins: -3
-                                        radius: 13
+                                        radius: root.themeRadius + 3
                                         color: "transparent"
                                         border.width: cardSlot.selected ? 3 : 0
-                                        border.color: "#38dc2626"
+                                        border.color: root.themeAccentAura
                                         visible: cardSlot.selected
                                     }
 
                                     Rectangle {
                                         anchors.fill: parent
-                                        radius: 10
-                                        color: cardSlot.selected ? "#FF111116" : "#CC0B0B0F"
+                                        radius: root.themeRadius
+                                        color: cardSlot.selected ? root.themeCardBg : root.themeCardIdleBg
                                         border.width: cardSlot.selected ? 1.5 : 1
-                                        border.color: cardSlot.selected ? "#dc2626" : "#18FFFFFF"
+                                        border.color: cardSlot.selected ? root.themeAccent : root.themeBorder
 
                                         Behavior on border.color {
                                             ColorAnimation { duration: 140 }
@@ -332,7 +611,7 @@ ShellRoot {
                                                     anchors.left: parent.left
                                                     anchors.margins: 8
                                                     radius: 5
-                                                    color: cardSlot.selected ? "#E6dc2626" : "#B807070A"
+                                                    color: cardSlot.selected ? root.themeAccentPill : "#B807070A"
                                                     border.width: cardSlot.selected ? 0 : 1
                                                     border.color: "#24FFFFFF"
                                                     implicitWidth: wsText.implicitWidth + 14
@@ -342,7 +621,7 @@ ShellRoot {
                                                         id: wsText
                                                         anchors.centerIn: parent
                                                         text: (modelData.wsId < 10 ? "0" : "") + modelData.wsName
-                                                        color: cardSlot.selected ? "#070709" : "#d4cfc7"
+                                                        color: cardSlot.selected ? root.themeFgOnAccent : "#d4cfc7"
                                                         font.family: "CaskaydiaCove Nerd Font"
                                                         font.pixelSize: 10
                                                         font.bold: true
@@ -425,7 +704,7 @@ ShellRoot {
                                     width: active ? 22 : 6
                                     height: 5
                                     radius: 3
-                                    color: active ? "#dc2626" : "#30FFFFFF"
+                                    color: active ? root.themeAccent : "#30FFFFFF"
 
                                     Behavior on width {
                                         NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
@@ -459,7 +738,7 @@ ShellRoot {
                 right: true
             }
             margins {
-                top: 44
+                top: root.themeOsdTop
                 right: 14
             }
 
@@ -468,22 +747,23 @@ ShellRoot {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 10
-                color: "#E807070A"
+                radius: root.themeRadius
+                color: root.themeBg
                 border.width: 1
-                border.color: root.osdMuted ? "#33dc2626" : "#1EFFFFFF"
+                border.color: root.osdMuted ? "#44f43f5e" : root.themeBorder
 
-                // Subtle crimson top accent hairline
+                // Subtle theme-synced top accent hairline
                 Rectangle {
                     anchors.top: parent.top
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: 84
+                    width: 92
                     height: 2
                     radius: 1
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
                         GradientStop { position: 0.0; color: "transparent" }
-                        GradientStop { position: 0.5; color: "#dc2626" }
+                        GradientStop { position: 0.35; color: root.themeAccent }
+                        GradientStop { position: 0.65; color: root.themeAccentAlt }
                         GradientStop { position: 1.0; color: "transparent" }
                     }
                 }
@@ -503,7 +783,7 @@ ShellRoot {
                             if (root.osdValue < 70) return "󰖀";
                             return "󰕾";
                         }
-                        color: root.osdMuted ? "#dc2626" : "#ece7df"
+                        color: root.osdMuted ? "#f43f5e" : "#eef4ff"
                         font.family: "CaskaydiaCove Nerd Font"
                         font.pixelSize: root.osdLabel !== "" ? 19 : 17
                     }
@@ -520,7 +800,7 @@ ShellRoot {
                             Text {
                                 Layout.fillWidth: true
                                 text: root.osdLabel
-                                color: "#a8a29c"
+                                color: "#a8b2c4"
                                 font.family: "CaskaydiaCove Nerd Font"
                                 font.pixelSize: 11
                                 elide: Text.ElideRight
@@ -528,7 +808,7 @@ ShellRoot {
 
                             Text {
                                 text: root.osdMuted ? "MUTE" : (root.osdValue + "%")
-                                color: root.osdMuted ? "#dc2626" : "#ece7df"
+                                color: root.osdMuted ? "#f43f5e" : "#eef4ff"
                                 font.family: "CaskaydiaCove Nerd Font"
                                 font.pixelSize: 11
                                 font.bold: true
@@ -552,7 +832,7 @@ ShellRoot {
                                     anchors.bottom: parent.bottom
                                     radius: 3
                                     width: root.osdMuted ? 0 : Math.round(parent.width * (root.osdValue / 100.0))
-                                    color: root.osdKind === "brightness" ? "#ece7df" : "#dc2626"
+                                    color: root.osdKind === "brightness" ? "#eef4ff" : root.themeAccent
 
                                     Behavior on width {
                                         NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
@@ -565,12 +845,578 @@ ShellRoot {
                                 Layout.minimumWidth: 38
                                 horizontalAlignment: Text.AlignRight
                                 text: root.osdMuted ? "MUTE" : (root.osdValue + "%")
-                                color: root.osdMuted ? "#dc2626" : "#ece7df"
+                                color: root.osdMuted ? "#f43f5e" : "#eef4ff"
                                 font.family: "CaskaydiaCove Nerd Font"
                                 font.pixelSize: 12
                                 font.bold: true
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    // Visual Theme Card Deck Picker (LazyLoaded = 0 KB RAM when closed)
+    LazyLoader {
+        active: root.pickerOpen
+
+        PanelWindow {
+            id: pickerWin
+
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "quickshell-themepicker"
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            exclusionMode: ExclusionMode.Ignore
+            color: "transparent"
+
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+
+            Item {
+                id: pickerRoot
+                anchors.fill: parent
+                focus: true
+                opacity: 0
+
+                Component.onCompleted: {
+                    opacity = 1;
+                    pickerDeck.scale = 1.0;
+                }
+
+                Behavior on opacity {
+                    NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                }
+
+                Keys.onLeftPressed: {
+                    root.pickerIndex = (root.pickerIndex - 1 + root.themeCatalog.length) % root.themeCatalog.length;
+                }
+                Keys.onRightPressed: {
+                    root.pickerIndex = (root.pickerIndex + 1) % root.themeCatalog.length;
+                }
+                Keys.onTabPressed: {
+                    root.pickerIndex = (root.pickerIndex + 1) % root.themeCatalog.length;
+                }
+                Keys.onReturnPressed: root.selectThemeFromPicker(root.pickerIndex)
+                Keys.onEnterPressed: root.selectThemeFromPicker(root.pickerIndex)
+                Keys.onEscapePressed: root.pickerOpen = false
+                Keys.onPressed: function(ev) {
+                    if (ev.key === Qt.Key_H) {
+                        root.pickerIndex = (root.pickerIndex - 1 + root.themeCatalog.length) % root.themeCatalog.length;
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_L) {
+                        root.pickerIndex = (root.pickerIndex + 1) % root.themeCatalog.length;
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_Space) {
+                        root.selectThemeFromPicker(root.pickerIndex);
+                        ev.accepted = true;
+                    }
+                }
+
+                // Dimmed click-outside scrim
+                Rectangle {
+                    anchors.fill: parent
+                    color: "#78040406"
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: root.pickerOpen = false
+                    }
+                }
+
+                // Centered Visual Theme Deck (pure cards, zero hint slop)
+                Rectangle {
+                    id: pickerDeck
+                    anchors.centerIn: parent
+                    width: 920
+                    height: 278
+                    radius: 16
+                    color: "#E80A0A0D"
+                    border.width: 1
+                    border.color: "#1CFFFFFF"
+                    scale: 0.94
+
+                    Behavior on scale {
+                        NumberAnimation { duration: 180; easing.type: Easing.OutExpo }
+                    }
+
+                    // Absorb clicks inside deck
+                    MouseArea {
+                        anchors.fill: parent
+                    }
+
+                    // Side-by-side miniature desktop preview cards
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 18
+                        spacing: 16
+
+                            Repeater {
+                                model: root.themeCatalog
+
+                                delegate: Rectangle {
+                                    id: tCard
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+
+                                    readonly property bool selected: index === root.pickerIndex
+                                    readonly property bool isCurrent: modelData.id === root.activeThemeId
+
+                                    radius: 12
+                                    color: selected ? "#FF141418" : "#CC0E0E12"
+                                    border.width: selected ? 1.5 : 1
+                                    border.color: selected ? modelData.accent : "#18FFFFFF"
+                                    scale: selected ? 1.015 : 0.985
+
+                                    Behavior on scale {
+                                        NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+                                    }
+                                    Behavior on border.color {
+                                        ColorAnimation { duration: 140 }
+                                    }
+
+                                    ColumnLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: 12
+                                        spacing: 11
+
+                                        // Miniature live desktop schematic preview
+                                        Rectangle {
+                                            Layout.fillWidth: true
+                                            Layout.fillHeight: true
+                                            radius: 8
+                                            color: "#060608"
+                                            border.width: 1
+                                            border.color: "#16FFFFFF"
+                                            clip: true
+
+                                            // Theme 1 (Flat matte bar + sharp 2px windows)
+                                            Item {
+                                                anchors.fill: parent
+                                                visible: modelData.style === "flat"
+
+                                                // Full-width flat black bar
+                                                Rectangle {
+                                                    anchors.top: parent.top
+                                                    anchors.left: parent.left
+                                                    anchors.right: parent.right
+                                                    height: 15
+                                                    color: "#000000"
+                                                    border.width: 0
+
+                                                    Rectangle {
+                                                        anchors.bottom: parent.bottom
+                                                        anchors.left: parent.left
+                                                        anchors.right: parent.right
+                                                        height: 1
+                                                        color: "#1AFFFFFF"
+                                                    }
+
+                                                    // Left crimson crest + tiny app ticks
+                                                    Rectangle {
+                                                        x: 7; y: 5; width: 5; height: 5; radius: 1
+                                                        color: "#dc2626"
+                                                    }
+                                                    Rectangle {
+                                                        x: 18; y: 5; width: 10; height: 5; radius: 1
+                                                        color: "#33FFFFFF"
+                                                    }
+                                                    // Center clock
+                                                    Rectangle {
+                                                        anchors.centerIn: parent
+                                                        width: 28; height: 4; radius: 1
+                                                        color: "#ece7df"
+                                                    }
+                                                    // Right status + bell
+                                                    Rectangle {
+                                                        anchors.right: parent.right
+                                                        anchors.rightMargin: 8
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        width: 24; height: 4; radius: 1
+                                                        color: "#55FFFFFF"
+                                                    }
+                                                }
+
+                                                // Sharp 2px tiled windows
+                                                RowLayout {
+                                                    anchors.fill: parent
+                                                    anchors.topMargin: 22
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    anchors.bottomMargin: 8
+                                                    spacing: 5
+
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 130
+                                                        radius: 2
+                                                        color: "#111115"
+                                                        border.width: 1
+                                                        border.color: "#66ece7df"
+
+                                                        Rectangle {
+                                                            x: 10; y: 12; width: 46; height: 4; radius: 1; color: "#dc2626"
+                                                        }
+                                                        Rectangle {
+                                                            x: 10; y: 22; width: 78; height: 3; radius: 1; color: "#35FFFFFF"
+                                                        }
+                                                        Rectangle {
+                                                            x: 10; y: 30; width: 62; height: 3; radius: 1; color: "#22FFFFFF"
+                                                        }
+                                                    }
+
+                                                    ColumnLayout {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 90
+                                                        spacing: 5
+
+                                                        Rectangle {
+                                                            Layout.fillWidth: true
+                                                            Layout.fillHeight: true
+                                                            radius: 2
+                                                            color: "#0D0D10"
+                                                            border.width: 1
+                                                            border.color: "#1AFFFFFF"
+                                                        }
+                                                        Rectangle {
+                                                            Layout.fillWidth: true
+                                                            Layout.fillHeight: true
+                                                            radius: 2
+                                                            color: "#0D0D10"
+                                                            border.width: 1
+                                                            border.color: "#1AFFFFFF"
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                            // Theme 2 (Unified floating top glass bar + rounded windows + right calendar/notify drawer)
+                                            Item {
+                                                anchors.fill: parent
+                                                visible: modelData.style === "floating"
+
+                                                // Floating unified top bar
+                                                Rectangle {
+                                                    anchors.top: parent.top
+                                                    anchors.left: parent.left
+                                                    anchors.right: parent.right
+                                                    anchors.topMargin: 6
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    height: 14
+                                                    radius: 6
+                                                    color: "#141419"
+                                                    border.width: 1
+                                                    border.color: "#22FFFFFF"
+
+                                                    Row {
+                                                        anchors.left: parent.left
+                                                        anchors.leftMargin: 6
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        spacing: 4
+                                                        Rectangle { width: 6; height: 6; radius: 3; color: "#f4f1ea" }
+                                                        Rectangle { width: 14; height: 5; radius: 2; color: "#38FFFFFF" }
+                                                    }
+
+                                                    Rectangle {
+                                                        anchors.centerIn: parent
+                                                        width: 24; height: 4; radius: 2; color: "#f4f1ea"
+                                                    }
+
+                                                    Rectangle {
+                                                        anchors.right: parent.right
+                                                        anchors.rightMargin: 6
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        width: 10; height: 6; radius: 3; color: "#f4f1ea"
+                                                    }
+                                                }
+
+                                                // Rounded smoked-glass window + sleek right calendar/notification drawer
+                                                RowLayout {
+                                                    anchors.fill: parent
+                                                    anchors.topMargin: 25
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    anchors.bottomMargin: 8
+                                                    spacing: 7
+
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 130
+                                                        radius: 8
+                                                        color: "#141419"
+                                                        border.width: 1
+                                                        border.color: "#88f4f1ea"
+
+                                                        Rectangle {
+                                                            x: 10; y: 12; width: 48; height: 4; radius: 2; color: "#f4f1ea"
+                                                        }
+                                                        Rectangle {
+                                                            x: 10; y: 22; width: 68; height: 3; radius: 2; color: "#33FFFFFF"
+                                                        }
+                                                    }
+
+                                                    // Mini calendar + notification drawer preview
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 90
+                                                        radius: 8
+                                                        color: "#101014"
+                                                        border.width: 1
+                                                        border.color: "#22FFFFFF"
+
+                                                        ColumnLayout {
+                                                            anchors.fill: parent
+                                                            anchors.margins: 6
+                                                            spacing: 4
+
+                                                            Rectangle {
+                                                                Layout.fillWidth: true
+                                                                Layout.preferredHeight: 22
+                                                                radius: 4
+                                                                color: "#1A1A20"
+                                                            }
+                                                            Rectangle {
+                                                                Layout.fillWidth: true
+                                                                Layout.preferredHeight: 14
+                                                                radius: 4
+                                                                color: "#1A1A20"
+                                                            }
+                                                            Item { Layout.fillHeight: true }
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                            // Theme 3 (Kintsugi: real lacquer wallpaper + 3-island gold Dynamic Island + gold windows)
+                                            Item {
+                                                anchors.fill: parent
+                                                visible: modelData.style === "kintsugi"
+
+                                                Image {
+                                                    anchors.fill: parent
+                                                    source: "file:///home/mtm/.config/hypr-themes/kintsugi/wallpaper.jpg"
+                                                    fillMode: Image.PreserveAspectCrop
+                                                    mipmap: true
+                                                }
+
+                                                // Top 3 floating urushi & gold pills
+                                                Item {
+                                                    anchors.top: parent.top
+                                                    anchors.left: parent.left
+                                                    anchors.right: parent.right
+                                                    anchors.topMargin: 6
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    height: 14
+
+                                                    Rectangle {
+                                                        anchors.left: parent.left
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        width: 46; height: 13; radius: 5
+                                                        color: "#D90B0A08"
+                                                        border.width: 1; border.color: "#38d4b16a"
+                                                        Rectangle {
+                                                            x: 5; y: 4; width: 5; height: 5; radius: 2; color: "#d4b16a"
+                                                        }
+                                                    }
+
+                                                    Rectangle {
+                                                        anchors.centerIn: parent
+                                                        width: 66; height: 13; radius: 5
+                                                        color: "#EB0B0A08"
+                                                        border.width: 1; border.color: "#66d4b16a"
+                                                        Rectangle {
+                                                            anchors.top: parent.top
+                                                            anchors.horizontalCenter: parent.horizontalCenter
+                                                            width: 34; height: 1; color: "#f0d79a"
+                                                        }
+                                                        Rectangle {
+                                                            anchors.centerIn: parent
+                                                            width: 28; height: 3; radius: 1; color: "#f3ece0"
+                                                        }
+                                                    }
+
+                                                    Rectangle {
+                                                        anchors.right: parent.right
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        width: 42; height: 13; radius: 5
+                                                        color: "#D90B0A08"
+                                                        border.width: 1; border.color: "#38d4b16a"
+                                                        Rectangle {
+                                                            anchors.right: parent.right
+                                                            anchors.rightMargin: 4
+                                                            anchors.verticalCenter: parent.verticalCenter
+                                                            width: 10; height: 6; radius: 3; color: "#d4b16a"
+                                                        }
+                                                    }
+                                                }
+
+                                                // Gold-seamed translucent window on left, showing kintsugi gold seams on right
+                                                Rectangle {
+                                                    anchors.left: parent.left
+                                                    anchors.top: parent.top
+                                                    anchors.bottom: parent.bottom
+                                                    anchors.topMargin: 26
+                                                    anchors.leftMargin: 10
+                                                    anchors.bottomMargin: 10
+                                                    width: 126
+                                                    radius: 8
+                                                    color: "#CC0E0C09"
+                                                    border.width: 1
+                                                    border.color: "#AAd4b16a"
+
+                                                    Rectangle {
+                                                        x: 10; y: 12; width: 42; height: 4; radius: 2; color: "#d4b16a"
+                                                    }
+                                                    Rectangle {
+                                                        x: 10; y: 22; width: 72; height: 3; radius: 2; color: "#44f3ece0"
+                                                    }
+                                                    Rectangle {
+                                                        x: 10; y: 30; width: 54; height: 3; radius: 2; color: "#28f3ece0"
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        // Bottom metadata row: index + title + Japanese mark + swatches
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 8
+
+                                            Text {
+                                                text: modelData.num
+                                                color: tCard.selected ? modelData.accent : "#5a5752"
+                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.pixelSize: 11
+                                                font.bold: true
+                                            }
+
+                                            Text {
+                                                text: modelData.name
+                                                color: tCard.selected ? "#f4f1ea" : "#9e9a93"
+                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.pixelSize: 13
+                                                font.bold: true
+                                            }
+
+                                            Text {
+                                                text: modelData.jp
+                                                color: "#68655f"
+                                                font.family: "Noto Sans CJK JP"
+                                                font.pixelSize: 12
+                                            }
+
+                                            Rectangle {
+                                                visible: tCard.isCurrent
+                                                Layout.preferredWidth: 6
+                                                Layout.preferredHeight: 6
+                                                radius: 3
+                                                color: modelData.accent
+                                            }
+
+                                            Item { Layout.fillWidth: true }
+
+                                            // Real palette swatches
+                                            Row {
+                                                spacing: 4
+                                                Repeater {
+                                                    model: modelData.swatches
+                                                    delegate: Rectangle {
+                                                        width: 10
+                                                        height: 10
+                                                        radius: 5
+                                                        color: modelData
+                                                        border.width: 1
+                                                        border.color: "#30FFFFFF"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onEntered: root.pickerIndex = index
+                                        onClicked: root.selectThemeFromPicker(index)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+    // Minimal Smoked-Glass Crossfade Veil (LazyLoaded = 0 KB RAM when idle)
+    LazyLoader {
+        active: root.transitionActive
+
+        PanelWindow {
+            id: morphWin
+
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "quickshell-transition"
+            exclusionMode: ExclusionMode.Ignore
+            color: "transparent"
+
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+
+            Item {
+                id: morphStage
+                anchors.fill: parent
+                opacity: 0
+
+                Component.onCompleted: opacity = 1
+
+                Connections {
+                    target: root
+                    function onTransitionClosingChanged() {
+                        if (root.transitionClosing) {
+                            morphStage.opacity = 0;
+                            markGlyph.scale = 1.08;
+                        }
+                    }
+                }
+
+                Behavior on opacity {
+                    NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: "#8C060608"
+                }
+
+                Text {
+                    id: markGlyph
+                    anchors.centerIn: parent
+                    text: root.transitionMark
+                    color: "#B8f4f1ea"
+                    font.family: "Noto Sans CJK JP"
+                    font.pixelSize: 44
+                    font.bold: true
+                    scale: 0.92
+
+                    Component.onCompleted: scale = 1.0
+
+                    Behavior on scale {
+                        NumberAnimation { duration: 240; easing.type: Easing.OutExpo }
                     }
                 }
             }
