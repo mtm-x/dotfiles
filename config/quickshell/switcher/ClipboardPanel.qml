@@ -15,8 +15,8 @@ Item {
     readonly property color uiAccent: themeId === "kintsugi" ? "#d4b16a" : "#f5f5f7"
     readonly property color uiAccentFg: themeId === "kintsugi" ? "#0b0a08" : "#09090b"
     readonly property string uiFont: "Inter"
-    readonly property string monoFont: "Maple Mono"
-    readonly property string iconFont: "CaskaydiaCove Nerd Font"
+    readonly property string monoFont: "JetBrainsMono Nerd Font"
+    readonly property string iconFont: "JetBrainsMono Nerd Font"
 
     property bool open: false
     property string query: ""
@@ -196,9 +196,9 @@ Item {
                 Rectangle {
                     id: paletteCard
                     anchors.centerIn: parent
-                    width: 568
-                    height: 472
-                    radius: 18
+                    width: 684
+                    height: 560
+                    radius: 20
                     color: "#EE0B0B0E"
                     border.width: 1
                     border.color: "#1BFFFFFF"
@@ -210,8 +210,8 @@ Item {
 
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.margins: 16
-                        spacing: 12
+                        anchors.margins: 18
+                        spacing: 14
 
                         // ── SEARCH BAR + CLEAR ──
                         RowLayout {
@@ -220,23 +220,23 @@ Item {
 
                             Rectangle {
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: 40
-                                radius: 12
+                                Layout.preferredHeight: 44
+                                radius: 13
                                 color: "#12FFFFFF"
                                 border.width: 1
                                 border.color: searchInput.activeFocus ? "#2EFFFFFF" : "#12FFFFFF"
 
                                 RowLayout {
                                     anchors.fill: parent
-                                    anchors.leftMargin: 13
-                                    anchors.rightMargin: 12
+                                    anchors.leftMargin: 14
+                                    anchors.rightMargin: 14
                                     spacing: 10
 
                                     Text {
                                         text: "󰍉"
                                         color: "#71717a"
                                         font.family: cb.iconFont
-                                        font.pixelSize: 15
+                                        font.pixelSize: 16
                                     }
 
                                     TextInput {
@@ -246,7 +246,7 @@ Item {
                                         selectionColor: cb.uiAccent
                                         selectedTextColor: cb.uiAccentFg
                                         font.family: cb.uiFont
-                                        font.pixelSize: 13
+                                        font.pixelSize: 14
                                         clip: true
                                         text: cb.query
                                         onTextChanged: {
@@ -292,7 +292,7 @@ Item {
                                             text: "Search clipboard…"
                                             color: "#62626a"
                                             font.family: cb.uiFont
-                                            font.pixelSize: 13
+                                            font.pixelSize: 14
                                         }
                                     }
                                 }
@@ -301,9 +301,9 @@ Item {
                             // Clear unpinned
                             Rectangle {
                                 visible: cb.allItems.length > 0
-                                Layout.preferredWidth: clearLbl.implicitWidth + 20
-                                Layout.preferredHeight: 40
-                                radius: 12
+                                Layout.preferredWidth: clearLbl.implicitWidth + 22
+                                Layout.preferredHeight: 44
+                                radius: 13
                                 color: clearMa.containsMouse ? "#1EFFFFFF" : "#0DFFFFFF"
 
                                 Text {
@@ -368,8 +368,8 @@ Item {
                             delegate: Rectangle {
                                 id: clipRow
                                 width: clipList.width
-                                height: modelData.isImage ? 62 : 54
-                                radius: 12
+                                height: modelData.isImage ? 76 : 62
+                                radius: 13
 
                                 readonly property bool isSel: index === cb.selectedIdx || rowHover.containsMouse
 
@@ -391,16 +391,16 @@ Item {
 
                                 RowLayout {
                                     anchors.fill: parent
-                                    anchors.leftMargin: 12
-                                    anchors.rightMargin: 10
-                                    spacing: 11
+                                    anchors.leftMargin: 14
+                                    anchors.rightMargin: 12
+                                    spacing: 13
 
                                     // Image thumbnail (cache: false frees RAM immediately on close)
                                     ClippingRectangle {
                                         visible: modelData.isImage
-                                        Layout.preferredWidth: 58
-                                        Layout.preferredHeight: 42
-                                        radius: 8
+                                        Layout.preferredWidth: 80
+                                        Layout.preferredHeight: 56
+                                        radius: 9
                                         color: "#18181d"
 
                                         Image {
@@ -410,17 +410,17 @@ Item {
                                             asynchronous: true
                                             cache: false
                                             smooth: true
-                                            sourceSize.width: 120
-                                            sourceSize.height: 90
+                                            sourceSize.width: 160
+                                            sourceSize.height: 112
                                         }
                                     }
 
                                     // Pin indicator dot / text badge
                                     Rectangle {
                                         visible: !modelData.isImage
-                                        Layout.preferredWidth: 30
-                                        Layout.preferredHeight: 30
-                                        radius: 9
+                                        Layout.preferredWidth: 34
+                                        Layout.preferredHeight: 34
+                                        radius: 10
                                         color: modelData.pinned ? cb.uiAccent : "#12FFFFFF"
 
                                         Text {
@@ -428,21 +428,21 @@ Item {
                                             text: modelData.pinned ? "󰐃" : "󰅍"
                                             color: modelData.pinned ? cb.uiAccentFg : "#8a8a93"
                                             font.family: cb.iconFont
-                                            font.pixelSize: 13
+                                            font.pixelSize: 14
                                         }
                                     }
 
                                     // Preview text
                                     ColumnLayout {
                                         Layout.fillWidth: true
-                                        spacing: 2
+                                        spacing: 3
 
                                         Text {
                                             Layout.fillWidth: true
                                             text: modelData.preview
                                             color: clipRow.isSel ? "#f5f5f7" : "#d4d4d8"
                                             font.family: cb.uiFont
-                                            font.pixelSize: 13
+                                            font.pixelSize: 14
                                             font.weight: clipRow.isSel ? Font.Medium : Font.Normal
                                             elide: Text.ElideRight
                                             maximumLineCount: 1

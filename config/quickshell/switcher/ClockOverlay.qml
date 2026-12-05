@@ -11,6 +11,7 @@ Item {
 
     readonly property color uiAccent: themeId === "kintsugi" ? "#d4b16a" : "#f5f5f7"
     readonly property string uiFont: "Inter"
+    readonly property string numFont: "JetBrainsMono Nerd Font"
 
     property bool open: false
     property bool use12Hour: false
@@ -111,9 +112,9 @@ Item {
                 Rectangle {
                     id: clockCard
                     anchors.centerIn: parent
-                    width: 400
-                    height: 186
-                    radius: 22
+                    width: 520
+                    height: 236
+                    radius: 24
                     color: "#EE0B0B0E"
                     border.width: 1
                     border.color: "#1BFFFFFF"
@@ -128,31 +129,31 @@ Item {
 
                     ColumnLayout {
                         anchors.centerIn: parent
-                        spacing: 10
+                        spacing: 14
 
                         Row {
                             Layout.alignment: Qt.AlignHCenter
-                            spacing: 8
+                            spacing: 12
 
                             Text {
                                 text: clkStage.now.hm
                                 color: "#f5f5f7"
-                                font.family: clk.uiFont
-                                font.pixelSize: 72
+                                font.family: clk.numFont
+                                font.pixelSize: 96
                                 font.weight: Font.Bold
                             }
 
                             Column {
                                 anchors.bottom: parent.bottom
-                                anchors.bottomMargin: 12
-                                spacing: 2
+                                anchors.bottomMargin: 16
+                                spacing: 4
 
                                 Text {
                                     text: clkStage.now.sec
                                     color: clk.uiAccent
-                                    opacity: 0.85
-                                    font.family: clk.uiFont
-                                    font.pixelSize: 22
+                                    opacity: 0.78
+                                    font.family: clk.numFont
+                                    font.pixelSize: 28
                                     font.weight: Font.Medium
                                 }
 
@@ -161,7 +162,7 @@ Item {
                                     text: clkStage.now.ampm
                                     color: "#71717a"
                                     font.family: clk.uiFont
-                                    font.pixelSize: 11
+                                    font.pixelSize: 13
                                     font.weight: Font.DemiBold
                                 }
                             }
@@ -172,7 +173,7 @@ Item {
                             text: clkStage.now.date
                             color: "#8a8a93"
                             font.family: clk.uiFont
-                            font.pixelSize: 13
+                            font.pixelSize: 15
                             font.weight: Font.Medium
                         }
                     }

@@ -16,12 +16,11 @@ Item {
     property int panelRadius: 14
     property int topMargin: 44
 
-    // Restrained modern active tint (never floods the card with alarm red in Sumi-Ink)
+    // Restrained modern active tint
     readonly property color uiAccent: themeId === "kintsugi" ? "#d4b16a" : "#f5f5f7"
     readonly property color uiAccentFg: themeId === "kintsugi" ? "#0b0a08" : "#09090b"
-    readonly property color liveGreen: "#34d399"
     readonly property string uiFont: "Inter"
-    readonly property string iconFont: "CaskaydiaCove Nerd Font"
+    readonly property string iconFont: "JetBrainsMono Nerd Font"
 
     property bool open: false
     property int selectedIdx: 0
@@ -458,7 +457,7 @@ Item {
                                         Text {
                                             Layout.fillWidth: true
                                             text: bt.statusText(devRow.dev)
-                                            color: devRow.isConn ? bt.liveGreen : "#71717a"
+                                            color: devRow.isConn ? "#d4d4d8" : "#71717a"
                                             font.family: bt.uiFont
                                             font.pixelSize: 11
                                             elide: Text.ElideRight
@@ -488,15 +487,6 @@ Item {
                                             cursorShape: Qt.PointingHandCursor
                                             onClicked: bt.forgetDevice(devRow.dev)
                                         }
-                                    }
-
-                                    // Live connected dot
-                                    Rectangle {
-                                        visible: devRow.isConn || devRow.isBusy
-                                        Layout.preferredWidth: 7
-                                        Layout.preferredHeight: 7
-                                        radius: 4
-                                        color: devRow.isConn ? bt.liveGreen : "#a1a1aa"
                                     }
                                 }
                             }

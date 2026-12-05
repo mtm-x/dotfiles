@@ -18,9 +18,8 @@ Item {
 
     readonly property color uiAccent: themeId === "kintsugi" ? "#d4b16a" : "#f5f5f7"
     readonly property color uiAccentFg: themeId === "kintsugi" ? "#0b0a08" : "#09090b"
-    readonly property color liveGreen: "#34d399"
     readonly property string uiFont: "Inter"
-    readonly property string iconFont: "CaskaydiaCove Nerd Font"
+    readonly property string iconFont: "JetBrainsMono Nerd Font"
 
     property bool open: false
     property int selectedIdx: 0
@@ -477,7 +476,7 @@ Item {
                                                 Text {
                                                     Layout.fillWidth: true
                                                     text: wf.statusText(netRow.net)
-                                                    color: netRow.isConn ? wf.liveGreen : "#71717a"
+                                                    color: netRow.isConn ? "#d4d4d8" : "#71717a"
                                                     font.family: wf.uiFont
                                                     font.pixelSize: 11
                                                     elide: Text.ElideRight
@@ -514,14 +513,6 @@ Item {
                                                 color: "#52525b"
                                                 font.family: wf.iconFont
                                                 font.pixelSize: 11
-                                            }
-
-                                            Rectangle {
-                                                visible: netRow.isConn || netRow.isBusy
-                                                Layout.preferredWidth: 7
-                                                Layout.preferredHeight: 7
-                                                radius: 4
-                                                color: netRow.isConn ? wf.liveGreen : "#a1a1aa"
                                             }
                                         }
                                     }
