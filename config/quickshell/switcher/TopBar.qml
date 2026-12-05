@@ -670,6 +670,7 @@ Item {
                                     spacing: 5
 
                                     Text {
+                                        anchors.verticalCenter: parent.verticalCenter
                                         text: tb.dndActive ? "󰂛" : (tb.unreadCount > 0 ? "󱅫" : "󰂚")
                                         color: sumiBellMa.containsMouse ? "#ece7df" : (parent.parent.hasUnread ? "#dc2626" : "#7a7572")
                                         font.family: "JetBrainsMono Nerd Font"
@@ -677,6 +678,7 @@ Item {
                                     }
 
                                     Text {
+                                        anchors.verticalCenter: parent.verticalCenter
                                         visible: parent.parent.hasUnread
                                         text: String(tb.unreadCount)
                                         color: sumiBellMa.containsMouse ? "#ece7df" : "#dc2626"
@@ -845,6 +847,7 @@ Item {
                                     spacing: 8
 
                                     Text {
+                                        anchors.verticalCenter: parent.verticalCenter
                                         text: tb.formatTime()
                                         color: "#f4f1ea"
                                         font.family: "JetBrainsMono Nerd Font"
@@ -853,10 +856,11 @@ Item {
                                     }
 
                                     Text {
+                                        anchors.verticalCenter: parent.verticalCenter
                                         text: tb.formatNumDate()
                                         color: "#74706a"
                                         font.family: "JetBrainsMono Nerd Font"
-                                        font.pixelSize: 12
+                                        font.pixelSize: 13
                                         font.bold: true
                                     }
                                 }
@@ -937,6 +941,7 @@ Item {
                                     spacing: 5
 
                                     Text {
+                                        anchors.verticalCenter: parent.verticalCenter
                                         text: tb.volIcon()
                                         color: tb.volMuted ? "#dc2626" : (monoVolMa.containsMouse ? "#f4f1ea" : "#b6b2aa")
                                         font.family: "JetBrainsMono Nerd Font"
@@ -944,6 +949,7 @@ Item {
                                     }
 
                                     Text {
+                                        anchors.verticalCenter: parent.verticalCenter
                                         visible: !tb.volMuted
                                         text: tb.volPct + "%"
                                         color: monoVolMa.containsMouse ? "#f4f1ea" : "#b6b2aa"
@@ -1015,6 +1021,7 @@ Item {
                                     spacing: 5
 
                                     Text {
+                                        anchors.verticalCenter: parent.verticalCenter
                                         text: tb.batIcon()
                                         color: parent.parent.crit ? "#f4f1ea" : (tb.batCharging ? "#4ade80" : (parent.parent.warn ? "#f59e0b" : (monoBatMa.containsMouse ? "#f4f1ea" : "#b6b2aa")))
                                         font.family: "JetBrainsMono Nerd Font"
@@ -1022,6 +1029,7 @@ Item {
                                     }
 
                                     Text {
+                                        anchors.verticalCenter: parent.verticalCenter
                                         text: tb.batPct + "%"
                                         color: parent.parent.crit ? "#f4f1ea" : (tb.batCharging ? "#4ade80" : (parent.parent.warn ? "#f59e0b" : (monoBatMa.containsMouse ? "#f4f1ea" : "#b6b2aa")))
                                         font.family: "JetBrainsMono Nerd Font"
@@ -1090,6 +1098,7 @@ Item {
                                     spacing: 4
 
                                     Text {
+                                        anchors.verticalCenter: parent.verticalCenter
                                         text: tb.dndActive ? "󰂛" : (tb.unreadCount > 0 ? "󱅫" : "󰂚")
                                         color: monoBellPill.hasUnread ? "#09090b" : (tb.dndActive ? "#68655f" : (monoBellMa.containsMouse ? "#f4f1ea" : "#b6b2aa"))
                                         font.family: "JetBrainsMono Nerd Font"
@@ -1097,6 +1106,7 @@ Item {
                                     }
 
                                     Text {
+                                        anchors.verticalCenter: parent.verticalCenter
                                         visible: monoBellPill.hasUnread
                                         text: String(tb.unreadCount)
                                         color: "#09090b"
