@@ -481,6 +481,14 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
+    name         = "quickshell-power",
+    match        = { namespace = "^quickshell-power$" },
+    blur         = true,
+    ignore_alpha = 0.6,
+    no_anim      = true,
+})
+
+hl.layer_rule({
     name         = "quickshell-wallpicker",
     match        = { namespace = "^quickshell-wallpicker$" },
     blur         = true,

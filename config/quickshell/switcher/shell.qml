@@ -432,6 +432,32 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "power"
+
+        function toggle(): void {
+            powerMenu.toggle();
+        }
+
+        function close(): void {
+            powerMenu.close();
+        }
+    }
+
+    // Bespoke Power Console (replaces wlogout; LazyLoaded = 0 KB idle RAM)
+    PowerMenu {
+        id: powerMenu
+        themeId: root.activeThemeId
+        accentColor: root.themeAccent
+        accentAlt: root.themeAccentAlt
+        accentAura: root.themeAccentAura
+        fgOnAccent: root.themeFgOnAccent
+        bgColor: root.themeBg
+        cardBg: root.themeCardBg
+        borderColor: root.themeBorder
+        panelRadius: root.themeRadius
+    }
+
     // Coverflow Wallpaper Picker (LazyLoaded inside WallpaperPicker = 0 KB RAM when closed)
     WallpaperPicker {
         id: wallpaperPicker
