@@ -192,7 +192,7 @@ bar_toggle() {
     local current
     current="$(get_current)"
     if [[ "$current" == "kintsugi" ]]; then
-        qs_call theme deck
+        qs_call theme toggleBar
     else
         pkill -SIGUSR1 -x waybar || setsid -f waybar >/dev/null 2>&1
     fi

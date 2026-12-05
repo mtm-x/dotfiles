@@ -348,13 +348,13 @@ ShellRoot {
             root.playThemeTransition(id, mark);
         }
 
-        function deck(): void {
+        function toggleBar(): void {
             if (kintsugiBarLoader.item)
-                kintsugiBarLoader.item.toggleDeck();
+                kintsugiBarLoader.item.toggleBar();
         }
     }
 
-    // Kintsugi Bespoke Morphing Top Bar + Deck (LazyLoaded: active ONLY in Theme 3)
+    // Kintsugi Bespoke Top Bar (LazyLoaded: active ONLY in Theme 3)
     LazyLoader {
         id: kintsugiBarLoader
         active: root.activeThemeId === "kintsugi"
@@ -365,6 +365,7 @@ ShellRoot {
             onToggleNotifications: notifyCenter.toggleDrawer()
             onToggleDnd: notifyCenter.toggleDnd()
             onToggleAudio: audioPanel.toggle()
+            onToggleClock: clockOverlay.toggle()
             onOpenThemePicker: root.openThemePicker()
             onToggleTheme: {
                 switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
