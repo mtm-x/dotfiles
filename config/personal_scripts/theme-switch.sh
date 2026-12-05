@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Hyprland Desktop Theme Switcher
-# Synchronizes: Hyprland, Waybar / Quickshell KintsugiBar, Quickshell NotifyCenter,
+# Synchronizes: Hyprland, Quickshell TopBar & NotifyCenter,
 # Rofi, Wlogout, Hyprlock, Kitty, and theme wallpapers.
 #
 # Usage:
@@ -8,7 +8,7 @@
 #   theme-switch.sh --menu                  # Open Quickshell visual theme card deck
 #   theme-switch.sh --toggle                # Cycle to the next theme immediately
 #   theme-switch.sh --notify-toggle         # Toggle Quickshell notification drawer
-#   theme-switch.sh --bar-toggle            # Toggle Waybar (or Kintsugi expanded deck)
+#   theme-switch.sh --bar-toggle            # Toggle Quickshell top bar visibility
 #   theme-switch.sh --list                  # Print installed themes
 #   theme-switch.sh --current               # Print active theme ID
 #   theme-switch.sh <theme-id>              # Apply a specific theme with crossfade
@@ -104,10 +104,6 @@ apply_theme() {
 
     # 1. Atomically update all themed config symlinks
     link_if_exists "$tdir/hypr-theme.lua"      "$HOME/.config/hypr/theme.lua"
-    link_if_exists "$tdir/waybar-config.jsonc" "$HOME/.config/waybar/config.jsonc"
-    link_if_exists "$tdir/waybar-style.css"    "$HOME/.config/waybar/style.css"
-    link_if_exists "$tdir/swaync-config.json"  "$HOME/.config/swaync/config.json"
-    link_if_exists "$tdir/swaync-style.css"    "$HOME/.config/swaync/style.css"
     link_if_exists "$tdir/rofi-theme.rasi"     "$HOME/.config/rofi/theme.rasi"
     link_if_exists "$tdir/wlogout-layout"      "$HOME/.config/wlogout/layout_custom"
     link_if_exists "$tdir/wlogout-style.css"   "$HOME/.config/wlogout/style_custom.css"
@@ -121,30 +117,23 @@ apply_theme() {
         return 0
     fi
 
-    # 2. Ensure SwayNC stays stopped (Quickshell NotifyCenter handles all themes)
-    systemctl --user stop swaync.service >/dev/null 2>&1 || true
-    pkill -x swaync >/dev/null 2>&1 || true
-
-    # 3. Trigger subtle crossfade & live-update Quickshell (NotifyCenter + KintsugiBar + Switcher + OSD)
+    # 2. Trigger subtle crossfade & live-update Quickshell (TopBar + NotifyCenter + Switcher + OSD)
     qs_call theme morph "$id" "$THEME_JP"
     sleep 0.14
 
-    # 4. Close any open Rofi/Wlogout overlays so they reopen with the new skin
+    # 3. Close any open Rofi/Wlogout overlays so they reopen with the new skin
     pkill -x rofi >/dev/null 2>&1 || true
     pkill -x wlogout >/dev/null 2>&1 || true
 
-    # 5. Reload Hyprland (smoothly animates borders, gaps, rounding & blur)
+    # 4. Reload Hyprland (smoothly animates borders, gaps, rounding & blur)
     if command -v hyprctl >/dev/null 2>&1; then
         hyprctl reload >/dev/null 2>&1 || true
     fi
 
-    # 6. Hot-reload every open Kitty terminal window (0 extra RAM)
+    # 5. Hot-reload every open Kitty terminal window (0 extra RAM)
     pkill -SIGUSR1 -x kitty >/dev/null 2>&1 || true
 
-    # 7. Ensure Waybar stays stopped (Quickshell TopBar handles all 3 themes)
-    pkill -x waybar >/dev/null 2>&1 || true
-
-    # 8. Theme wallpaper (smooth radial grow into bespoke Kintsugi wallpaper; auto-restores user wallpaper on other themes)
+    # 6. Theme wallpaper (smooth radial grow into bespoke Kintsugi wallpaper; auto-restores user wallpaper on other themes)
     if [[ -n "$THEME_WALLPAPER" && -f "$THEME_WALLPAPER" ]]; then
         if [[ -L "$CURRENT_WALL_LINK" ]]; then
             cur_real="$(realpath "$CURRENT_WALL_LINK" 2>/dev/null || true)"

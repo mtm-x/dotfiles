@@ -55,10 +55,6 @@ Item {
         return Math.floor(diff / 86400) + "d";
     }
 
-    function syncWaybar() {
-        // TopBar reads notifyCenter.history.length and notifyCenter.dnd directly in-memory.
-    }
-
     function toggleDrawer() {
         nc.clockTick++;
         nc.drawerOpen = !nc.drawerOpen;
@@ -67,7 +63,6 @@ Item {
     function toggleDnd() {
         nc.dnd = !nc.dnd;
         if (nc.dnd) nc.toasts = [];
-        nc.syncWaybar();
     }
 
     function dismissToast(nid) {
@@ -90,7 +85,6 @@ Item {
             }
         }
         nc.history = next;
-        nc.syncWaybar();
     }
 
     function clearAll() {
@@ -99,7 +93,6 @@ Item {
         }
         nc.history = [];
         nc.toasts = [];
-        nc.syncWaybar();
     }
 
     // Active MPRIS player helper
@@ -203,10 +196,7 @@ Item {
                     if (nc.history[k].id !== nid) cleaned.push(nc.history[k]);
                 }
                 nc.history = cleaned;
-                nc.syncWaybar();
             });
-
-            nc.syncWaybar();
         }
     }
 

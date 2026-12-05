@@ -379,7 +379,7 @@ Item {
                                 }
                             }
 
-                            // MPRIS Media (Left of center, matching Sumi-Ink Waybar)
+                            // MPRIS Media (left of center in Sumi-Ink)
                             Item {
                                 id: sumiMediaBox
                                 readonly property var pl: tb.activePlayer()

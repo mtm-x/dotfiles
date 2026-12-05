@@ -1,6 +1,6 @@
 -- Theme 3: Kintsugi (金継ぎ) — Urushi Lacquer & Hand-Applied Champagne Gold
 -- Angled antique gold-to-bronze seam window borders, warm smoked glass blur,
--- and bespoke Quickshell morphing Dynamic Island bar (zero Waybar process).
+-- and native Quickshell top bar capsules.
 
 return {
     name = "Kintsugi (金)",
@@ -56,6 +56,4 @@ return {
             contrast          = 0.96,
         },
     },
-
-    waybar_blur = false,
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =====================================================================
 # Standalone Hyprland 0.57+ (Lua) Dotfiles Installer
-# Stack: Hyprland (Lua) + Waybar + Rofi + SwayNC + Kitty + Zsh + Vim
+# Stack: Hyprland (Lua) + Quickshell + Rofi + Kitty + Zsh + Vim
 # =====================================================================
 set -euo pipefail
 
@@ -88,7 +88,7 @@ install_packages() {
     local pacman_pkgs=(
         hyprland hyprlock hypridle hyprsunset hyprpicker hyprpolkitagent
         xdg-desktop-portal-hyprland uwsm
-        waybar rofi swaync
+        rofi
         kitty zsh starship fastfetch vim yazi thunar btop jq
         grim slurp satty playerctl brightnessctl imagemagick libvips
         wireplumber pipewire-pulse network-manager-applet
@@ -120,9 +120,7 @@ fi
 # 1. Deploy ~/.config directories
 deploy_dir "$SCRIPT_DIR/config/hypr"             "$HOME/.config/hypr"             "Hyprland (Lua)"
 deploy_dir "$SCRIPT_DIR/config/hypr-themes"      "$HOME/.config/hypr-themes"      "Hyprland Themes"
-deploy_dir "$SCRIPT_DIR/config/waybar"           "$HOME/.config/waybar"           "Waybar"
 deploy_dir "$SCRIPT_DIR/config/rofi"             "$HOME/.config/rofi"             "Rofi"
-deploy_dir "$SCRIPT_DIR/config/swaync"           "$HOME/.config/swaync"           "SwayNC"
 deploy_dir "$SCRIPT_DIR/config/fastfetch"        "$HOME/.config/fastfetch"        "Fastfetch"
 deploy_dir "$SCRIPT_DIR/config/kitty"            "$HOME/.config/kitty"            "Kitty"
 deploy_dir "$SCRIPT_DIR/config/starship"         "$HOME/.config/starship"         "Starship"
@@ -194,14 +192,9 @@ if ! $DRY_RUN && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprc
     log_info "Reloading active Hyprland session..."
     hyprctl reload >/dev/null 2>&1 && log_ok "Hyprland reloaded" || log_warn "Hyprland reload returned non-zero"
 
-    pkill -x waybar 2>/dev/null || true
-    pkill -x swaync 2>/dev/null || true
     qs kill -c switcher >/dev/null 2>&1 || pkill -x quickshell 2>/dev/null || true
     sleep 0.3
     hyprctl eval 'hl.exec_cmd("qs -c switcher -d")' >/dev/null 2>&1 && log_ok "Quickshell restarted" || true
-    if [[ "$ACTIVE_THEME" != "kintsugi" ]]; then
-        hyprctl eval 'hl.exec_cmd("waybar")' >/dev/null 2>&1 && log_ok "Waybar restarted" || true
-    fi
 fi
 
 echo ""

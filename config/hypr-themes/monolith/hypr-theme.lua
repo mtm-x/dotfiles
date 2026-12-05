@@ -56,9 +56,4 @@ return {
             contrast          = 0.96,
         },
     },
-
-    waybar_blur = true,
-    waybar_anim = "slide top",
-    swaync_cc_anim = "slide right",
-    swaync_toast_anim = "slide right",
 }

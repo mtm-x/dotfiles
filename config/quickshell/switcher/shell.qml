@@ -353,7 +353,7 @@ ShellRoot {
         }
     }
 
-    // Unified Theme-Driven Top Bar (Sumi-Ink · Monolith · Kintsugi — zero Waybar)
+    // Unified Theme-Driven Top Bar (Sumi-Ink · Monolith · Kintsugi)
     TopBar {
         id: topBar
         themeId: root.activeThemeId
@@ -411,10 +411,6 @@ ShellRoot {
 
         function clear(): void {
             notifyCenter.clearAll();
-        }
-
-        function sync(): void {
-            notifyCenter.syncWaybar();
         }
     }
 
@@ -558,7 +554,7 @@ ShellRoot {
         panelRadius: root.themeRadius
     }
 
-    // Unified Notification Center & Toasts across ALL themes (replaces SwayNC, saves ~45 MB RAM)
+    // Unified Notification Center & Toasts across ALL themes
     NotifyCenter {
         id: notifyCenter
         accentColor: root.themeAccent

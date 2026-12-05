@@ -50,6 +50,4 @@ return {
             vibrancy          = 0.14,
         },
     },
-
-    waybar_blur = false,
 }

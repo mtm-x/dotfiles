@@ -26,7 +26,6 @@ if not ok_theme or type(theme) ~= "table" then
                 ignore_opacity = true, xray = false, brightness = 0.90, vibrancy = 0.14,
             },
         },
-        waybar_blur = false,
     }
 end
 
@@ -249,7 +248,7 @@ hl.bind(MOD .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, descripti
 hl.bind(MOD .. " + SHIFT + Z", hl.dsp.window.drag(),   { mouse = true, description = "Hold to move window" })
 hl.bind(MOD .. " + SHIFT + X", hl.dsp.window.resize(), { mouse = true, description = "Hold to resize window" })
 
--- Custom Shell (Rofi, Notifications, Waybar, Theme Switcher, Quickshell Switcher, Lock, Logout)
+-- Custom Shell (Rofi, Quickshell Bar/Notifications/Switcher, Theme Switcher, Lock, Logout)
 hl.bind(MOD .. " + A",         hl.dsp.exec_cmd("pkill -x rofi || rofi -show drun"),                                                       { description = "Application launcher" })
 hl.bind(MOD .. " + N",         hl.dsp.exec_cmd("qs -c switcher ipc call notify toggle"),                                                  { description = "Notifications drawer" })
 hl.bind(MOD .. " + Z",         hl.dsp.exec_cmd(home .. "/.config/personal_scripts/theme-switch.sh --bar-toggle"),                         { description = "Toggle bar / deck" })
@@ -396,22 +395,6 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    name         = "swaync-control-center",
-    match        = { namespace = "^swaync-control-center$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-    animation    = theme.swaync_cc_anim or "slide right",
-})
-
-hl.layer_rule({
-    name         = "swaync-notifications",
-    match        = { namespace = "^swaync-notification-window$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-    animation    = theme.swaync_toast_anim or "slide right",
-})
-
-hl.layer_rule({
     name         = "quickshell-switcher",
     match        = { namespace = "^quickshell-switcher$" },
     blur         = true,
@@ -534,22 +517,6 @@ hl.layer_rule({
     ignore_alpha = 0.05,
     no_anim      = true,
 })
-
-if theme.waybar_blur then
-    hl.layer_rule({
-        name         = "waybar-glass-blur",
-        match        = { namespace = "^waybar$" },
-        blur         = true,
-        ignore_alpha = 0.25,
-        animation    = theme.waybar_anim or "slide left",
-    })
-else
-    hl.layer_rule({
-        name      = "waybar-slide",
-        match     = { namespace = "^waybar$" },
-        animation = "slide top",
-    })
-end
 
 ----------------------
 ---- WINDOW RULES ----
