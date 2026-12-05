@@ -54,7 +54,7 @@ load_meta() {
     THEME_ACCENT="#dc2626"
     THEME_SIGNAL="#dc2626"
     THEME_NOTIFY_COLOR="rgb(ece7df)"
-    THEME_BAR="waybar"
+    THEME_BAR="quickshell"
     THEME_WALLPAPER=""
     # shellcheck disable=SC1090
     source "$THEMES_DIR/$id/meta.conf"
@@ -141,17 +141,8 @@ apply_theme() {
     # 6. Hot-reload every open Kitty terminal window (0 extra RAM)
     pkill -SIGUSR1 -x kitty >/dev/null 2>&1 || true
 
-    # 7. Bar management: Kintsugi runs native Quickshell bar (kills Waybar); others run Waybar
-    if [[ "$THEME_BAR" == "quickshell" ]]; then
-        pkill -x waybar >/dev/null 2>&1 || true
-    else
-        if command -v waybar >/dev/null 2>&1; then
-            pkill -x waybar >/dev/null 2>&1 || true
-            sleep 0.10
-            setsid -f waybar >/dev/null 2>&1 || true
-            (sleep 0.35 && qs -c switcher ipc call notify sync) >/dev/null 2>&1 &
-        fi
-    fi
+    # 7. Ensure Waybar stays stopped (Quickshell TopBar handles all 3 themes)
+    pkill -x waybar >/dev/null 2>&1 || true
 
     # 8. Theme wallpaper (smooth radial grow into bespoke Kintsugi wallpaper; auto-restores user wallpaper on other themes)
     if [[ -n "$THEME_WALLPAPER" && -f "$THEME_WALLPAPER" ]]; then
@@ -189,13 +180,7 @@ toggle_theme() {
 }
 
 bar_toggle() {
-    local current
-    current="$(get_current)"
-    if [[ "$current" == "kintsugi" ]]; then
-        qs_call theme toggleBar
-    else
-        pkill -SIGUSR1 -x waybar || setsid -f waybar >/dev/null 2>&1
-    fi
+    qs_call theme toggleBar
 }
 
 cmd="${1:-}"

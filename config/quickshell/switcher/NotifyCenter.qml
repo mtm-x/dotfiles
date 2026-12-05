@@ -56,31 +56,8 @@ Item {
     }
 
     function syncWaybar() {
-        var count = nc.history.length;
-        var text = "󰂚";
-        var cls = "none";
-        if (nc.dnd) {
-            text = "󰂛";
-            cls = "dnd";
-        } else if (count > 0) {
-            text = "󱅫 " + count;
-            cls = "unread";
-        }
-        var payload = JSON.stringify({ text: text, class: cls });
-        waybarSyncProc.command = [
-            "sh", "-c",
-            "mkdir -p \"$HOME/.cache\" && printf '%s\\n' \"$1\" > \"$HOME/.cache/monolith-notify.json\" && pkill -RTMIN+8 -x waybar 2>/dev/null || true",
-            "sh", payload
-        ];
-        waybarSyncProc.running = true;
+        // TopBar reads notifyCenter.history.length and notifyCenter.dnd directly in-memory.
     }
-
-    Process {
-        id: waybarSyncProc
-        running: false
-    }
-
-    Component.onCompleted: syncWaybar()
 
     function toggleDrawer() {
         nc.clockTick++;

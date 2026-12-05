@@ -349,28 +349,25 @@ ShellRoot {
         }
 
         function toggleBar(): void {
-            if (kintsugiBarLoader.item)
-                kintsugiBarLoader.item.toggleBar();
+            topBar.toggleBar();
         }
     }
 
-    // Kintsugi Bespoke Top Bar (LazyLoaded: active ONLY in Theme 3)
-    LazyLoader {
-        id: kintsugiBarLoader
-        active: root.activeThemeId === "kintsugi"
-
-        KintsugiBar {
-            unreadCount: notifyCenter.history.length
-            dndActive: notifyCenter.dnd
-            onToggleNotifications: notifyCenter.toggleDrawer()
-            onToggleDnd: notifyCenter.toggleDnd()
-            onToggleAudio: audioPanel.toggle()
-            onToggleClock: clockOverlay.toggle()
-            onOpenThemePicker: root.openThemePicker()
-            onToggleTheme: {
-                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
-                switchThemeProc.running = true;
-            }
+    // Unified Theme-Driven Top Bar (Sumi-Ink · Monolith · Kintsugi — zero Waybar)
+    TopBar {
+        id: topBar
+        themeId: root.activeThemeId
+        unreadCount: notifyCenter.history.length
+        dndActive: notifyCenter.dnd
+        onToggleNotifications: notifyCenter.toggleDrawer()
+        onToggleDnd: notifyCenter.toggleDnd()
+        onToggleAudio: audioPanel.toggle()
+        onToggleWifi: wifiPanel.toggle()
+        onToggleClock: clockOverlay.toggle()
+        onOpenThemePicker: root.openThemePicker()
+        onToggleTheme: {
+            switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
+            switchThemeProc.running = true;
         }
     }
 

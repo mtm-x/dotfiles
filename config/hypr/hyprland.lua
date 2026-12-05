@@ -51,7 +51,6 @@ local browser  = "zen-browser"
 ---- AUTOSTART ----
 -------------------
 hl.on("hyprland.start", function()
-    hl.exec_cmd("sh -c '[ \"$(cat \"$HOME/.config/hypr-themes/current\" 2>/dev/null)\" != \"kintsugi\" ] && exec waybar'")
     hl.exec_cmd("qs -c switcher -d")
     hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
     hl.exec_cmd(home .. "/.config/personal_scripts/bt-notify.sh")
@@ -441,19 +440,11 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    name         = "quickshell-kintsugi-bar",
-    match        = { namespace = "^quickshell-kintsugi-bar$" },
+    name         = "quickshell-topbar",
+    match        = { namespace = "^quickshell-topbar$" },
     blur         = true,
     ignore_alpha = 0.05,
     animation    = "slide top",
-})
-
-hl.layer_rule({
-    name         = "quickshell-kintsugi-deck",
-    match        = { namespace = "^quickshell-kintsugi-deck$" },
-    blur         = true,
-    ignore_alpha = 0.05,
-    no_anim      = true,
 })
 
 hl.layer_rule({
