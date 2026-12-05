@@ -448,6 +448,30 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "bluetooth"
+
+        function toggle(): void {
+            bluetoothPanel.toggle();
+        }
+
+        function close(): void {
+            bluetoothPanel.close();
+        }
+    }
+
+    // Native BlueZ Bluetooth Popover (LazyLoaded = 0 KB idle RAM)
+    BluetoothPanel {
+        id: bluetoothPanel
+        accentColor: root.themeAccent
+        accentAlt: root.themeAccentAlt
+        accentAura: root.themeAccentAura
+        fgOnAccent: root.themeFgOnAccent
+        borderColor: root.themeBorder
+        panelRadius: root.themeRadius
+        topMargin: root.themeOsdTop
+    }
+
     // Bespoke Power Console (replaces wlogout; LazyLoaded = 0 KB idle RAM)
     PowerMenu {
         id: powerMenu
