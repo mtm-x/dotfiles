@@ -1,0 +1,166 @@
+/* =====================================================================
+ * Kintsugi (金継ぎ) — Urushi Lacquer & Antique Gold Spotlight (Rofi)
+ * Panoramic Kintsugi header + gold pill search + 2-column lacquer grid
+ * ===================================================================== */
+
+* {
+    bg:          #0B0A08EA;
+    bg-solid:    #0B0A08;
+    surface:     #15130FE6;
+    border-col:  #D4B16A33;
+    fg:          #f3ece0;
+    fg-soft:     #bfb5a4;
+    fg-muted:    #736a5c;
+    accent:      #d4b16a;
+    ink:         #0b0a08;
+
+    background-color: transparent;
+    text-color:       @fg;
+    margin:           0px;
+    padding:          0px;
+    spacing:          0px;
+}
+
+window {
+    transparency:     "real";
+    location:         center;
+    anchor:           center;
+    width:            740px;
+    border:           1px solid;
+    border-color:     @border-col;
+    border-radius:    18px;
+    background-color: @bg;
+    cursor:           "default";
+}
+
+mainbox {
+    enabled:          true;
+    orientation:      vertical;
+    children:         [ "imagebox", "listbox" ];
+    background-color: transparent;
+}
+
+/* Panoramic Urushi & Gold Header */
+imagebox {
+    padding:          24px 24px 18px 24px;
+    background-image: url("~/.config/hypr-themes/kintsugi/wallpaper.jpg", width);
+    background-color: @bg-solid;
+    border:           0px 0px 1px 0px;
+    border-color:     @border-col;
+    border-radius:    17px 17px 0px 0px;
+    orientation:      vertical;
+    spacing:          14px;
+    children:         [ "inputbar", "mode-switcher" ];
+}
+
+inputbar {
+    enabled:          true;
+    spacing:          12px;
+    padding:          11px 16px;
+    border:           1px solid;
+    border-color:     @accent;
+    border-radius:    99px;
+    background-color: #0B0A08E0;
+    children:         [ "prompt", "entry" ];
+}
+
+prompt {
+    enabled:          true;
+    font:             "Noto Sans CJK JP Bold 10";
+    text-color:       @accent;
+    vertical-align:   0.5;
+}
+
+entry {
+    enabled:          true;
+    expand:           true;
+    font:             "CaskaydiaCove Nerd Font 11";
+    text-color:       @fg;
+    placeholder:      "Search...";
+    placeholder-color: @fg-muted;
+    cursor:           text;
+    vertical-align:   0.5;
+}
+
+mode-switcher {
+    enabled:          true;
+    orientation:      horizontal;
+    spacing:          8px;
+    background-color: transparent;
+}
+
+button {
+    padding:          6px 14px;
+    border:           1px solid;
+    border-color:     @border-col;
+    border-radius:    99px;
+    background-color: #0B0A08D4;
+    text-color:       @fg-soft;
+    font:             "Noto Sans CJK JP Bold 9";
+    cursor:           pointer;
+}
+
+button selected {
+    background-color: @accent;
+    border-color:     @accent;
+    text-color:       @ink;
+}
+
+listbox {
+    expand:           true;
+    orientation:      vertical;
+    padding:          16px 20px 20px 20px;
+    background-color: transparent;
+    children:         [ "listview" ];
+}
+
+listview {
+    enabled:          true;
+    columns:          2;
+    lines:            6;
+    cycle:            true;
+    dynamic:          true;
+    scrollbar:        false;
+    layout:           vertical;
+    spacing:          7px;
+    background-color: transparent;
+}
+
+element {
+    enabled:          true;
+    spacing:          12px;
+    padding:          9px 13px;
+    border:           1px solid;
+    border-color:     transparent;
+    border-radius:    12px;
+    background-color: #15130F66;
+    text-color:       @fg-soft;
+    cursor:           pointer;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: #15130F55;
+    text-color:       @fg-soft;
+}
+
+element selected.normal,
+element selected.active {
+    background-color: @accent;
+    border:           1px solid;
+    border-color:     @accent;
+    text-color:       @ink;
+}
+
+element-icon {
+    size:             26px;
+    cursor:           inherit;
+    background-color: transparent;
+}
+
+element-text {
+    font:             "CaskaydiaCove Nerd Font 10.5";
+    text-color:       inherit;
+    cursor:           inherit;
+    vertical-align:   0.5;
+}

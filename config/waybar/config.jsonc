@@ -30,8 +30,9 @@
 
     "custom/emblem": {
         "format": "✦",
-        "tooltip-format": "Launcher (SUPER + A)",
+        "tooltip-format": "Launcher (SUPER + A)\nMiddle: Themes (SUPER + SHIFT + T)\nRight: Power Menu",
         "on-click": "pkill -x rofi || rofi -show drun",
+        "on-click-middle": "~/.config/personal_scripts/theme-switch.sh --menu",
         "on-click-right": "~/.config/wlogout/logout-simple.sh"
     },
 
@@ -90,7 +91,7 @@
         },
         "scroll-step": 5,
         "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-        "on-click-right": "pavucontrol"
+        "on-click-right": "qs -c switcher ipc call audio toggle"
     },
 
     "network": {
@@ -125,22 +126,10 @@
 
     "custom/notification": {
         "tooltip": false,
-        "format": "{icon}",
-        "format-icons": {
-            "notification": "󱅫",
-            "none": "󰂚",
-            "dnd-notification": "󰂛",
-            "dnd-none": "󰂛",
-            "inhibited-notification": "󱅫",
-            "inhibited-none": "󰂚",
-            "dnd-inhibited-notification": "󰂛",
-            "dnd-inhibited-none": "󰂛"
-        },
         "return-type": "json",
-        "exec-if": "which swaync-client",
-        "exec": "swaync-client -swb",
-        "on-click": "swaync-client -t -sw",
-        "on-click-right": "swaync-client -d -sw",
-        "escape": true
+        "signal": 8,
+        "exec": "cat ~/.cache/monolith-notify.json 2>/dev/null || echo '{\"text\":\"󰂚\",\"class\":\"none\"}'",
+        "on-click": "qs -c switcher ipc call notify toggle",
+        "on-click-right": "qs -c switcher ipc call notify dnd"
     }
 }

@@ -1,0 +1,141 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 36,
+    "spacing": 0,
+    "margin-top": 8,
+    "margin-left": 12,
+    "margin-right": 12,
+    "margin-bottom": 0,
+    "exclusive": true,
+    "fixed-center": true,
+    "reload_style_on_change": false,
+
+    "modules-left": [
+        "custom/emblem",
+        "wlr/taskbar"
+    ],
+
+    "modules-center": [
+        "clock",
+        "mpris"
+    ],
+
+    "modules-right": [
+        "pulseaudio",
+        "network",
+        "battery",
+        "custom/theme",
+        "custom/notification"
+    ],
+
+    "custom/emblem": {
+        "format": "✦",
+        "tooltip": false,
+        "on-click": "pkill -x rofi || rofi -show drun",
+        "on-click-middle": "~/.config/personal_scripts/theme-switch.sh --menu",
+        "on-click-right": "~/.config/wlogout/logout-simple.sh"
+    },
+
+    "wlr/taskbar": {
+        "all-outputs": true,
+        "active-first": false,
+        "format": "{icon}",
+        "icon-size": 18,
+        "spacing": 4,
+        "tooltip-format": "{title}",
+        "on-click": "activate",
+        "on-click-middle": "close",
+        "on-click-right": "fullscreen",
+        "app_ids-mapping": {
+            "firefoxdeveloperedition": "firefox-developer-edition"
+        }
+    },
+
+    "clock": {
+        "interval": 1,
+        "format": "{:%H:%M  <span color='#74706a'>%m.%d</span>}",
+        "format-alt": "{:%Y.%m.%d (%a)  %H:%M:%S}",
+        "tooltip-format": "<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "mode-mon-col": 3,
+            "weeks-pos": "right",
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#f4f1ea'><b>{}</b></span>",
+                "days": "<span color='#9e9a93'>{}</span>",
+                "weeks": "<span color='#52504c'>W{}</span>",
+                "weekdays": "<span color='#f4f1ea'><b>{}</b></span>",
+                "today": "<span color='#09090b' background='#f4f1ea'><b> {} </b></span>"
+            }
+        }
+    },
+
+    "mpris": {
+        "format": "♪ {dynamic}",
+        "format-paused": "‖ <i>{dynamic}</i>",
+        "format-stopped": "",
+        "hide-on-inactive": true,
+        "dynamic-order": ["title", "artist"],
+        "dynamic-len": 22,
+        "max-length": 26,
+        "tooltip-format": "{player} ({status})\n{title} — {artist}"
+    },
+
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": "󰝟",
+        "format-icons": {
+            "headphone": "󰋋",
+            "hands-free": "󰋎",
+            "headset": "󰋎",
+            "default": ["󰕿", "󰖀", "󰕾"]
+        },
+        "scroll-step": 5,
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-right": "qs -c switcher ipc call audio toggle"
+    },
+
+    "network": {
+        "interval": 5,
+        "format-wifi": "{icon}",
+        "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰤭",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
+        "tooltip-format-ethernet": "{ifname}: {ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
+        "tooltip-format-disconnected": "Disconnected",
+        "on-click": "kitty --class nmtui-window -o color0=#000000 -o color1=#dc2626 -e env NEWT_COLORS='root=,black:window=,black:shadow=,black:border=gray,black:title=white,black:textbox=white,black:entry=white,black:listbox=white,black:actlistbox=black,white:actsellistbox=black,white:button=black,white:actbutton=white,red:compactbutton=white,black:checkbox=white,black:actcheckbox=black,white:label=gray,black' nmtui",
+        "on-click-right": "nm-connection-editor"
+    },
+
+    "battery": {
+        "interval": 10,
+        "states": {
+            "warning": 25,
+            "critical": 12
+        },
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-plugged": "󰚥 {capacity}%",
+        "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+        "tooltip-format": "{timeTo} ({power}W)"
+    },
+
+    "custom/theme": {
+        "format": "零",
+        "tooltip": false,
+        "on-click": "~/.config/personal_scripts/theme-switch.sh --menu",
+        "on-click-right": "~/.config/personal_scripts/theme-switch.sh --toggle"
+    },
+
+    "custom/notification": {
+        "tooltip": false,
+        "return-type": "json",
+        "signal": 8,
+        "exec": "cat ~/.cache/monolith-notify.json 2>/dev/null || echo '{\"text\":\"󰂚\",\"class\":\"none\"}'",
+        "on-click": "qs -c switcher ipc call notify toggle",
+        "on-click-right": "qs -c switcher ipc call notify dnd"
+    }
+}

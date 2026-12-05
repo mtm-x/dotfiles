@@ -175,6 +175,7 @@ window#waybar.hidden > box {
     color: @fg-muted;
 }
 
+#custom-notification.unread,
 #custom-notification.notification,
 #custom-notification.inhibited-notification {
     color: @accent;

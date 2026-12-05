@@ -10,9 +10,11 @@ tmp_files/
 *.bak
 *.bak-*
 
-# Generated local symlinks
+# Generated local symlinks & theme state
 current_wallpaper
 banner.png
+config/hypr-themes/current
+config/hypr-themes/saved_wallpaper
 
 # Editor / OS junk
 .vscode/

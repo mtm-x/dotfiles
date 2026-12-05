@@ -1,0 +1,215 @@
+/* =====================================================================
+ * Monolith (零) — Unified Floating Top Smoked-Glass Bar (Waybar)
+ * Single sleek top capsule · kinetic dot-to-pill workspaces · zero bloat
+ * ===================================================================== */
+
+@define-color bar-bg      rgba(10, 10, 13, 0.80);
+@define-color border      rgba(255, 255, 255, 0.10);
+@define-color fg          #f4f1ea;
+@define-color fg-soft     #b6b2aa;
+@define-color fg-muted    #68655f;
+@define-color ink         #09090b;
+@define-color signal      #dc2626;
+@define-color ok          #4ade80;
+@define-color warn        #f59e0b;
+
+* {
+    border: none;
+    border-radius: 0;
+    font-family: "CaskaydiaCove Nerd Font", "Noto Sans CJK JP", monospace;
+    font-size: 12.5px;
+    font-weight: 500;
+    min-height: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: @fg;
+}
+
+window#waybar > box {
+    background: @bar-bg;
+    border: 1px solid @border;
+    border-radius: 14px;
+    padding: 0 6px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+window#waybar.hidden,
+window#waybar.hidden > box {
+    opacity: 0;
+}
+
+/* Left Launcher Orb */
+#custom-emblem {
+    font-size: 14px;
+    color: @fg;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 9px;
+    padding: 0 11px;
+    margin: 4px 6px 4px 0;
+    transition: all 0.18s ease;
+}
+
+#custom-emblem:hover {
+    background: @fg;
+    color: @ink;
+}
+
+/* App Icons */
+#taskbar {
+    padding: 2px 4px;
+}
+
+#taskbar button {
+    padding: 2px 7px;
+    margin: 2px 2px;
+    border-radius: 9px;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+    transition: all 0.16s ease;
+}
+
+#taskbar button image {
+    opacity: 0.62;
+    transition: opacity 0.16s ease;
+}
+
+#taskbar button:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+#taskbar button:hover image {
+    opacity: 1.0;
+}
+
+#taskbar button.active {
+    background: rgba(244, 241, 234, 0.12);
+    border-bottom: 2px solid @fg;
+    border-radius: 9px 9px 3px 3px;
+}
+
+#taskbar button.active image {
+    opacity: 1.0;
+}
+
+#taskbar button.minimized image {
+    opacity: 0.32;
+}
+
+/* Center Clock + Auto-Expanding Media */
+#clock {
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: @fg;
+    padding: 0 10px;
+}
+
+#mpris {
+    padding: 0 10px;
+    margin-left: 6px;
+    border-left: 1px solid rgba(255, 255, 255, 0.09);
+    color: @fg-soft;
+    transition: color 0.16s ease;
+}
+
+#mpris.playing {
+    color: @fg;
+}
+
+/* Right Signals */
+#pulseaudio,
+#network,
+#battery {
+    padding: 0 9px;
+    margin: 4px 1px;
+    border-radius: 9px;
+    color: @fg-soft;
+    transition: all 0.16s ease;
+}
+
+#pulseaudio:hover,
+#network:hover,
+#battery:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: @fg;
+}
+
+#pulseaudio.muted {
+    color: @signal;
+}
+
+#network.disconnected {
+    color: @fg-muted;
+}
+
+#battery.charging,
+#battery.plugged {
+    color: @ok;
+}
+
+#battery.warning:not(.charging) {
+    color: @warn;
+}
+
+#battery.critical:not(.charging) {
+    color: @fg;
+    background: @signal;
+}
+
+/* Theme Mark */
+#custom-theme {
+    font-family: "Noto Sans CJK JP", sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: @fg-muted;
+    padding: 0 9px;
+    margin: 4px 2px 4px 6px;
+    border-radius: 9px;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    transition: all 0.16s ease;
+}
+
+#custom-theme:hover {
+    background: @fg;
+    color: @ink;
+}
+
+/* Bespoke Quickshell Notification Bell */
+#custom-notification {
+    font-size: 13px;
+    color: @fg-soft;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 0 11px;
+    margin: 4px 0 4px 4px;
+    border-radius: 9px;
+    transition: all 0.18s ease;
+}
+
+#custom-notification:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: @fg;
+}
+
+#custom-notification.unread {
+    background: @fg;
+    color: @ink;
+    font-weight: 700;
+}
+
+#custom-notification.dnd {
+    color: @fg-muted;
+}
+
+/* Tooltips */
+tooltip {
+    background: rgba(9, 9, 11, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    color: @fg;
+    padding: 8px 12px;
+}
+
+tooltip label {
+    color: @fg;
+}

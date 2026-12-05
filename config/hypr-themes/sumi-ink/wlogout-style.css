@@ -1,0 +1,68 @@
+/* =====================================================================
+ * Sumi-Ink (墨) & Crimson (紅) — Sleek Horizontal Wlogout Power Strip
+ * ===================================================================== */
+
+* {
+    background-image: none;
+    box-shadow: none;
+    font-family: "CaskaydiaCove Nerd Font", "Noto Sans CJK JP", monospace;
+}
+
+window {
+    background-color: rgba(5, 5, 7, 0.72);
+}
+
+button {
+    background-color: rgba(13, 13, 17, 0.88);
+    background-repeat: no-repeat;
+    background-position: center 36%;
+    background-size: 28%;
+    color: #7a7572;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding-top: 76px;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button:hover,
+button:focus {
+    background-color: rgba(220, 38, 38, 0.14);
+    background-size: 32%;
+    color: #ece7df;
+    border: 1px solid #dc2626;
+    outline: none;
+}
+
+#shutdown:hover,
+#shutdown:focus {
+    background-color: rgba(220, 38, 38, 0.85);
+    color: #070709;
+    border: 1px solid #ef4444;
+}
+
+#lock {
+    background-image: image(url("/home/mtm/.config/wlogout/icons/lock_white.png"));
+}
+
+#logout {
+    background-image: image(url("/home/mtm/.config/wlogout/icons/logout_white.png"));
+}
+
+#suspend {
+    background-image: image(url("/home/mtm/.config/wlogout/icons/suspend_white.png"));
+}
+
+#hibernate {
+    background-image: image(url("/home/mtm/.config/wlogout/icons/hibernate_white.png"));
+}
+
+#reboot {
+    background-image: image(url("/home/mtm/.config/wlogout/icons/reboot_white.png"));
+}
+
+#shutdown {
+    background-image: image(url("/home/mtm/.config/wlogout/icons/shutdown_white.png"));
+}
