@@ -132,7 +132,7 @@ Item {
 
                 WlrLayershell.layer: WlrLayer.Top
                 WlrLayershell.namespace: "quickshell-kintsugi-bar"
-                exclusionMode: ExclusionMode.Normal
+                exclusionMode: ExclusionMode.Auto
                 color: "transparent"
 
                 anchors {
