@@ -90,7 +90,7 @@ install_packages() {
         xdg-desktop-portal-hyprland uwsm
         waybar rofi swaync
         kitty zsh starship fastfetch vim yazi thunar btop jq
-        grim slurp satty playerctl brightnessctl imagemagick
+        grim slurp satty playerctl brightnessctl imagemagick libvips
         wireplumber pipewire-pulse network-manager-applet
         ttf-cascadia-code-nerd ttf-jetbrains-mono-nerd noto-fonts-cjk
     )

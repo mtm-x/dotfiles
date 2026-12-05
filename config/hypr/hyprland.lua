@@ -322,7 +322,7 @@ hl.bind(MOD .. " + C",         hl.dsp.exec_cmd("kitty --class tty-clock-window t
 local nmtui_cmd = "kitty --class nmtui-window -o color0=#000000 -o color1=#dc2626 -e env NEWT_COLORS='root=,black:window=,black:shadow=,black:border=gray,black:title=red,black:textbox=white,black:entry=white,black:listbox=white,black:actlistbox=white,red:actsellistbox=white,red:button=white,red:actbutton=black,white:compactbutton=white,black:checkbox=white,black:actcheckbox=white,red:label=gray,black' nmtui"
 hl.bind(MOD .. " + SHIFT + B", hl.dsp.exec_cmd("kitty --class bluetui-window bluetui"),              { description = "Bluetooth (bluetui)" })
 hl.bind(MOD .. " + I",         hl.dsp.exec_cmd(nmtui_cmd),                                           { description = "Wi-Fi / Network (nmtui)" })
-hl.bind(MOD .. " + SHIFT + W", hl.dsp.exec_cmd("kitty yazi '" .. home .. "/Pictures/wallpapers'"),   { description = "Wallpapers in yazi" })
+hl.bind(MOD .. " + SHIFT + W", hl.dsp.exec_cmd("qs -c switcher ipc call wallpaper toggle"),           { description = "Wallpaper coverflow picker" })
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("kitty -e sh -c 'command -v btop >/dev/null && exec btop || exec htop'"), { description = "System monitor" })
 
 -- Personal scripts & compositor profiles
@@ -477,6 +477,14 @@ hl.layer_rule({
     match        = { namespace = "^quickshell-notify-toast$" },
     blur         = true,
     ignore_alpha = 0.05,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-wallpicker",
+    match        = { namespace = "^quickshell-wallpicker$" },
+    blur         = true,
+    ignore_alpha = 0.6,
     no_anim      = true,
 })
 

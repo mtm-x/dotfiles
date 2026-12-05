@@ -15,6 +15,7 @@ current_wallpaper
 banner.png
 config/hypr-themes/current
 config/hypr-themes/saved_wallpaper
+config/hypr-themes/last_wallpaper
 
 # Editor / OS junk
 .vscode/
