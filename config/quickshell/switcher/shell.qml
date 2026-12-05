@@ -439,6 +439,10 @@ ShellRoot {
             powerMenu.toggle();
         }
 
+        function picker(): void {
+            powerMenu.openPicker();
+        }
+
         function close(): void {
             powerMenu.close();
         }
