@@ -54,7 +54,7 @@ def ensure_daemon() -> bool:
         return True
     try:
         subprocess.Popen(
-            ["cliamp", "--daemon", "--provider", "ytmusic", "--expand-playlist"],
+            ["cliamp", "--daemon", "--provider", "ytmusic", "--expand-playlist", "--sample-rate", "48000"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             stdin=subprocess.DEVNULL,

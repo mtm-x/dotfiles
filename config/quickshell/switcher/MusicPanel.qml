@@ -659,13 +659,13 @@ Item {
 
                             Item { Layout.fillHeight: true }
 
-                            // Full-width Draggable Volume Row
+                            // Full-width Draggable Volume Row (-30 dB .. 0 dB, 100% = unity 0 dB)
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 10
 
                                 Text {
-                                    text: mp.volumeDb <= -23 ? "󰝟" : (mp.volumeDb < -10 ? "󰖀" : "󰕾")
+                                    text: mp.volumeDb <= -29 ? "󰝟" : (mp.volumeDb < -12 ? "󰖀" : "󰕾")
                                     color: mp.fgMuted
                                     font.family: mp.monoFont
                                     font.pixelSize: 14
@@ -675,7 +675,7 @@ Item {
                                     id: volArea
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 18
-                                    readonly property real norm: Math.max(0.0, Math.min(1.0, (mp.volumeDb + 24.0) / 30.0))
+                                    readonly property real norm: Math.max(0.0, Math.min(1.0, (mp.volumeDb + 30.0) / 30.0))
 
                                     Rectangle {
                                         anchors.verticalCenter: parent.verticalCenter
@@ -712,12 +712,12 @@ Item {
                                         onPressed: function(ev) {
                                             mp.volDragging = true;
                                             var r = Math.max(0.0, Math.min(1.0, ev.x / width));
-                                            mp.volumeDb = Math.round((r * 30.0) - 24.0);
+                                            mp.volumeDb = Math.round((r * 30.0) - 30.0);
                                         }
                                         onPositionChanged: function(ev) {
                                             if (!mp.volDragging) return;
                                             var r = Math.max(0.0, Math.min(1.0, ev.x / width));
-                                            mp.volumeDb = Math.round((r * 30.0) - 24.0);
+                                            mp.volumeDb = Math.round((r * 30.0) - 30.0);
                                         }
                                         onReleased: {
                                             mp.volDragging = false;
@@ -725,7 +725,7 @@ Item {
                                         }
                                         onWheel: function(w) {
                                             var step = (w.angleDelta.y > 0) ? 2 : -2;
-                                            var db = Math.max(-24, Math.min(6, Math.round(mp.volumeDb + step)));
+                                            var db = Math.max(-30, Math.min(0, Math.round(mp.volumeDb + step)));
                                             mp.volumeDb = db;
                                             mp.runAction(["volume", String(db)], "");
                                         }
