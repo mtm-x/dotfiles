@@ -24,6 +24,7 @@ Item {
     signal toggleAudio()
     signal toggleWifi()
     signal toggleClock()
+    signal toggleMusic()
     signal openThemePicker()
     signal toggleTheme()
 
@@ -419,10 +420,9 @@ Item {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: function(ev) {
                                         var pl = sumiMediaBox.pl;
-                                        if (!pl) return;
-                                        if (ev.button === Qt.RightButton) pl.next();
-                                        else if (ev.button === Qt.MiddleButton) pl.previous();
-                                        else pl.togglePlaying();
+                                        if (ev.button === Qt.RightButton) { if (pl) pl.next(); }
+                                        else if (ev.button === Qt.MiddleButton) { if (pl) pl.togglePlaying(); }
+                                        else tb.toggleMusic();
                                     }
                                 }
                             }
@@ -909,10 +909,9 @@ Item {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: function(ev) {
                                             var pl = monoMediaBox.pl;
-                                            if (!pl) return;
-                                            if (ev.button === Qt.RightButton) pl.next();
-                                            else if (ev.button === Qt.MiddleButton) pl.previous();
-                                            else pl.togglePlaying();
+                                            if (ev.button === Qt.RightButton) { if (pl) pl.next(); }
+                                            else if (ev.button === Qt.MiddleButton) { if (pl) pl.togglePlaying(); }
+                                            else tb.toggleMusic();
                                         }
                                     }
                                 }
@@ -1363,8 +1362,8 @@ Item {
                                     var pl = tb.activePlayer();
                                     if (pl && (pl.trackTitle || "") !== "") {
                                         if (ev.button === Qt.RightButton) pl.next();
-                                        else if (ev.button === Qt.MiddleButton) pl.previous();
-                                        else pl.togglePlaying();
+                                        else if (ev.button === Qt.MiddleButton) pl.togglePlaying();
+                                        else tb.toggleMusic();
                                     } else {
                                         tb.toggleClock();
                                     }
