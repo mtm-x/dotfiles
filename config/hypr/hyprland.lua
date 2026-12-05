@@ -4,11 +4,36 @@
 
 local home = os.getenv("HOME") or ""
 
--- Palette (Sumi-Ink & Crimson UI accents + Stealth Glass window borders)
-local ACCENT          = "rgba(dc2626ee)" -- Crimson / Vermilion Ink
-local ACCENT_DEEP     = "rgba(991b1bcc)" -- Deep Blood Ink
-local ACTIVE_BORDER   = "rgba(ece7df6e)" -- Frosted Pearl Glass
-local INACTIVE_BORDER = "rgba(ffffff18)" -- Subtle Glass Hairline
+-- Active Theme Loader (~/.config/hypr/theme.lua managed by theme-switch.sh)
+package.loaded["theme"] = nil
+local ok_theme, theme = pcall(require, "theme")
+if not ok_theme or type(theme) ~= "table" then
+    theme = {
+        palette = {
+            accent          = "rgba(dc2626ee)",
+            accent_deep     = "rgba(991b1bcc)",
+            active_border   = "rgba(ece7df6e)",
+            inactive_border = "rgba(ffffff18)",
+        },
+        general = { gaps_in = 5, gaps_out = 10, border_size = 2 },
+        groupbar = { height = 1, indicator_height = 3, indicator_gap = 0, gaps_in = 3, gaps_out = 2, rounding = 2 },
+        decoration = {
+            rounding = 2, rounding_power = 2, active_opacity = 1.0, inactive_opacity = 1.0,
+            dim_inactive = false, dim_strength = 0.0,
+            shadow = { enabled = true, range = 16, render_power = 3, color = "0x99000000" },
+            blur = {
+                enabled = true, size = 4, passes = 7, new_optimizations = true,
+                ignore_opacity = true, xray = false, brightness = 0.90, vibrancy = 0.14,
+            },
+        },
+        waybar_blur = false,
+    }
+end
+
+local ACCENT          = theme.palette.accent
+local ACCENT_DEEP     = theme.palette.accent_deep
+local ACTIVE_BORDER   = theme.palette.active_border
+local INACTIVE_BORDER = theme.palette.inactive_border
 
 ------------------
 ---- MONITORS ----
@@ -26,8 +51,7 @@ local browser  = "zen-browser"
 ---- AUTOSTART ----
 -------------------
 hl.on("hyprland.start", function()
-    hl.exec_cmd("waybar")
-    hl.exec_cmd("swaync")
+    hl.exec_cmd("sh -c '[ \"$(cat \"$HOME/.config/hypr-themes/current\" 2>/dev/null)\" != \"kintsugi\" ] && exec waybar'")
     hl.exec_cmd("qs -c switcher -d")
     hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
     hl.exec_cmd(home .. "/.config/personal_scripts/bt-notify.sh")
@@ -46,9 +70,9 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -----------------------
 hl.config({
     general = {
-        gaps_in          = 5,
-        gaps_out         = 10,
-        border_size      = 2,
+        gaps_in          = theme.general.gaps_in,
+        gaps_out         = theme.general.gaps_out,
+        border_size      = theme.general.border_size,
         resize_on_border = true,
         allow_tearing    = false,
         layout           = "dwindle",
@@ -70,12 +94,12 @@ hl.config({
             render_titles    = false,
             gradients        = false,
             keep_upper_gap   = false,
-            height           = 1,
-            indicator_height = 3,
-            indicator_gap    = 0,
-            gaps_in          = 3,
-            gaps_out         = 2,
-            rounding         = 2,
+            height           = theme.groupbar.height,
+            indicator_height = theme.groupbar.indicator_height,
+            indicator_gap    = theme.groupbar.indicator_gap,
+            gaps_in          = theme.groupbar.gaps_in,
+            gaps_out         = theme.groupbar.gaps_out,
+            rounding         = theme.groupbar.rounding,
             col = {
                 active          = ACCENT,
                 inactive        = INACTIVE_BORDER,
@@ -86,26 +110,14 @@ hl.config({
     },
 
     decoration = {
-        rounding         = 2,
-        rounding_power   = 2,
-        active_opacity   = 1.0,
-        inactive_opacity = 1.0,
-        shadow = {
-            enabled      = true,
-            range        = 16,
-            render_power = 3,
-            color        = "0x99000000",
-        },
-        blur = {
-            enabled           = true,
-            size              = 4,
-            passes            = 7,
-            new_optimizations = true,
-            ignore_opacity    = true,
-            xray              = false,
-            brightness        = 0.90,
-            vibrancy          = 0.14,
-        },
+        rounding         = theme.decoration.rounding,
+        rounding_power   = theme.decoration.rounding_power,
+        active_opacity   = theme.decoration.active_opacity,
+        inactive_opacity = theme.decoration.inactive_opacity,
+        dim_inactive     = theme.decoration.dim_inactive,
+        dim_strength     = theme.decoration.dim_strength,
+        shadow           = theme.decoration.shadow,
+        blur             = theme.decoration.blur,
     },
 
     animations = {
@@ -238,10 +250,12 @@ hl.bind(MOD .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, descripti
 hl.bind(MOD .. " + SHIFT + Z", hl.dsp.window.drag(),   { mouse = true, description = "Hold to move window" })
 hl.bind(MOD .. " + SHIFT + X", hl.dsp.window.resize(), { mouse = true, description = "Hold to resize window" })
 
--- Custom Shell (Rofi, SwayNC, Waybar, Quickshell Switcher, Lock, Logout)
+-- Custom Shell (Rofi, Notifications, Waybar, Theme Switcher, Quickshell Switcher, Lock, Logout)
 hl.bind(MOD .. " + A",         hl.dsp.exec_cmd("pkill -x rofi || rofi -show drun"),                                                       { description = "Application launcher" })
-hl.bind(MOD .. " + N",         hl.dsp.exec_cmd("swaync-client -t -sw"),                                                                   { description = "Notifications drawer" })
-hl.bind(MOD .. " + Z",         hl.dsp.exec_cmd("pkill -SIGUSR1 -x waybar || waybar"),                                                    { description = "Toggle Waybar" })
+hl.bind(MOD .. " + N",         hl.dsp.exec_cmd("qs -c switcher ipc call notify toggle"),                                                  { description = "Notifications drawer" })
+hl.bind(MOD .. " + Z",         hl.dsp.exec_cmd(home .. "/.config/personal_scripts/theme-switch.sh --bar-toggle"),                         { description = "Toggle bar / deck" })
+hl.bind(MOD .. " + SHIFT + T", hl.dsp.exec_cmd(home .. "/.config/personal_scripts/theme-switch.sh --menu"),                              { description = "Theme switcher menu" })
+hl.bind(MOD .. " + CTRL + T",  hl.dsp.exec_cmd(home .. "/.config/personal_scripts/theme-switch.sh --toggle"),                            { description = "Toggle desktop theme" })
 hl.bind(MOD .. " + L",         hl.dsp.exec_cmd("pidof hyprlock || hyprlock"),                                                             { description = "Lock screen" })
 hl.bind("CTRL + ALT + Delete", hl.dsp.exec_cmd(home .. "/.config/wlogout/logout-simple.sh"),                                              { description = "Logout menu" })
 
@@ -297,7 +311,7 @@ end)
 
 -- Apps
 hl.bind(MOD .. " + T",         hl.dsp.exec_cmd(terminal),                                            { description = "Terminal" })
-hl.bind(MOD .. " + SHIFT + T", hl.dsp.exec_cmd("kitty --class floating-kitty"),                      { description = "Floating terminal" })
+hl.bind(MOD .. " + ALT + T",   hl.dsp.exec_cmd("kitty --class floating-kitty"),                      { description = "Floating terminal" })
 hl.bind(MOD .. " + E",         hl.dsp.exec_cmd(terminal .. " -e " .. explorer),                      { description = "File explorer (yazi)" })
 hl.bind(MOD .. " + ALT + E",   hl.dsp.exec_cmd("thunar"),                                            { description = "File manager (thunar)" })
 hl.bind(MOD .. " + B",         hl.dsp.exec_cmd(browser),                                             { description = "Web browser" })
@@ -387,7 +401,7 @@ hl.layer_rule({
     match        = { namespace = "^swaync-control-center$" },
     blur         = true,
     ignore_alpha = 0.2,
-    animation    = "slide right",
+    animation    = theme.swaync_cc_anim or "slide right",
 })
 
 hl.layer_rule({
@@ -395,7 +409,7 @@ hl.layer_rule({
     match        = { namespace = "^swaync-notification-window$" },
     blur         = true,
     ignore_alpha = 0.2,
-    animation    = "slide right",
+    animation    = theme.swaync_toast_anim or "slide right",
 })
 
 hl.layer_rule({
@@ -425,6 +439,78 @@ hl.layer_rule({
     match = { namespace = "^logout_dialog$" },
     blur  = true,
 })
+
+hl.layer_rule({
+    name         = "quickshell-kintsugi-bar",
+    match        = { namespace = "^quickshell-kintsugi-bar$" },
+    blur         = true,
+    ignore_alpha = 0.05,
+    animation    = "slide top",
+})
+
+hl.layer_rule({
+    name         = "quickshell-kintsugi-deck",
+    match        = { namespace = "^quickshell-kintsugi-deck$" },
+    blur         = true,
+    ignore_alpha = 0.05,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-notify-drawer",
+    match        = { namespace = "^quickshell-notify-drawer$" },
+    blur         = true,
+    ignore_alpha = 0.05,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-audio",
+    match        = { namespace = "^quickshell-audio$" },
+    blur         = true,
+    ignore_alpha = 0.05,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-notify-toast",
+    match        = { namespace = "^quickshell-notify-toast$" },
+    blur         = true,
+    ignore_alpha = 0.05,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-themepicker",
+    match        = { namespace = "^quickshell-themepicker$" },
+    blur         = true,
+    ignore_alpha = 0.05,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-transition",
+    match        = { namespace = "^quickshell-transition$" },
+    blur         = true,
+    ignore_alpha = 0.05,
+    no_anim      = true,
+})
+
+if theme.waybar_blur then
+    hl.layer_rule({
+        name         = "waybar-glass-blur",
+        match        = { namespace = "^waybar$" },
+        blur         = true,
+        ignore_alpha = 0.25,
+        animation    = theme.waybar_anim or "slide left",
+    })
+else
+    hl.layer_rule({
+        name      = "waybar-slide",
+        match     = { namespace = "^waybar$" },
+        animation = "slide top",
+    })
+end
 
 ----------------------
 ---- WINDOW RULES ----
