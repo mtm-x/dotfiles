@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Widgets
 import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
@@ -137,9 +138,23 @@ Item {
     }
 
     function runAction(args, hint) {
-        if (hint) mp.loadingHint = hint;
+        if (hint !== undefined) mp.loadingHint = hint;
+        actionProc.running = false;
         actionProc.command = [mp.ctlScript].concat(args);
         actionProc.running = true;
+    }
+
+    function previewTrack(item) {
+        if (!item) return;
+        mp.currentTrack = {
+            title: item.title || "Loading…",
+            artist: item.artist || "",
+            path: item.path || "",
+            duration_secs: item.duration_secs || 0,
+            art: item.art || ""
+        };
+        mp.positionSecs = 0;
+        mp.durationSecs = item.duration_secs || 0;
     }
 
     function runSearch(q) {
@@ -177,9 +192,11 @@ Item {
                 if (!raw) return;
                 try {
                     var d = JSON.parse(raw);
+                    if (d.busy) return;
                     mp.daemonRunning = !!d.daemon;
                     mp.playState = d.state || "stopped";
-                    mp.currentTrack = d.track || null;
+                    if (d.track || !actionProc.running)
+                        mp.currentTrack = d.track || null;
                     if (!mp.scrubbing)
                         mp.positionSecs = d.position || 0;
                     mp.durationSecs = d.duration || 0;
@@ -261,7 +278,7 @@ Item {
                 mp.positionSecs = Math.min(mp.durationSecs, mp.positionSecs + 1);
             }
             mp.tickCounter++;
-            if (mp.tickCounter % 4 === 0)
+            if (mp.tickCounter % 4 === 0 && !actionProc.running)
                 mp.refreshStatus();
         }
     }
@@ -356,7 +373,7 @@ Item {
                             spacing: 0
 
                             // Large square album art
-                            Rectangle {
+                            ClippingRectangle {
                                 Layout.alignment: Qt.AlignHCenter
                                 Layout.preferredWidth: 238
                                 Layout.preferredHeight: 238
@@ -364,11 +381,10 @@ Item {
                                 color: mp.isKintsugi ? "#17140F" : "#141418"
                                 border.width: 1
                                 border.color: mp.hairline
-                                clip: true
 
                                 Text {
                                     anchors.centerIn: parent
-                                    visible: !heroArt.visible
+                                    visible: heroArt.status !== Image.Ready
                                     text: "♪"
                                     color: mp.fgDim
                                     font.family: mp.monoFont
@@ -379,10 +395,11 @@ Item {
                                     id: heroArt
                                     anchors.fill: parent
                                     source: (mp.currentTrack && mp.currentTrack.art) ? mp.currentTrack.art : ""
-                                    visible: source !== "" && status === Image.Ready
+                                    opacity: status === Image.Ready ? 1.0 : 0.0
                                     fillMode: Image.PreserveAspectCrop
+                                    scale: (source.toString().indexOf("i.ytimg.com") !== -1) ? 1.34 : 1.0
                                     asynchronous: true
-                                    cache: false
+                                    cache: true
                                     smooth: true
                                 }
                             }
@@ -392,9 +409,7 @@ Item {
                             // Track Title & Artist
                             Text {
                                 Layout.fillWidth: true
-                                text: mp.loadingHint !== ""
-                                    ? mp.loadingHint
-                                    : (mp.currentTrack ? mp.currentTrack.title : "Not Playing")
+                                text: mp.currentTrack ? mp.currentTrack.title : (mp.loadingHint !== "" ? mp.loadingHint : "Not Playing")
                                 color: mp.currentTrack || mp.loadingHint !== "" ? mp.fgMain : mp.fgMuted
                                 font.family: mp.uiFont
                                 font.pixelSize: 15
@@ -406,7 +421,9 @@ Item {
 
                             Text {
                                 Layout.fillWidth: true
-                                text: (mp.currentTrack && mp.currentTrack.artist) ? mp.currentTrack.artist : "YouTube Music"
+                                text: mp.loadingHint !== ""
+                                    ? mp.loadingHint
+                                    : ((mp.currentTrack && mp.currentTrack.artist) ? mp.currentTrack.artist : "YouTube Music")
                                 color: mp.fgMuted
                                 font.family: mp.uiFont
                                 font.pixelSize: 12
@@ -1154,11 +1171,12 @@ Item {
                                             cursorShape: Qt.PointingHandCursor
                                             onClicked: {
                                                 if (mp.openedPlaylist) {
+                                                    mp.previewTrack(modelData);
                                                     mp.runAction([
                                                         "play-playlist-track",
                                                         mp.openedPlaylist.id,
                                                         String(modelData.index)
-                                                    ], "Playing " + modelData.title + "…");
+                                                    ], "Loading stream…");
                                                 }
                                             }
                                         }
@@ -1284,7 +1302,10 @@ Item {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: mp.runAction(["queue-play", String(modelData.index)], "")
+                                            onClicked: {
+                                                mp.previewTrack(modelData);
+                                                mp.runAction(["queue-play", String(modelData.index)], "Loading stream…");
+                                            }
                                         }
 
                                         RowLayout {
@@ -1400,13 +1421,16 @@ Item {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: mp.runAction([
-                                                "play-url",
-                                                modelData.path,
-                                                modelData.title,
-                                                modelData.artist,
-                                                String(modelData.duration_secs)
-                                            ], "Playing " + modelData.title + "…")
+                                            onClicked: {
+                                                mp.previewTrack(modelData);
+                                                mp.runAction([
+                                                    "play-url",
+                                                    modelData.path,
+                                                    modelData.title,
+                                                    modelData.artist,
+                                                    String(modelData.duration_secs)
+                                                ], "Loading stream…");
+                                            }
                                         }
 
                                         RowLayout {

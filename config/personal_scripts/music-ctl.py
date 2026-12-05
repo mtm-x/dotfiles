@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Lightweight controller for cliamp --daemon + YouTube Music search/playlists + hyprlock."""
+"""Lightweight async-safe controller for cliamp --daemon + YouTube Music + hyprlock."""
 
 import json
-import os
 import re
 import subprocess
 import sys
@@ -33,13 +32,25 @@ def run(cmd, timeout=20):
         return 1, "", str(e)
 
 
-def daemon_alive() -> bool:
-    rc, out, _ = run(["cliamp", "remote", "state"], timeout=2)
+def daemon_process_running() -> bool:
+    rc, _, _ = run(["pgrep", "-x", "cliamp"], timeout=2)
+    return rc == 0
+
+
+def daemon_responsive() -> bool:
+    rc, out, _ = run(["cliamp", "remote", "state"], timeout=3)
     return rc == 0 and out.startswith("{")
 
 
 def ensure_daemon() -> bool:
-    if daemon_alive():
+    if daemon_process_running():
+        # Already running (might be busy resolving a stream) — wait briefly for socket
+        if SOCK_PATH.exists():
+            return True
+        for _ in range(20):
+            time.sleep(0.1)
+            if SOCK_PATH.exists():
+                return True
         return True
     try:
         subprocess.Popen(
@@ -51,45 +62,82 @@ def ensure_daemon() -> bool:
         )
     except Exception:
         return False
-    for _ in range(25):
+    for _ in range(30):
         time.sleep(0.1)
-        if daemon_alive():
+        if daemon_responsive():
             return True
-    return False
+    return daemon_process_running()
 
 
-def remote_call(op: str, params=None, wait=True, timeout=25):
+def remote_call(op: str, params=None, wait=True, timeout=40):
+    """Submit v2 job WITHOUT --wait so cliamp.sock never hits its internal write deadline,
+    then poll `cliamp remote job <id>` cleanly until completion."""
     cmd = ["cliamp", "remote", "call"]
-    if wait:
-        cmd.append("--wait")
     if params is not None:
         cmd.extend(["--params", json.dumps(params)])
     cmd.append(op)
-    rc, out, err = run(cmd, timeout=timeout)
+    rc, out, err = run(cmd, timeout=5)
+    if rc != 0 or not out.startswith("{"):
+        return False, None, err or out
+    try:
+        submit = json.loads(out)
+    except Exception as e:
+        return False, None, str(e)
+
+    if not submit.get("ok"):
+        return False, submit, str(submit.get("error") or "call failed")
+
+    job = submit.get("job") or {}
+    jid = job.get("id")
+    if not wait or not jid:
+        return True, submit, ""
+
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        state = job.get("state")
+        if state == "succeeded":
+            return True, submit, ""
+        if state in ("failed", "canceled", "cancelled"):
+            err_obj = job.get("error") or {}
+            msg = err_obj.get("message") if isinstance(err_obj, dict) else str(err_obj)
+            return False, submit, msg or "job failed"
+        time.sleep(0.18)
+        rc2, out2, err2 = run(["cliamp", "remote", "job", jid], timeout=4)
+        if rc2 == 0 and out2.startswith("{"):
+            try:
+                submit = json.loads(out2)
+                job = submit.get("job") or {}
+            except Exception:
+                pass
+    return False, submit, "timed out waiting for job"
+
+
+def get_snapshot():
+    rc, out, _ = run(["cliamp", "remote", "state"], timeout=3)
     if rc == 0 and out.startswith("{"):
         try:
-            return True, json.loads(out), ""
-        except Exception as e:
-            return False, None, str(e)
-    return False, None, err or out
+            return json.loads(out).get("snapshot") or {}
+        except Exception:
+            pass
+    return None
 
 
 def cmd_status():
-    if not daemon_alive():
+    if not daemon_process_running():
         print(json.dumps({"daemon": False, "state": "stopped", "queue": []}))
         return
 
-    ok, data, _ = remote_call("queue.list", {"offset": 0, "limit": 200}, wait=True, timeout=4)
-    if not ok or not data:
-        rc, out, _ = run(["cliamp", "remote", "state"], timeout=3)
-        if rc != 0:
-            print(json.dumps({"daemon": False, "state": "stopped", "queue": []}))
-            return
-        data = json.loads(out)
+    snap = get_snapshot()
+    if snap is None:
+        # Daemon is running and busy resolving a stream — do NOT wipe UI state
+        print(json.dumps({"busy": True, "daemon": True}))
+        return
 
-    snap = data.get("snapshot") or {}
-    job_res = (data.get("job") or {}).get("result") or {}
-    raw_tracks = job_res.get("tracks") or []
+    raw_tracks = []
+    ok, data, _ = remote_call("queue.list", {"offset": 0, "limit": 200}, wait=True, timeout=4)
+    if ok and data:
+        job_res = (data.get("job") or {}).get("result") or {}
+        raw_tracks = job_res.get("tracks") or []
 
     queue = []
     for idx, t in enumerate(raw_tracks):
@@ -119,6 +167,7 @@ def cmd_status():
         "daemon": True,
         "state": snap.get("state") or "stopped",
         "track": track_obj,
+        "playlist": snap.get("playlist") or "",
         "position": float(snap.get("position") or 0.0),
         "duration": float(snap.get("duration") or (track_obj["duration_secs"] if track_obj else 0)),
         "seekable": bool(snap.get("seekable", False)),
@@ -139,7 +188,7 @@ def cmd_playlists():
         "provider.playlists",
         {"provider": "ytmusic", "offset": 0, "limit": 60},
         wait=True,
-        timeout=10,
+        timeout=12,
     )
     if ok and data:
         res = (data.get("job") or {}).get("result") or {}
@@ -200,22 +249,26 @@ def cmd_playlist_tracks(pl_id: str, limit: int = 150):
 
 def cmd_play_playlist_track(pl_id: str, index: int):
     if not ensure_daemon():
-        print(json.dumps({"ok": False}))
+        print(json.dumps({"ok": False, "error": "daemon failed"}))
         return
-    ok, _, _ = remote_call(
-        "provider.load",
-        {"provider": "ytmusic", "playlist": pl_id},
-        wait=True,
-        timeout=15,
-    )
-    if ok:
-        if index > 0:
-            remote_call("queue.play", {"index": index}, wait=True, timeout=15)
-        else:
-            remote_call("play", wait=True, timeout=10)
-        print(json.dumps({"ok": True}))
-        return
-    print(json.dumps({"ok": False}))
+    snap = get_snapshot() or {}
+    already_loaded = (snap.get("playlist") == f"ytmusic:{pl_id}") and int(snap.get("total") or 0) > index
+    if not already_loaded:
+        ok, _, err = remote_call(
+            "provider.load",
+            {"provider": "ytmusic", "playlist": pl_id},
+            wait=True,
+            timeout=40,
+        )
+        if not ok:
+            print(json.dumps({"ok": False, "error": err or "failed to load playlist"}))
+            return
+    if index > 0 or already_loaded:
+        ok2, _, err2 = remote_call("queue.play", {"index": index}, wait=True, timeout=40)
+        if not ok2:
+            print(json.dumps({"ok": False, "error": err2 or "failed to play track"}))
+            return
+    print(json.dumps({"ok": True}))
 
 
 def cmd_load_playlist(pl_id: str):
@@ -223,76 +276,16 @@ def cmd_load_playlist(pl_id: str):
         print(json.dumps({"ok": False, "error": "daemon failed to start"}))
         return
 
-    # 1. Try native cliamp provider.load first (works when OAuth is valid)
-    ok, _, _ = remote_call(
+    ok, _, err = remote_call(
         "provider.load",
         {"provider": "ytmusic", "playlist": pl_id},
         wait=True,
-        timeout=15,
+        timeout=40,
     )
     if ok:
-        remote_call("play", wait=False)
         print(json.dumps({"ok": True, "source": "live"}))
         return
-
-    # 2. Fallback: load tracks from ytmusic_cache.json if cached, else yt-dlp flat-playlist
-    tracks = []
-    if CACHE_PATH.exists():
-        try:
-            cache = json.loads(CACHE_PATH.read_text())
-            entry = (cache.get("tracks") or {}).get(pl_id)
-            if isinstance(entry, dict):
-                for t in entry.get("items") or []:
-                    path = t.get("Path") or ""
-                    if path:
-                        tracks.append({
-                            "title": t.get("Title") or "Untitled",
-                            "artist": t.get("Artist") or "",
-                            "path": path,
-                            "duration_secs": int(t.get("DurationSecs") or 0),
-                            "stream": True,
-                        })
-        except Exception:
-            pass
-
-    if not tracks:
-        url = f"https://music.youtube.com/playlist?list={pl_id}"
-        rc, out, err = run(
-            ["yt-dlp", "--flat-playlist", "--dump-single-json", "--no-warnings", "--playlist-end", "40", url],
-            timeout=20,
-        )
-        if rc == 0 and out.startswith("{"):
-            try:
-                d = json.loads(out)
-                for e in d.get("entries") or []:
-                    vid = e.get("id")
-                    if not vid:
-                        continue
-                    tracks.append({
-                        "title": e.get("title") or "Untitled",
-                        "artist": e.get("uploader") or e.get("channel") or "",
-                        "path": f"https://music.youtube.com/watch?v={vid}",
-                        "duration_secs": int(e.get("duration") or 0),
-                        "stream": True,
-                    })
-            except Exception:
-                pass
-
-    if not tracks:
-        print(json.dumps({"ok": False, "error": "Playlist unavailable (private or expired sign-in)"}))
-        return
-
-    remote_call("queue.clear", wait=True, timeout=5)
-    # Play first track immediately, queue remaining tracks via track.queue / url.load
-    first = tracks[0]
-    ok_play, _, _ = remote_call("track.play", {"track": first}, wait=True, timeout=25)
-    if not ok_play:
-        remote_call("url.load", {"path": first["path"], "play": True}, wait=True, timeout=25)
-
-    for tr in tracks[1:]:
-        remote_call("track.queue", {"track": tr}, wait=False, timeout=5)
-
-    print(json.dumps({"ok": True, "source": "fallback", "count": len(tracks)}))
+    print(json.dumps({"ok": False, "error": err or "failed to load playlist"}))
 
 
 def cmd_search(query: str):
@@ -332,24 +325,21 @@ def cmd_play_url(url: str, title: str = "", artist: str = "", dur: int = 0, play
     if not ensure_daemon():
         print(json.dumps({"ok": False, "error": "daemon failed"}))
         return
+    track_obj = {
+        "title": title or "Track",
+        "artist": artist,
+        "path": url,
+        "duration_secs": dur,
+        "stream": True,
+    }
     if play_now:
-        ok, _, _ = remote_call(
-            "track.play",
-            {"track": {"title": title or "Track", "artist": artist, "path": url, "duration_secs": dur, "stream": True}},
-            wait=True,
-            timeout=25,
-        )
+        ok, _, _ = remote_call("track.play", {"track": track_obj}, wait=True, timeout=40)
         if not ok:
-            ok, _, _ = remote_call("url.load", {"path": url, "play": True}, wait=True, timeout=25)
+            ok, _, _ = remote_call("url.load", {"path": url, "play": True}, wait=True, timeout=40)
     else:
-        ok, _, _ = remote_call(
-            "track.queue",
-            {"track": {"title": title or "Track", "artist": artist, "path": url, "duration_secs": dur, "stream": True}},
-            wait=True,
-            timeout=10,
-        )
+        ok, _, _ = remote_call("track.queue", {"track": track_obj}, wait=True, timeout=15)
         if not ok:
-            ok, _, _ = remote_call("url.load", {"path": url, "play": False}, wait=True, timeout=25)
+            ok, _, _ = remote_call("url.load", {"path": url, "play": False}, wait=True, timeout=40)
     print(json.dumps({"ok": ok}))
 
 
@@ -367,9 +357,9 @@ def cmd_action(act: str, arg: str = ""):
         return
 
     if act in ("play", "pause", "toggle", "next", "prev", "stop"):
-        remote_call(act, wait=True, timeout=5)
+        remote_call(act, wait=True, timeout=10)
     elif act == "seek":
-        remote_call("seek.absolute", {"value": float(arg)}, wait=True, timeout=5)
+        remote_call("seek.absolute", {"value": float(arg)}, wait=True, timeout=8)
     elif act == "volume":
         remote_call("volume", {"value": float(arg)}, wait=True, timeout=5)
     elif act == "shuffle":
@@ -379,11 +369,11 @@ def cmd_action(act: str, arg: str = ""):
     elif act == "eq":
         run(["cliamp", "eq", arg or "Flat"], timeout=3)
     elif act == "queue-play":
-        remote_call("queue.play", {"index": int(arg)}, wait=True, timeout=15)
+        remote_call("queue.play", {"index": int(arg)}, wait=True, timeout=40)
     elif act == "queue-remove":
-        remote_call("queue.remove", {"index": int(arg)}, wait=True, timeout=5)
+        remote_call("queue.remove", {"index": int(arg)}, wait=True, timeout=8)
     elif act == "queue-clear":
-        remote_call("queue.clear", wait=True, timeout=5)
+        remote_call("queue.clear", wait=True, timeout=8)
     print(json.dumps({"ok": True}))
 
 
