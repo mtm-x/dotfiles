@@ -119,6 +119,7 @@ fi
 
 # 1. Deploy ~/.config directories
 deploy_dir "$SCRIPT_DIR/config/hypr"             "$HOME/.config/hypr"             "Hyprland (Lua)"
+deploy_dir "$SCRIPT_DIR/config/hypr-themes"      "$HOME/.config/hypr-themes"      "Hyprland Themes"
 deploy_dir "$SCRIPT_DIR/config/waybar"           "$HOME/.config/waybar"           "Waybar"
 deploy_dir "$SCRIPT_DIR/config/rofi"             "$HOME/.config/rofi"             "Rofi"
 deploy_dir "$SCRIPT_DIR/config/swaync"           "$HOME/.config/swaync"           "SwayNC"
@@ -131,7 +132,7 @@ deploy_dir "$SCRIPT_DIR/config/clipse"           "$HOME/.config/clipse"         
 deploy_dir "$SCRIPT_DIR/config/yazi"             "$HOME/.config/yazi"             "Yazi"
 deploy_dir "$SCRIPT_DIR/config/sioyek"           "$HOME/.config/sioyek"           "Sioyek"
 deploy_dir "$SCRIPT_DIR/config/wlogout"          "$HOME/.config/wlogout"          "Wlogout"
-deploy_dir "$SCRIPT_DIR/config/quickshell"       "$HOME/.config/quickshell"       "Quickshell switcher"
+deploy_dir "$SCRIPT_DIR/config/quickshell"       "$HOME/.config/quickshell"       "Quickshell (OSD/Notify/Audio/Bar)"
 deploy_dir "$SCRIPT_DIR/config/personal_scripts" "$HOME/.config/personal_scripts" "Personal scripts"
 
 # Ensure scripts are executable and sync setwall.sh to ~/.local/bin
@@ -139,6 +140,16 @@ run_cmd chmod +x "$HOME/.config/personal_scripts/"* "$HOME/.config/wlogout/logou
 run_cmd mkdir -p "$HOME/.local/bin"
 run_cmd cp -f "$HOME/.config/personal_scripts/setwall.sh" "$HOME/.local/bin/setwall.sh"
 run_cmd chmod +x "$HOME/.local/bin/setwall.sh"
+
+# Link active theme symlinks (preserves existing selection, defaults to sumi-ink)
+ACTIVE_THEME="sumi-ink"
+if [[ -f "$HOME/.config/hypr-themes/current" ]]; then
+    ACTIVE_THEME="$(tr -d '[:space:]' < "$HOME/.config/hypr-themes/current")"
+fi
+if [[ -x "$HOME/.config/personal_scripts/theme-switch.sh" ]]; then
+    run_cmd "$HOME/.config/personal_scripts/theme-switch.sh" "$ACTIVE_THEME" --no-reload
+    log_ok "Linked active theme: ${CYAN}$ACTIVE_THEME${NC}"
+fi
 
 # Ensure ~/.zshenv points ZDOTDIR to ~/.config/zsh if not present
 if [[ ! -f "$HOME/.zshenv" ]]; then
@@ -185,9 +196,12 @@ if ! $DRY_RUN && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprc
 
     pkill -x waybar 2>/dev/null || true
     pkill -x swaync 2>/dev/null || true
+    qs kill -c switcher >/dev/null 2>&1 || pkill -x quickshell 2>/dev/null || true
     sleep 0.3
-    hyprctl eval 'hl.exec_cmd("waybar")' >/dev/null 2>&1 && log_ok "Waybar restarted" || true
-    hyprctl eval 'hl.exec_cmd("swaync")' >/dev/null 2>&1 && log_ok "SwayNC restarted" || true
+    hyprctl eval 'hl.exec_cmd("qs -c switcher -d")' >/dev/null 2>&1 && log_ok "Quickshell restarted" || true
+    if [[ "$ACTIVE_THEME" != "kintsugi" ]]; then
+        hyprctl eval 'hl.exec_cmd("waybar")' >/dev/null 2>&1 && log_ok "Waybar restarted" || true
+    fi
 fi
 
 echo ""
