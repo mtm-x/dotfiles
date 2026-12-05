@@ -429,9 +429,9 @@ Item {
                                     Layout.fillWidth: true
                                     text: wp.items.length > 0 ? wp.items[wp.currentIndex].name : ""
                                     color: "#f2ede6"
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    font.family: "Inter"
                                     font.pixelSize: 13
-                                    font.bold: true
+                                    font.weight: Font.DemiBold
                                     elide: Text.ElideRight
                                 }
                             }
@@ -440,7 +440,7 @@ Item {
                             Text {
                                 text: wp.items.length > 0 ? ((wp.currentIndex + 1) + " / " + wp.items.length) : ""
                                 color: "#76726c"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                font.family: "JetBrainsMono Nerd Font"
                                 font.pixelSize: 11
                             }
 
@@ -457,7 +457,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: "󰒟"
                                     color: shufMa.containsMouse ? wp.fgOnAccent : "#b6b2aa"
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 13
                                 }
 

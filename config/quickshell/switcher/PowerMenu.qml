@@ -232,7 +232,7 @@ Item {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: modelData.icon
                                         color: pill.active ? pill.txtCol : (modelData.danger ? "#ef4444" : "#d8d3ca")
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 21
                                     }
 
@@ -242,7 +242,7 @@ Item {
                                         visible: pill.width > 92
                                         opacity: pill.active ? 1.0 : 0.0
                                         color: pill.txtCol
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "Inter"
                                         font.pixelSize: 13
                                         font.bold: true
 
@@ -483,7 +483,7 @@ Item {
                                         Text {
                                             text: modelData.num
                                             color: sCard.selected ? pm.accentColor : "#5a5752"
-                                            font.family: "CaskaydiaCove Nerd Font"
+                                            font.family: "JetBrainsMono Nerd Font"
                                             font.pixelSize: 11
                                             font.bold: true
                                         }
@@ -491,7 +491,7 @@ Item {
                                         Text {
                                             text: modelData.name
                                             color: sCard.selected ? "#f4f1ea" : "#9e9a93"
-                                            font.family: "CaskaydiaCove Nerd Font"
+                                            font.family: "Inter"
                                             font.pixelSize: 13
                                             font.bold: true
                                         }

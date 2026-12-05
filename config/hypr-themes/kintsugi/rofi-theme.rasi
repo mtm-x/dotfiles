@@ -74,7 +74,7 @@ prompt {
 entry {
     enabled:          true;
     expand:           true;
-    font:             "CaskaydiaCove Nerd Font 11";
+    font:             "Inter 11";
     text-color:       @fg;
     placeholder:      "Search...";
     placeholder-color: @fg-muted;
@@ -159,7 +159,7 @@ element-icon {
 }
 
 element-text {
-    font:             "CaskaydiaCove Nerd Font 10.5";
+    font:             "Inter 10.5";
     text-color:       inherit;
     cursor:           inherit;
     vertical-align:   0.5;

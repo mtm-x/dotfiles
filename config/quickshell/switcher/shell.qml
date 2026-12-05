@@ -762,7 +762,7 @@ ShellRoot {
                                                         anchors.centerIn: parent
                                                         text: (modelData.wsId < 10 ? "0" : "") + modelData.wsName
                                                         color: cardSlot.selected ? root.themeFgOnAccent : "#d4cfc7"
-                                                        font.family: "CaskaydiaCove Nerd Font"
+                                                        font.family: "JetBrainsMono Nerd Font"
                                                         font.pixelSize: 10
                                                         font.bold: true
                                                     }
@@ -800,7 +800,7 @@ ShellRoot {
                                                         Layout.fillWidth: true
                                                         text: modelData.title
                                                         color: cardSlot.selected ? "#f2ede6" : "#9c9690"
-                                                        font.family: "CaskaydiaCove Nerd Font"
+                                                        font.family: "Inter"
                                                         font.pixelSize: 12
                                                         font.bold: cardSlot.selected
                                                         elide: Text.ElideRight
@@ -811,7 +811,7 @@ ShellRoot {
                                                         visible: modelData.appClass !== ""
                                                         text: modelData.appClass
                                                         color: cardSlot.selected ? "#8a8580" : "#5a5652"
-                                                        font.family: "CaskaydiaCove Nerd Font"
+                                                        font.family: "Inter"
                                                         font.pixelSize: 10
                                                         elide: Text.ElideRight
                                                     }
@@ -924,7 +924,7 @@ ShellRoot {
                             return "󰕾";
                         }
                         color: root.osdMuted ? "#f43f5e" : "#eef4ff"
-                        font.family: "CaskaydiaCove Nerd Font"
+                        font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: root.osdLabel !== "" ? 19 : 17
                     }
 
@@ -941,7 +941,7 @@ ShellRoot {
                                 Layout.fillWidth: true
                                 text: root.osdLabel
                                 color: "#a8b2c4"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                font.family: "Inter"
                                 font.pixelSize: 11
                                 elide: Text.ElideRight
                             }
@@ -949,7 +949,7 @@ ShellRoot {
                             Text {
                                 text: root.osdMuted ? "MUTE" : (root.osdValue + "%")
                                 color: root.osdMuted ? "#f43f5e" : "#eef4ff"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                font.family: "JetBrainsMono Nerd Font"
                                 font.pixelSize: 11
                                 font.bold: true
                             }
@@ -986,7 +986,7 @@ ShellRoot {
                                 horizontalAlignment: Text.AlignRight
                                 text: root.osdMuted ? "MUTE" : (root.osdValue + "%")
                                 color: root.osdMuted ? "#f43f5e" : "#eef4ff"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                font.family: "JetBrainsMono Nerd Font"
                                 font.pixelSize: 12
                                 font.bold: true
                             }
@@ -1435,7 +1435,7 @@ ShellRoot {
                                             Text {
                                                 text: modelData.num
                                                 color: tCard.selected ? modelData.accent : "#5a5752"
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.family: "JetBrainsMono Nerd Font"
                                                 font.pixelSize: 11
                                                 font.bold: true
                                             }
@@ -1443,7 +1443,7 @@ ShellRoot {
                                             Text {
                                                 text: modelData.name
                                                 color: tCard.selected ? "#f4f1ea" : "#9e9a93"
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.family: "Inter"
                                                 font.pixelSize: 13
                                                 font.bold: true
                                             }

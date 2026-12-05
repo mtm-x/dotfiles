@@ -17,7 +17,7 @@
 * {
     border: none;
     border-radius: 0;
-    font-family: "CaskaydiaCove Nerd Font", "Noto Sans CJK JP", monospace;
+    font-family: "Inter", "JetBrainsMono Nerd Font", "Noto Sans CJK JP", sans-serif;
     font-size: 13px;
     font-weight: 500;
     min-height: 0;
@@ -119,6 +119,7 @@ window#waybar.hidden > box {
 
 /* Center clock */
 #clock {
+    font-family: "JetBrainsMono Nerd Font", "Inter", monospace;
     font-weight: 600;
     letter-spacing: 0.8px;
     color: @fg;

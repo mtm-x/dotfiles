@@ -385,7 +385,7 @@ Item {
                                         Text {
                                             text: modelData.appName
                                             color: "#7a7670"
-                                            font.family: "CaskaydiaCove Nerd Font"
+                                            font.family: "Inter"
                                             font.pixelSize: 10
                                             font.bold: true
                                             elide: Text.ElideRight
@@ -396,7 +396,7 @@ Item {
                                         Text {
                                             text: "×"
                                             color: closeHover.containsMouse ? "#f4f1ea" : "#68655f"
-                                            font.family: "CaskaydiaCove Nerd Font"
+                                            font.family: "JetBrainsMono Nerd Font"
                                             font.pixelSize: 13
 
                                             MouseArea {
@@ -415,7 +415,7 @@ Item {
                                         visible: modelData.summary !== ""
                                         text: modelData.summary
                                         color: "#f4f1ea"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "Inter"
                                         font.pixelSize: 12
                                         font.bold: true
                                         wrapMode: Text.Wrap
@@ -428,7 +428,7 @@ Item {
                                         visible: modelData.body !== ""
                                         text: modelData.body
                                         color: "#b0aca4"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "Inter"
                                         font.pixelSize: 11
                                         wrapMode: Text.Wrap
                                         maximumLineCount: 3
@@ -455,7 +455,7 @@ Item {
                                             anchors.centerIn: parent
                                             text: modelData.text || ""
                                             color: actArea.containsMouse ? "#09090b" : "#d4d0c8"
-                                            font.family: "CaskaydiaCove Nerd Font"
+                                            font.family: "Inter"
                                             font.pixelSize: 11
                                             font.bold: actArea.containsMouse
                                             elide: Text.ElideRight
@@ -594,7 +594,7 @@ Item {
                                 Text {
                                     text: calSection.info.dayNum
                                     color: "#f4f1ea"
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 36
                                     font.bold: true
                                 }
@@ -606,7 +606,7 @@ Item {
                                     Text {
                                         text: calSection.info.weekday
                                         color: "#f4f1ea"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "Inter"
                                         font.pixelSize: 13
                                         font.bold: true
                                     }
@@ -614,7 +614,7 @@ Item {
                                     Text {
                                         text: calSection.info.monthYear
                                         color: "#76726c"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "Inter"
                                         font.pixelSize: 11
                                     }
                                 }
@@ -630,7 +630,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: nc.dnd ? "󰂛" : "󰂚"
                                         color: nc.dnd ? nc.fgOnAccent : "#c8c4bc"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 14
                                     }
 
@@ -658,7 +658,7 @@ Item {
                                         horizontalAlignment: Text.AlignHCenter
                                         text: modelData
                                         color: "#5c5954"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "Inter"
                                         font.pixelSize: 10
                                         font.bold: true
                                     }
@@ -683,7 +683,7 @@ Item {
                                             anchors.centerIn: parent
                                             text: modelData.day
                                             color: modelData.today ? nc.fgOnAccent : (modelData.current ? "#b6b2aa" : "#3a3835")
-                                            font.family: "CaskaydiaCove Nerd Font"
+                                            font.family: "JetBrainsMono Nerd Font"
                                             font.pixelSize: 11
                                             font.bold: modelData.today
                                         }
@@ -737,7 +737,7 @@ Item {
                                             visible: !mediaWrap.player || !mediaWrap.player.trackArtUrl || mediaWrap.player.trackArtUrl === ""
                                             text: "♪"
                                             color: "#68655f"
-                                            font.family: "CaskaydiaCove Nerd Font"
+                                            font.family: "JetBrainsMono Nerd Font"
                                             font.pixelSize: 18
                                         }
                                     }
@@ -750,7 +750,7 @@ Item {
                                             Layout.fillWidth: true
                                             text: mediaWrap.player ? (mediaWrap.player.trackTitle || "") : ""
                                             color: "#f4f1ea"
-                                            font.family: "CaskaydiaCove Nerd Font"
+                                            font.family: "Inter"
                                             font.pixelSize: 12
                                             font.bold: true
                                             elide: Text.ElideRight
@@ -760,7 +760,7 @@ Item {
                                             Layout.fillWidth: true
                                             text: mediaWrap.player ? (mediaWrap.player.trackArtist || mediaWrap.player.identity || "") : ""
                                             color: "#7c7872"
-                                            font.family: "CaskaydiaCove Nerd Font"
+                                            font.family: "Inter"
                                             font.pixelSize: 11
                                             elide: Text.ElideRight
                                         }
@@ -776,7 +776,7 @@ Item {
                                                 anchors.centerIn: parent
                                                 text: "󰒮"
                                                 color: "#b6b2aa"
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.family: "JetBrainsMono Nerd Font"
                                                 font.pixelSize: 13
                                             }
                                             MouseArea {
@@ -795,7 +795,7 @@ Item {
                                                 anchors.centerIn: parent
                                                 text: (mediaWrap.player && mediaWrap.player.isPlaying) ? "󰏤" : "󰐊"
                                                 color: nc.fgOnAccent
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.family: "JetBrainsMono Nerd Font"
                                                 font.pixelSize: 13
                                             }
                                             MouseArea {
@@ -812,7 +812,7 @@ Item {
                                                 anchors.centerIn: parent
                                                 text: "󰒭"
                                                 color: "#b6b2aa"
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.family: "JetBrainsMono Nerd Font"
                                                 font.pixelSize: 13
                                             }
                                             MouseArea {
@@ -846,7 +846,7 @@ Item {
                                 visible: nc.history.length > 0
                                 text: "Clear"
                                 color: clearMa.containsMouse ? "#f4f1ea" : "#68655f"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                font.family: "Inter"
                                 font.pixelSize: 11
 
                                 MouseArea {
@@ -871,7 +871,7 @@ Item {
                                 visible: nc.history.length === 0
                                 text: nc.dnd ? "󰂛" : "󰂚"
                                 color: "#28FFFFFF"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                font.family: "JetBrainsMono Nerd Font"
                                 font.pixelSize: 32
                             }
 
@@ -965,7 +965,7 @@ Item {
                                                     Text {
                                                         text: modelData.appName
                                                         color: "#76726c"
-                                                        font.family: "CaskaydiaCove Nerd Font"
+                                                        font.family: "Inter"
                                                         font.pixelSize: 10
                                                         font.bold: true
                                                         elide: Text.ElideRight
@@ -974,7 +974,7 @@ Item {
                                                     Text {
                                                         text: nc.formatAge(modelData.timeMs, nc.clockTick)
                                                         color: "#55524d"
-                                                        font.family: "CaskaydiaCove Nerd Font"
+                                                        font.family: "Inter"
                                                         font.pixelSize: 10
                                                     }
 
@@ -984,7 +984,7 @@ Item {
                                                         text: "×"
                                                         opacity: cardHover.containsMouse || itemClose.containsMouse ? 1.0 : 0.35
                                                         color: itemClose.containsMouse ? "#f4f1ea" : "#76726c"
-                                                        font.family: "CaskaydiaCove Nerd Font"
+                                                        font.family: "JetBrainsMono Nerd Font"
                                                         font.pixelSize: 13
 
                                                         MouseArea {
@@ -1003,7 +1003,7 @@ Item {
                                                     visible: modelData.summary !== ""
                                                     text: modelData.summary
                                                     color: "#f4f1ea"
-                                                    font.family: "CaskaydiaCove Nerd Font"
+                                                    font.family: "Inter"
                                                     font.pixelSize: 12
                                                     font.bold: true
                                                     wrapMode: Text.Wrap
@@ -1014,7 +1014,7 @@ Item {
                                                     visible: modelData.body !== ""
                                                     text: modelData.body
                                                     color: "#aaa69e"
-                                                    font.family: "CaskaydiaCove Nerd Font"
+                                                    font.family: "Inter"
                                                     font.pixelSize: 11
                                                     wrapMode: Text.Wrap
                                                     maximumLineCount: 4
@@ -1040,7 +1040,7 @@ Item {
                                                         anchors.centerIn: parent
                                                         text: modelData.text || ""
                                                         color: dActMa.containsMouse ? "#09090b" : "#c8c4bc"
-                                                        font.family: "CaskaydiaCove Nerd Font"
+                                                        font.family: "Inter"
                                                         font.pixelSize: 11
                                                         font.bold: dActMa.containsMouse
                                                         elide: Text.ElideRight

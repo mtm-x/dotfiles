@@ -233,7 +233,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: "✦"
                                 color: launchMa.containsMouse ? "#0b0a08" : "#e8cf9a"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                font.family: "JetBrainsMono Nerd Font"
                                 font.pixelSize: 13
                             }
 
@@ -360,7 +360,7 @@ Item {
                         Text {
                             text: kb.formatTime(false)
                             color: "#f3ece0"
-                            font.family: "CaskaydiaCove Nerd Font"
+                            font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: 13
                             font.bold: true
                         }
@@ -377,7 +377,7 @@ Item {
                         Text {
                             text: kb.formatShortDate()
                             color: "#9e9484"
-                            font.family: "CaskaydiaCove Nerd Font"
+                            font.family: "Inter"
                             font.pixelSize: 12
                         }
 
@@ -412,7 +412,7 @@ Item {
                                 Layout.maximumWidth: 160
                                 text: parent.pl ? (parent.pl.trackTitle || "") : ""
                                 color: (parent.pl && parent.pl.isPlaying) ? "#f3ece0" : "#8e8475"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                font.family: "Inter"
                                 font.pixelSize: 12
                                 elide: Text.ElideRight
                             }
@@ -465,14 +465,14 @@ Item {
                                         return "󰕾";
                                     }
                                     color: kb.volMuted ? "#dc2626" : "#d4b16a"
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 13
                                 }
 
                                 Text {
                                     text: kb.volMuted ? "MUTE" : (kb.volPct + "%")
                                     color: kb.volMuted ? "#8e8475" : "#e8e0d2"
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 12
                                 }
                             }
@@ -512,14 +512,14 @@ Item {
                                 Text {
                                     text: kb.batCharging ? "󰂄" : (kb.batPct < 20 ? "󰁻" : (kb.batPct < 60 ? "󰁿" : "󰁹"))
                                     color: kb.batCharging ? "#e8cf9a" : (kb.batPct <= 15 ? "#dc2626" : "#b8ab96")
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 13
                                 }
 
                                 Text {
                                     text: kb.batPct + "%"
                                     color: kb.batCharging ? "#e8cf9a" : "#e8e0d2"
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 12
                                 }
                             }
@@ -580,7 +580,7 @@ Item {
                                 Text {
                                     text: kb.dndActive ? "󰂛" : (kb.unreadCount > 0 ? "󱅫" : "󰂚")
                                     color: parent.parent.hasUnread ? "#0b0a08" : (kb.dndActive ? "#686157" : "#e8e0d2")
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 13
                                 }
 
@@ -588,7 +588,7 @@ Item {
                                     visible: parent.parent.hasUnread
                                     text: String(kb.unreadCount)
                                     color: "#0b0a08"
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 11
                                     font.bold: true
                                 }
@@ -738,7 +738,7 @@ Item {
                                         visible: !deckMedia.pl || !deckMedia.pl.trackArtUrl || deckMedia.pl.trackArtUrl === ""
                                         text: "♪"
                                         color: "#d4b16a"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 24
                                     }
                                 }
@@ -752,7 +752,7 @@ Item {
                                         Layout.fillWidth: true
                                         text: deckMedia.pl ? (deckMedia.pl.trackTitle || "") : ""
                                         color: "#f3ece0"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "Inter"
                                         font.pixelSize: 13
                                         font.bold: true
                                         maximumLineCount: 2
@@ -764,7 +764,7 @@ Item {
                                         Layout.fillWidth: true
                                         text: deckMedia.pl ? (deckMedia.pl.trackArtist || deckMedia.pl.identity || "") : ""
                                         color: "#8e8475"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "Inter"
                                         font.pixelSize: 11
                                         elide: Text.ElideRight
                                     }
@@ -778,7 +778,7 @@ Item {
                                                 anchors.centerIn: parent
                                                 text: "󰒮"
                                                 color: "#d4c9b8"
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.family: "JetBrainsMono Nerd Font"
                                                 font.pixelSize: 13
                                             }
                                             MouseArea {
@@ -793,7 +793,7 @@ Item {
                                                 anchors.centerIn: parent
                                                 text: (deckMedia.pl && deckMedia.pl.isPlaying) ? "󰏤" : "󰐊"
                                                 color: "#0b0a08"
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.family: "JetBrainsMono Nerd Font"
                                                 font.pixelSize: 13
                                             }
                                             MouseArea {
@@ -808,7 +808,7 @@ Item {
                                                 anchors.centerIn: parent
                                                 text: "󰒭"
                                                 color: "#d4c9b8"
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.family: "JetBrainsMono Nerd Font"
                                                 font.pixelSize: 13
                                             }
                                             MouseArea {
@@ -831,7 +831,7 @@ Item {
                                 Text {
                                     text: kb.formatTime(true)
                                     color: "#f3ece0"
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 34
                                     font.bold: true
                                 }
@@ -839,7 +839,7 @@ Item {
                                 Text {
                                     text: kb.formatFullDate()
                                     color: "#9e9484"
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    font.family: "Inter"
                                     font.pixelSize: 12
                                 }
 
@@ -870,7 +870,7 @@ Item {
                                     Text {
                                         text: kb.volMuted ? "󰝟" : "󰕾"
                                         color: kb.volMuted ? "#dc2626" : "#d4b16a"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 14
                                         MouseArea {
                                             anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor
@@ -881,7 +881,7 @@ Item {
                                     Text {
                                         text: kb.volMuted ? "MUTE" : (kb.volPct + "%")
                                         color: "#c8beae"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 11
                                     }
                                 }
@@ -928,14 +928,14 @@ Item {
                                     Text {
                                         text: "󰃠"
                                         color: "#e8e0d2"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 14
                                     }
                                     Item { Layout.fillWidth: true }
                                     Text {
                                         text: kb.brightPct + "%"
                                         color: "#c8beae"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 11
                                     }
                                 }
@@ -983,7 +983,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: "󰖔"
                                         color: kb.nightLightOn ? "#0b0a08" : "#d4c9b8"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 15
                                     }
                                     MouseArea {
@@ -1008,7 +1008,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: "󰨞"
                                         color: kb.codingModeOn ? "#0b0a08" : "#d4c9b8"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 15
                                     }
                                     MouseArea {
@@ -1030,7 +1030,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: "󰐥"
                                         color: pwMa.containsMouse ? "#ef4444" : "#d4c9b8"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 15
                                     }
                                     MouseArea {

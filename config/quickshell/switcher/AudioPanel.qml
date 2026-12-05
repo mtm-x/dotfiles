@@ -349,7 +349,7 @@ Item {
                                     Text {
                                         text: audioWin.sinkMuted ? "00" : ap.padPct(ap.safePct(audioWin.activeSink))
                                         color: audioWin.sinkMuted ? "#4a4743" : "#f4f1ea"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "Inter"
                                         font.pixelSize: 34
                                         font.bold: true
                                     }
@@ -358,7 +358,7 @@ Item {
                                         anchors.baseline: parent.children[0].baseline
                                         text: audioWin.sinkMuted ? " MUTE" : "%"
                                         color: audioWin.sinkMuted ? "#dc2626" : "#68655f"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: audioWin.sinkMuted ? 10 : 13
                                         font.bold: audioWin.sinkMuted
                                     }
@@ -373,7 +373,7 @@ Item {
                                         Layout.fillWidth: true
                                         text: ap.cleanLabel(audioWin.activeSink)
                                         color: "#f4f1ea"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "Inter"
                                         font.pixelSize: 12
                                         font.bold: true
                                         elide: Text.ElideRight
@@ -383,7 +383,7 @@ Item {
                                         Layout.fillWidth: true
                                         text: ap.deviceKind(audioWin.activeSink) + " · " + (Pipewire.preferredDefaultAudioSink ? "Pinned" : "Auto")
                                         color: "#76726c"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "Inter"
                                         font.pixelSize: 10
                                         elide: Text.ElideRight
                                     }
@@ -400,7 +400,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: ap.sinkIcon(audioWin.activeSink, audioWin.sinkMuted, ap.safePct(audioWin.activeSink))
                                         color: audioWin.sinkMuted ? "#dc2626" : (muteBtnMa.containsMouse ? "#f4f1ea" : "#9e9a93")
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 16
                                     }
 
@@ -464,7 +464,7 @@ Item {
                                             Text {
                                                 text: modelData.label
                                                 color: selected ? "#f4f1ea" : (tabMa.containsMouse ? "#b6b2aa" : "#68655f")
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.family: "Inter"
                                                 font.pixelSize: 11
                                                 font.bold: selected
                                             }
@@ -473,7 +473,7 @@ Item {
                                                 visible: modelData.count > 0
                                                 text: String(modelData.count)
                                                 color: selected ? ap.accentColor : "#524f4b"
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.family: "Inter"
                                                 font.pixelSize: 10
                                                 font.bold: true
                                             }
@@ -506,7 +506,7 @@ Item {
                                           || (ap.activeTab === "input" && Pipewire.preferredDefaultAudioSource !== null)
                                     text: "Auto"
                                     color: autoResetMa.containsMouse ? "#f4f1ea" : "#68655f"
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    font.family: "Inter"
                                     font.pixelSize: 11
 
                                     MouseArea {
@@ -576,7 +576,7 @@ Item {
                                                 horizontalAlignment: Text.AlignHCenter
                                                 text: ap.sinkIcon(modelData, rowMuted, ap.safePct(modelData))
                                                 color: isActive ? ap.accentColor : "#5a5752"
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.family: "JetBrainsMono Nerd Font"
                                                 font.pixelSize: 14
                                             }
 
@@ -584,7 +584,7 @@ Item {
                                                 Layout.fillWidth: true
                                                 text: ap.cleanLabel(modelData)
                                                 color: isActive ? "#f4f1ea" : (sinkRowMa.containsMouse ? "#d0cbc3" : "#8e8a84")
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.family: "Inter"
                                                 font.pixelSize: 12
                                                 font.bold: isActive
                                                 elide: Text.ElideRight
@@ -593,7 +593,7 @@ Item {
                                             Text {
                                                 text: rowMuted ? "MUTE" : (ap.safePct(modelData) + "%")
                                                 color: rowMuted ? "#dc2626" : (isActive ? "#b6b2aa" : "#524f4b")
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                font.family: "JetBrainsMono Nerd Font"
                                                 font.pixelSize: 10
                                             }
                                         }
@@ -626,7 +626,7 @@ Item {
                                 visible: audioWin.appStreams.length === 0
                                 text: "󰎈"
                                 color: "#26FFFFFF"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                font.family: "JetBrainsMono Nerd Font"
                                 font.pixelSize: 26
                             }
 
@@ -676,7 +676,7 @@ Item {
                                                     visible: iconUrl === ""
                                                     text: "󰎈"
                                                     color: "#76726c"
-                                                    font.family: "CaskaydiaCove Nerd Font"
+                                                    font.family: "JetBrainsMono Nerd Font"
                                                     font.pixelSize: 14
                                                 }
 
@@ -688,7 +688,7 @@ Item {
                                                         Layout.fillWidth: true
                                                         text: ap.appTitle(modelData)
                                                         color: isMuted ? "#68655f" : "#f4f1ea"
-                                                        font.family: "CaskaydiaCove Nerd Font"
+                                                        font.family: "Inter"
                                                         font.pixelSize: 12
                                                         font.bold: true
                                                         elide: Text.ElideRight
@@ -699,7 +699,7 @@ Item {
                                                         visible: sub !== ""
                                                         text: sub
                                                         color: "#68655f"
-                                                        font.family: "CaskaydiaCove Nerd Font"
+                                                        font.family: "Inter"
                                                         font.pixelSize: 10
                                                         elide: Text.ElideRight
                                                     }
@@ -708,7 +708,7 @@ Item {
                                                 Text {
                                                     text: isMuted ? "󰝟" : (ap.safePct(modelData) + "%")
                                                     color: isMuted ? "#dc2626" : (appMuteMa.containsMouse ? "#f4f1ea" : "#8e8a84")
-                                                    font.family: "CaskaydiaCove Nerd Font"
+                                                    font.family: "JetBrainsMono Nerd Font"
                                                     font.pixelSize: isMuted ? 13 : 11
 
                                                     MouseArea {
@@ -755,7 +755,7 @@ Item {
                                     Text {
                                         text: audioWin.srcMuted ? "󰍭" : "󰍬"
                                         color: audioWin.srcMuted ? "#dc2626" : (micMuteMa.containsMouse ? "#f4f1ea" : ap.accentColor)
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 14
 
                                         MouseArea {
@@ -772,7 +772,7 @@ Item {
                                         Layout.fillWidth: true
                                         text: ap.cleanLabel(audioWin.activeSource)
                                         color: "#f4f1ea"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "Inter"
                                         font.pixelSize: 12
                                         font.bold: true
                                         elide: Text.ElideRight
@@ -781,7 +781,7 @@ Item {
                                     Text {
                                         text: audioWin.srcMuted ? "MUTE" : (ap.safePct(audioWin.activeSource) + "%")
                                         color: audioWin.srcMuted ? "#dc2626" : "#8e8a84"
-                                        font.family: "CaskaydiaCove Nerd Font"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 11
                                     }
                                 }
@@ -851,7 +851,7 @@ Item {
                                                     horizontalAlignment: Text.AlignHCenter
                                                     text: rowMuted ? "󰍭" : "󰍬"
                                                     color: isActive ? ap.accentColor : "#5a5752"
-                                                    font.family: "CaskaydiaCove Nerd Font"
+                                                    font.family: "JetBrainsMono Nerd Font"
                                                     font.pixelSize: 13
                                                 }
 
@@ -859,7 +859,7 @@ Item {
                                                     Layout.fillWidth: true
                                                     text: ap.cleanLabel(modelData)
                                                     color: isActive ? "#f4f1ea" : (srcRowMa.containsMouse ? "#d0cbc3" : "#8e8a84")
-                                                    font.family: "CaskaydiaCove Nerd Font"
+                                                    font.family: "Inter"
                                                     font.pixelSize: 12
                                                     font.bold: isActive
                                                     elide: Text.ElideRight
@@ -868,7 +868,7 @@ Item {
                                                 Text {
                                                     text: rowMuted ? "MUTE" : (ap.safePct(modelData) + "%")
                                                     color: rowMuted ? "#dc2626" : (isActive ? "#b6b2aa" : "#524f4b")
-                                                    font.family: "CaskaydiaCove Nerd Font"
+                                                    font.family: "JetBrainsMono Nerd Font"
                                                     font.pixelSize: 10
                                                 }
                                             }

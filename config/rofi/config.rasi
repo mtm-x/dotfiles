@@ -7,7 +7,7 @@ configuration {
     display-run:                 "じっこう";
     drun-display-format:         "{name}";
     window-format:               "{w}  {c} — {t}";
-    font:                        "CaskaydiaCove Nerd Font 11";
+    font:                        "Inter 11";
     terminal:                    "kitty";
     matching:                    "fuzzy";
     sort:                        true;
