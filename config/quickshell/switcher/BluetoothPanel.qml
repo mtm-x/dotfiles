@@ -7,13 +7,21 @@ import QtQuick.Layouts
 Item {
     id: bt
 
+    property string themeId: "sumi-ink"
     property color accentColor: "#dc2626"
     property color accentAlt: "#991b1b"
     property color accentAura: "#38dc2626"
     property color fgOnAccent: "#070709"
     property color borderColor: "#1BFFFFFF"
-    property int panelRadius: 12
+    property int panelRadius: 14
     property int topMargin: 44
+
+    // Restrained modern active tint (never floods the card with alarm red in Sumi-Ink)
+    readonly property color uiAccent: themeId === "kintsugi" ? "#d4b16a" : "#f5f5f7"
+    readonly property color uiAccentFg: themeId === "kintsugi" ? "#0b0a08" : "#09090b"
+    readonly property color liveGreen: "#34d399"
+    readonly property string uiFont: "Inter"
+    readonly property string iconFont: "CaskaydiaCove Nerd Font"
 
     property bool open: false
     property int selectedIdx: 0
@@ -83,9 +91,9 @@ Item {
 
     function statusText(dev) {
         if (!dev) return "";
-        if (dev.pairing) return "Pairing...";
-        if (dev.state === BluetoothDeviceState.Connecting) return "Connecting...";
-        if (dev.state === BluetoothDeviceState.Disconnecting) return "Disconnecting...";
+        if (dev.pairing) return "Pairing…";
+        if (dev.state === BluetoothDeviceState.Connecting) return "Connecting…";
+        if (dev.state === BluetoothDeviceState.Disconnecting) return "Disconnecting…";
         if (dev.connected) {
             if (dev.batteryAvailable && dev.battery >= 0) {
                 var pct = dev.battery <= 1.0 ? Math.round(dev.battery * 100) : Math.round(dev.battery);
@@ -93,8 +101,8 @@ Item {
             }
             return "Connected";
         }
-        if (dev.paired) return "Paired";
-        return dev.address || "";
+        if (dev.paired) return "Saved";
+        return "Tap to pair";
     }
 
     function activateDevice(dev) {
@@ -122,9 +130,7 @@ Item {
         try { dev.forget(); } catch (e) {}
     }
 
-    // =====================================================================
-    // TOP-RIGHT BLUETOOTH POPOVER (LAZYLOADED = 0 KB IDLE RAM)
-    // =====================================================================
+    // Modern Minimal Bluetooth Popover (LazyLoaded = 0 KB idle RAM)
     LazyLoader {
         active: bt.open
 
@@ -154,7 +160,6 @@ Item {
                     var d = rawDevices[i];
                     if (!d) continue;
                     var nm = bt.deviceLabel(d);
-                    // Hide unnamed raw-MAC BLE noise unless already paired/connected
                     if (!d.paired && !d.connected && !d.pairing && bt.looksLikeMac(nm))
                         continue;
                     list.push(d);
@@ -214,43 +219,37 @@ Item {
                     }
                 }
 
-                // Invisible click-outside dismiss
                 MouseArea {
                     anchors.fill: parent
                     onClicked: bt.close()
                 }
 
-                // Sculpted top-right popover (matches AudioPanel geometry)
                 Rectangle {
                     id: panel
                     anchors.top: parent.top
                     anchors.right: parent.right
                     anchors.topMargin: bt.topMargin
                     anchors.rightMargin: 12
-                    width: 344
+                    width: 348
                     height: Math.min(480, contentCol.implicitHeight + 32)
-                    radius: bt.panelRadius
-                    color: "#EA09090C"
+                    radius: 18
+                    color: "#EC0B0B0E"
                     border.width: 1
-                    border.color: bt.borderColor
+                    border.color: "#1AFFFFFF"
                     opacity: 0
-                    transform: Translate { id: panelSlide; y: -10 }
+                    transform: Translate { id: panelSlide; y: -8 }
 
                     Component.onCompleted: opacity = 1
 
-                    Behavior on opacity {
-                        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
-                    }
-                    Behavior on height {
-                        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-                    }
+                    Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                    Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
                     NumberAnimation {
                         target: panelSlide
                         property: "y"
-                        from: -10
+                        from: -8
                         to: 0
-                        duration: 180
+                        duration: 170
                         easing.type: Easing.OutExpo
                         running: true
                     }
@@ -265,49 +264,46 @@ Item {
                         anchors.margins: 16
                         spacing: 12
 
-                        // ── HEADER: ICON · TITLE · SCAN · POWER SWITCH ──
+                        // Header
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 10
 
                             Text {
                                 text: btWin.powered ? "󰂯" : "󰂲"
-                                color: btWin.powered ? bt.accentColor : "#68655f"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                color: btWin.powered ? bt.uiAccent : "#62626a"
+                                font.family: bt.iconFont
                                 font.pixelSize: 16
                             }
 
                             Text {
                                 Layout.fillWidth: true
                                 text: "Bluetooth"
-                                color: "#f4f1ea"
-                                font.family: "CaskaydiaCove Nerd Font"
-                                font.pixelSize: 13
-                                font.bold: true
+                                color: "#f5f5f7"
+                                font.family: bt.uiFont
+                                font.pixelSize: 14
+                                font.weight: Font.DemiBold
                             }
 
-                            // Scan button (spins gently while discovering)
+                            // Scan chip
                             Rectangle {
                                 visible: btWin.powered
-                                Layout.preferredWidth: 28
-                                Layout.preferredHeight: 28
-                                radius: 14
-                                color: btWin.scanning ? bt.accentAura : (scanMa.containsMouse ? "#18FFFFFF" : "transparent")
-                                border.width: btWin.scanning ? 1 : 0
-                                border.color: bt.accentColor
+                                Layout.preferredWidth: 30
+                                Layout.preferredHeight: 30
+                                radius: 15
+                                color: btWin.scanning ? "#22FFFFFF" : (scanMa.containsMouse ? "#14FFFFFF" : "transparent")
 
                                 Text {
-                                    id: scanGlyph
                                     anchors.centerIn: parent
                                     text: "󰑓"
-                                    color: btWin.scanning ? bt.accentColor : (scanMa.containsMouse ? "#f4f1ea" : "#8c8780")
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    color: btWin.scanning ? "#f5f5f7" : (scanMa.containsMouse ? "#e4e4e7" : "#71717a")
+                                    font.family: bt.iconFont
                                     font.pixelSize: 14
 
                                     RotationAnimator on rotation {
                                         from: 0
                                         to: 360
-                                        duration: 1100
+                                        duration: 1000
                                         loops: Animation.Infinite
                                         running: btWin.scanning
                                     }
@@ -322,12 +318,12 @@ Item {
                                 }
                             }
 
-                            // Clean minimal power switch
+                            // Clean pill power switch
                             Rectangle {
-                                Layout.preferredWidth: 38
+                                Layout.preferredWidth: 40
                                 Layout.preferredHeight: 22
                                 radius: 11
-                                color: btWin.powered ? bt.accentColor : "#20FFFFFF"
+                                color: btWin.powered ? bt.uiAccent : "#24FFFFFF"
 
                                 Behavior on color { ColorAnimation { duration: 150 } }
 
@@ -336,8 +332,8 @@ Item {
                                     height: 16
                                     radius: 8
                                     anchors.verticalCenter: parent.verticalCenter
-                                    x: btWin.powered ? 19 : 3
-                                    color: btWin.powered ? bt.fgOnAccent : "#c4bfb7"
+                                    x: btWin.powered ? 21 : 3
+                                    color: btWin.powered ? bt.uiAccentFg : "#d4d4d8"
 
                                     Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                                 }
@@ -350,39 +346,39 @@ Item {
                             }
                         }
 
-                        // Hairline divider
+                        // Subtle divider
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 1
-                            color: "#14FFFFFF"
+                            color: "#12FFFFFF"
                         }
 
-                        // ── OFF / EMPTY STATE ──
+                        // Empty / Off state
                         ColumnLayout {
                             visible: !btWin.powered || btWin.sortedDevices.length === 0
                             Layout.fillWidth: true
-                            Layout.topMargin: 20
-                            Layout.bottomMargin: 20
-                            spacing: 10
+                            Layout.topMargin: 22
+                            Layout.bottomMargin: 22
+                            spacing: 8
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: !bt.adapter ? "󰂲" : (!btWin.powered ? "󰂲" : "󰂯")
-                                color: "#34FFFFFF"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                color: "#2EFFFFFF"
+                                font.family: bt.iconFont
                                 font.pixelSize: 28
                             }
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: !bt.adapter ? "No adapter" : (!btWin.powered ? "Off" : (btWin.scanning ? "Scanning..." : "No devices"))
-                                color: "#6e6a64"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                text: !bt.adapter ? "No adapter" : (!btWin.powered ? "Bluetooth is off" : (btWin.scanning ? "Searching nearby…" : "No devices"))
+                                color: "#71717a"
+                                font.family: bt.uiFont
                                 font.pixelSize: 12
                             }
                         }
 
-                        // ── DEVICE LIST ──
+                        // Device list
                         ListView {
                             id: devList
                             visible: btWin.powered && btWin.sortedDevices.length > 0
@@ -396,17 +392,17 @@ Item {
                             delegate: Rectangle {
                                 id: devRow
                                 width: devList.width
-                                height: 54
-                                radius: 11
+                                height: 56
+                                radius: 13
 
                                 readonly property var dev: modelData
                                 readonly property bool isConn: dev ? dev.connected : false
                                 readonly property bool isBusy: dev ? (dev.pairing || dev.state === BluetoothDeviceState.Connecting || dev.state === BluetoothDeviceState.Disconnecting) : false
                                 readonly property bool isSel: index === bt.selectedIdx || rowMa.containsMouse
 
-                                color: isConn ? bt.accentAura : (isSel ? "#14FFFFFF" : "#0AFFFFFF")
+                                color: isConn ? "#18FFFFFF" : (isSel ? "#12FFFFFF" : "#08FFFFFF")
                                 border.width: 1
-                                border.color: isConn ? bt.accentColor : (isSel ? "#22FFFFFF" : "#0EFFFFFF")
+                                border.color: isConn ? "#2CFFFFFF" : (isSel ? "#1CFFFFFF" : "transparent")
 
                                 Behavior on color { ColorAnimation { duration: 120 } }
                                 Behavior on border.color { ColorAnimation { duration: 120 } }
@@ -423,28 +419,28 @@ Item {
                                 RowLayout {
                                     anchors.fill: parent
                                     anchors.leftMargin: 11
-                                    anchors.rightMargin: 10
+                                    anchors.rightMargin: 11
                                     spacing: 11
 
-                                    // Device icon well
+                                    // Circular icon badge
                                     Rectangle {
-                                        Layout.preferredWidth: 34
-                                        Layout.preferredHeight: 34
-                                        radius: 9
-                                        color: devRow.isConn ? bt.accentColor : "#12FFFFFF"
+                                        Layout.preferredWidth: 36
+                                        Layout.preferredHeight: 36
+                                        radius: 18
+                                        color: devRow.isConn ? bt.uiAccent : "#14FFFFFF"
 
                                         Behavior on color { ColorAnimation { duration: 130 } }
 
                                         Text {
                                             anchors.centerIn: parent
                                             text: bt.deviceIcon(devRow.dev)
-                                            color: devRow.isConn ? bt.fgOnAccent : "#d6d1c8"
-                                            font.family: "CaskaydiaCove Nerd Font"
+                                            color: devRow.isConn ? bt.uiAccentFg : "#d4d4d8"
+                                            font.family: bt.iconFont
                                             font.pixelSize: 16
                                         }
                                     }
 
-                                    // Device name + quiet status
+                                    // Name & status
                                     ColumnLayout {
                                         Layout.fillWidth: true
                                         spacing: 2
@@ -452,36 +448,36 @@ Item {
                                         Text {
                                             Layout.fillWidth: true
                                             text: bt.deviceLabel(devRow.dev)
-                                            color: devRow.isConn || devRow.isSel ? "#f4f1ea" : "#c8c3ba"
-                                            font.family: "CaskaydiaCove Nerd Font"
-                                            font.pixelSize: 12
-                                            font.bold: devRow.isConn
+                                            color: devRow.isConn || devRow.isSel ? "#f5f5f7" : "#d4d4d8"
+                                            font.family: bt.uiFont
+                                            font.pixelSize: 13
+                                            font.weight: devRow.isConn ? Font.DemiBold : Font.Medium
                                             elide: Text.ElideRight
                                         }
 
                                         Text {
                                             Layout.fillWidth: true
                                             text: bt.statusText(devRow.dev)
-                                            color: devRow.isConn ? bt.accentColor : "#706c66"
-                                            font.family: "CaskaydiaCove Nerd Font"
-                                            font.pixelSize: 10
+                                            color: devRow.isConn ? bt.liveGreen : "#71717a"
+                                            font.family: bt.uiFont
+                                            font.pixelSize: 11
                                             elide: Text.ElideRight
                                         }
                                     }
 
-                                    // Forget button (paired devices only, revealed subtly on hover)
+                                    // Forget button on hover for paired devices
                                     Rectangle {
                                         visible: devRow.dev && devRow.dev.paired && (rowMa.containsMouse || forgetMa.containsMouse)
-                                        Layout.preferredWidth: 26
-                                        Layout.preferredHeight: 26
-                                        radius: 7
-                                        color: forgetMa.containsMouse ? "#32dc2626" : "transparent"
+                                        Layout.preferredWidth: 28
+                                        Layout.preferredHeight: 28
+                                        radius: 14
+                                        color: forgetMa.containsMouse ? "#28ef4444" : "transparent"
 
                                         Text {
                                             anchors.centerIn: parent
                                             text: "󰆴"
-                                            color: forgetMa.containsMouse ? "#ef4444" : "#7c7770"
-                                            font.family: "CaskaydiaCove Nerd Font"
+                                            color: forgetMa.containsMouse ? "#f87171" : "#71717a"
+                                            font.family: bt.iconFont
                                             font.pixelSize: 13
                                         }
 
@@ -494,13 +490,13 @@ Item {
                                         }
                                     }
 
-                                    // Quiet status dot / busy indicator
+                                    // Live connected dot
                                     Rectangle {
                                         visible: devRow.isConn || devRow.isBusy
                                         Layout.preferredWidth: 7
                                         Layout.preferredHeight: 7
                                         radius: 4
-                                        color: devRow.isConn ? bt.accentColor : "#9c968d"
+                                        color: devRow.isConn ? bt.liveGreen : "#a1a1aa"
                                     }
                                 }
                             }

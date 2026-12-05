@@ -475,6 +475,7 @@ ShellRoot {
     // Native NetworkManager Wi-Fi Popover (LazyLoaded = 0 KB idle RAM)
     WifiPanel {
         id: wifiPanel
+        themeId: root.activeThemeId
         accentColor: root.themeAccent
         accentAlt: root.themeAccentAlt
         accentAura: root.themeAccentAura
@@ -487,6 +488,7 @@ ShellRoot {
     // Native BlueZ Bluetooth Popover (LazyLoaded = 0 KB idle RAM)
     BluetoothPanel {
         id: bluetoothPanel
+        themeId: root.activeThemeId
         accentColor: root.themeAccent
         accentAlt: root.themeAccentAlt
         accentAura: root.themeAccentAura
@@ -494,6 +496,42 @@ ShellRoot {
         borderColor: root.themeBorder
         panelRadius: root.themeRadius
         topMargin: root.themeOsdTop
+    }
+
+    IpcHandler {
+        target: "clipboard"
+
+        function toggle(): void {
+            clipboardPanel.toggle();
+        }
+
+        function close(): void {
+            clipboardPanel.close();
+        }
+    }
+
+    ClipboardPanel {
+        id: clipboardPanel
+        themeId: root.activeThemeId
+        borderColor: root.themeBorder
+    }
+
+    IpcHandler {
+        target: "clock"
+
+        function toggle(): void {
+            clockOverlay.toggle();
+        }
+
+        function close(): void {
+            clockOverlay.close();
+        }
+    }
+
+    ClockOverlay {
+        id: clockOverlay
+        themeId: root.activeThemeId
+        borderColor: root.themeBorder
     }
 
     // Bespoke Power Console (replaces wlogout; LazyLoaded = 0 KB idle RAM)

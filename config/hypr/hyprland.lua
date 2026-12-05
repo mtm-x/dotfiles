@@ -318,8 +318,8 @@ hl.bind(MOD .. " + ALT + E",   hl.dsp.exec_cmd("thunar"),                       
 hl.bind(MOD .. " + B",         hl.dsp.exec_cmd(browser),                                             { description = "Web browser" })
 hl.bind(MOD .. " + D",         hl.dsp.exec_cmd("discord"),                                           { description = "Discord" })
 hl.bind(MOD .. " + F",         hl.dsp.exec_cmd("sioyek"),                                            { description = "Sioyek PDF reader" })
-hl.bind(MOD .. " + V",         hl.dsp.exec_cmd("kitty --single-instance --class clipse clipse"),     { description = "Clipboard manager (clipse)" })
-hl.bind(MOD .. " + C",         hl.dsp.exec_cmd("kitty --class tty-clock-window tty-clock -c -C 7 -s"), { description = "Clock" })
+hl.bind(MOD .. " + V",         hl.dsp.exec_cmd("qs -c switcher ipc call clipboard toggle"),           { description = "Clipboard palette" })
+hl.bind(MOD .. " + C",         hl.dsp.exec_cmd("qs -c switcher ipc call clock toggle"),               { description = "Floating clock" })
 hl.bind(MOD .. " + SHIFT + B", hl.dsp.exec_cmd("qs -c switcher ipc call bluetooth toggle"),           { description = "Bluetooth popover" })
 hl.bind(MOD .. " + I",         hl.dsp.exec_cmd("qs -c switcher ipc call wifi toggle"),                { description = "Wi-Fi popover" })
 hl.bind(MOD .. " + SHIFT + W", hl.dsp.exec_cmd("qs -c switcher ipc call wallpaper toggle"),           { description = "Wallpaper coverflow picker" })
@@ -477,6 +477,22 @@ hl.layer_rule({
     match        = { namespace = "^quickshell-notify-toast$" },
     blur         = true,
     ignore_alpha = 0.05,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-clipboard",
+    match        = { namespace = "^quickshell-clipboard$" },
+    blur         = true,
+    ignore_alpha = 0.6,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-clock",
+    match        = { namespace = "^quickshell-clock$" },
+    blur         = true,
+    ignore_alpha = 0.6,
     no_anim      = true,
 })
 

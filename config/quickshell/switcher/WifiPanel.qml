@@ -7,13 +7,20 @@ import QtQuick.Layouts
 Item {
     id: wf
 
+    property string themeId: "sumi-ink"
     property color accentColor: "#dc2626"
     property color accentAlt: "#991b1b"
     property color accentAura: "#38dc2626"
     property color fgOnAccent: "#070709"
     property color borderColor: "#1BFFFFFF"
-    property int panelRadius: 12
+    property int panelRadius: 14
     property int topMargin: 44
+
+    readonly property color uiAccent: themeId === "kintsugi" ? "#d4b16a" : "#f5f5f7"
+    readonly property color uiAccentFg: themeId === "kintsugi" ? "#0b0a08" : "#09090b"
+    readonly property color liveGreen: "#34d399"
+    readonly property string uiFont: "Inter"
+    readonly property string iconFont: "CaskaydiaCove Nerd Font"
 
     property bool open: false
     property int selectedIdx: 0
@@ -87,8 +94,8 @@ Item {
 
     function statusText(net) {
         if (!net) return "";
-        if (net.state === ConnectionState.Connecting) return "Connecting...";
-        if (net.state === ConnectionState.Disconnecting) return "Disconnecting...";
+        if (net.state === ConnectionState.Connecting) return "Connecting…";
+        if (net.state === ConnectionState.Disconnecting) return "Disconnecting…";
         var pct = signalPct(net) + "%";
         if (net.connected) return "Connected · " + pct;
         if (net.known) return "Saved · " + pct;
@@ -107,7 +114,6 @@ Item {
             try { net.connect(); } catch (e) {}
             return;
         }
-        // Toggle inline password field for secured unknown network
         if (wf.pskTargetSsid === net.name) {
             wf.pskTargetSsid = "";
         } else {
@@ -129,9 +135,7 @@ Item {
         try { net.forget(); } catch (e) {}
     }
 
-    // =====================================================================
-    // TOP-RIGHT WI-FI POPOVER (LAZYLOADED = 0 KB IDLE RAM)
-    // =====================================================================
+    // Modern Minimal Wi-Fi Popover (LazyLoaded = 0 KB idle RAM)
     LazyLoader {
         active: wf.open
 
@@ -229,43 +233,37 @@ Item {
                     }
                 }
 
-                // Invisible click-outside dismiss
                 MouseArea {
                     anchors.fill: parent
                     onClicked: wf.close()
                 }
 
-                // Sculpted top-right popover (matches AudioPanel & BluetoothPanel)
                 Rectangle {
                     id: panel
                     anchors.top: parent.top
                     anchors.right: parent.right
                     anchors.topMargin: wf.topMargin
                     anchors.rightMargin: 12
-                    width: 344
+                    width: 348
                     height: Math.min(480, contentCol.implicitHeight + 32)
-                    radius: wf.panelRadius
-                    color: "#EA09090C"
+                    radius: 18
+                    color: "#EC0B0B0E"
                     border.width: 1
-                    border.color: wf.borderColor
+                    border.color: "#1AFFFFFF"
                     opacity: 0
-                    transform: Translate { id: panelSlide; y: -10 }
+                    transform: Translate { id: panelSlide; y: -8 }
 
                     Component.onCompleted: opacity = 1
 
-                    Behavior on opacity {
-                        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
-                    }
-                    Behavior on height {
-                        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-                    }
+                    Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                    Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
                     NumberAnimation {
                         target: panelSlide
                         property: "y"
-                        from: -10
+                        from: -8
                         to: 0
-                        duration: 180
+                        duration: 170
                         easing.type: Easing.OutExpo
                         running: true
                     }
@@ -280,48 +278,45 @@ Item {
                         anchors.margins: 16
                         spacing: 12
 
-                        // ── HEADER: ICON · TITLE · SCAN · POWER SWITCH ──
+                        // Header
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 10
 
                             Text {
                                 text: wfWin.powered ? "󰤨" : "󰤭"
-                                color: wfWin.powered ? wf.accentColor : "#68655f"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                color: wfWin.powered ? wf.uiAccent : "#62626a"
+                                font.family: wf.iconFont
                                 font.pixelSize: 16
                             }
 
                             Text {
                                 Layout.fillWidth: true
                                 text: "Wi-Fi"
-                                color: "#f4f1ea"
-                                font.family: "CaskaydiaCove Nerd Font"
-                                font.pixelSize: 13
-                                font.bold: true
+                                color: "#f5f5f7"
+                                font.family: wf.uiFont
+                                font.pixelSize: 14
+                                font.weight: Font.DemiBold
                             }
 
-                            // Scan button
                             Rectangle {
                                 visible: wfWin.powered && wf.wifiDevice !== null
-                                Layout.preferredWidth: 28
-                                Layout.preferredHeight: 28
-                                radius: 14
-                                color: wfWin.scanning ? wf.accentAura : (scanMa.containsMouse ? "#18FFFFFF" : "transparent")
-                                border.width: wfWin.scanning ? 1 : 0
-                                border.color: wf.accentColor
+                                Layout.preferredWidth: 30
+                                Layout.preferredHeight: 30
+                                radius: 15
+                                color: wfWin.scanning ? "#22FFFFFF" : (scanMa.containsMouse ? "#14FFFFFF" : "transparent")
 
                                 Text {
                                     anchors.centerIn: parent
                                     text: "󰑓"
-                                    color: wfWin.scanning ? wf.accentColor : (scanMa.containsMouse ? "#f4f1ea" : "#8c8780")
-                                    font.family: "CaskaydiaCove Nerd Font"
+                                    color: wfWin.scanning ? "#f5f5f7" : (scanMa.containsMouse ? "#e4e4e7" : "#71717a")
+                                    font.family: wf.iconFont
                                     font.pixelSize: 14
 
                                     RotationAnimator on rotation {
                                         from: 0
                                         to: 360
-                                        duration: 1100
+                                        duration: 1000
                                         loops: Animation.Infinite
                                         running: wfWin.scanning
                                     }
@@ -336,12 +331,11 @@ Item {
                                 }
                             }
 
-                            // Power switch
                             Rectangle {
-                                Layout.preferredWidth: 38
+                                Layout.preferredWidth: 40
                                 Layout.preferredHeight: 22
                                 radius: 11
-                                color: wfWin.powered ? wf.accentColor : "#20FFFFFF"
+                                color: wfWin.powered ? wf.uiAccent : "#24FFFFFF"
 
                                 Behavior on color { ColorAnimation { duration: 150 } }
 
@@ -350,8 +344,8 @@ Item {
                                     height: 16
                                     radius: 8
                                     anchors.verticalCenter: parent.verticalCenter
-                                    x: wfWin.powered ? 19 : 3
-                                    color: wfWin.powered ? wf.fgOnAccent : "#c4bfb7"
+                                    x: wfWin.powered ? 21 : 3
+                                    color: wfWin.powered ? wf.uiAccentFg : "#d4d4d8"
 
                                     Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                                 }
@@ -364,39 +358,38 @@ Item {
                             }
                         }
 
-                        // Hairline divider
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 1
-                            color: "#14FFFFFF"
+                            color: "#12FFFFFF"
                         }
 
-                        // ── OFF / EMPTY STATE ──
+                        // Empty / Off state
                         ColumnLayout {
                             visible: !wfWin.powered || wfWin.sortedNetworks.length === 0
                             Layout.fillWidth: true
-                            Layout.topMargin: 20
-                            Layout.bottomMargin: 20
-                            spacing: 10
+                            Layout.topMargin: 22
+                            Layout.bottomMargin: 22
+                            spacing: 8
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: !wf.wifiDevice ? "󰤭" : (!wfWin.powered ? "󰤭" : "󰤨")
-                                color: "#34FFFFFF"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                color: "#2EFFFFFF"
+                                font.family: wf.iconFont
                                 font.pixelSize: 28
                             }
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: !wf.wifiDevice ? "No Wi-Fi device" : (!wfWin.powered ? "Off" : (wfWin.scanning ? "Scanning..." : "No networks"))
-                                color: "#6e6a64"
-                                font.family: "CaskaydiaCove Nerd Font"
+                                text: !wf.wifiDevice ? "No Wi-Fi device" : (!wfWin.powered ? "Wi-Fi is off" : (wfWin.scanning ? "Scanning…" : "No networks"))
+                                color: "#71717a"
+                                font.family: wf.uiFont
                                 font.pixelSize: 12
                             }
                         }
 
-                        // ── NETWORK LIST ──
+                        // Network list
                         ListView {
                             id: netList
                             visible: wfWin.powered && wfWin.sortedNetworks.length > 0
@@ -416,14 +409,14 @@ Item {
                                 readonly property bool isPrompt: net ? (wf.pskTargetSsid === net.name) : false
                                 readonly property bool isSel: index === wf.selectedIdx || rowMa.containsMouse
 
-                                height: isPrompt ? 102 : 54
-                                radius: 11
-                                color: isConn ? wf.accentAura : ((isSel || isPrompt) ? "#14FFFFFF" : "#0AFFFFFF")
+                                height: isPrompt ? 104 : 56
+                                radius: 13
+                                color: isConn ? "#18FFFFFF" : ((isSel || isPrompt) ? "#12FFFFFF" : "#08FFFFFF")
                                 border.width: 1
-                                border.color: (isConn || isPrompt) ? wf.accentColor : (isSel ? "#22FFFFFF" : "#0EFFFFFF")
+                                border.color: (isConn || isPrompt) ? "#2CFFFFFF" : (isSel ? "#1CFFFFFF" : "transparent")
                                 clip: true
 
-                                Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                Behavior on height { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                                 Behavior on color { ColorAnimation { duration: 120 } }
                                 Behavior on border.color { ColorAnimation { duration: 120 } }
 
@@ -431,10 +424,9 @@ Item {
                                     anchors.fill: parent
                                     spacing: 0
 
-                                    // Main clickable network row
                                     Item {
                                         Layout.fillWidth: true
-                                        Layout.preferredHeight: 54
+                                        Layout.preferredHeight: 56
 
                                         MouseArea {
                                             id: rowMa
@@ -448,28 +440,26 @@ Item {
                                         RowLayout {
                                             anchors.fill: parent
                                             anchors.leftMargin: 11
-                                            anchors.rightMargin: 10
+                                            anchors.rightMargin: 11
                                             spacing: 11
 
-                                            // Signal icon well
                                             Rectangle {
-                                                Layout.preferredWidth: 34
-                                                Layout.preferredHeight: 34
-                                                radius: 9
-                                                color: netRow.isConn ? wf.accentColor : "#12FFFFFF"
+                                                Layout.preferredWidth: 36
+                                                Layout.preferredHeight: 36
+                                                radius: 18
+                                                color: netRow.isConn ? wf.uiAccent : "#14FFFFFF"
 
                                                 Behavior on color { ColorAnimation { duration: 130 } }
 
                                                 Text {
                                                     anchors.centerIn: parent
                                                     text: wf.signalIcon(netRow.net)
-                                                    color: netRow.isConn ? wf.fgOnAccent : "#d6d1c8"
-                                                    font.family: "CaskaydiaCove Nerd Font"
+                                                    color: netRow.isConn ? wf.uiAccentFg : "#d4d4d8"
+                                                    font.family: wf.iconFont
                                                     font.pixelSize: 16
                                                 }
                                             }
 
-                                            // SSID + status
                                             ColumnLayout {
                                                 Layout.fillWidth: true
                                                 spacing: 2
@@ -477,36 +467,35 @@ Item {
                                                 Text {
                                                     Layout.fillWidth: true
                                                     text: netRow.net ? netRow.net.name : ""
-                                                    color: netRow.isConn || netRow.isSel ? "#f4f1ea" : "#c8c3ba"
-                                                    font.family: "CaskaydiaCove Nerd Font"
-                                                    font.pixelSize: 12
-                                                    font.bold: netRow.isConn
+                                                    color: netRow.isConn || netRow.isSel ? "#f5f5f7" : "#d4d4d8"
+                                                    font.family: wf.uiFont
+                                                    font.pixelSize: 13
+                                                    font.weight: netRow.isConn ? Font.DemiBold : Font.Medium
                                                     elide: Text.ElideRight
                                                 }
 
                                                 Text {
                                                     Layout.fillWidth: true
                                                     text: wf.statusText(netRow.net)
-                                                    color: netRow.isConn ? wf.accentColor : "#706c66"
-                                                    font.family: "CaskaydiaCove Nerd Font"
-                                                    font.pixelSize: 10
+                                                    color: netRow.isConn ? wf.liveGreen : "#71717a"
+                                                    font.family: wf.uiFont
+                                                    font.pixelSize: 11
                                                     elide: Text.ElideRight
                                                 }
                                             }
 
-                                            // Forget button (saved/connected networks, shown on hover)
                                             Rectangle {
                                                 visible: netRow.net && (netRow.net.known || netRow.isConn) && (rowMa.containsMouse || forgetMa.containsMouse)
-                                                Layout.preferredWidth: 26
-                                                Layout.preferredHeight: 26
-                                                radius: 7
-                                                color: forgetMa.containsMouse ? "#32dc2626" : "transparent"
+                                                Layout.preferredWidth: 28
+                                                Layout.preferredHeight: 28
+                                                radius: 14
+                                                color: forgetMa.containsMouse ? "#28ef4444" : "transparent"
 
                                                 Text {
                                                     anchors.centerIn: parent
                                                     text: "󰆴"
-                                                    color: forgetMa.containsMouse ? "#ef4444" : "#7c7770"
-                                                    font.family: "CaskaydiaCove Nerd Font"
+                                                    color: forgetMa.containsMouse ? "#f87171" : "#71717a"
+                                                    font.family: wf.iconFont
                                                     font.pixelSize: 13
                                                 }
 
@@ -519,56 +508,54 @@ Item {
                                                 }
                                             }
 
-                                            // Lock glyph for secured unsaved networks
                                             Text {
                                                 visible: !netRow.isConn && !netRow.isBusy && netRow.net && wf.isSecured(netRow.net) && !(netRow.net.known && (rowMa.containsMouse || forgetMa.containsMouse))
                                                 text: "󰌾"
-                                                color: "#5c5852"
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                color: "#52525b"
+                                                font.family: wf.iconFont
                                                 font.pixelSize: 11
                                             }
 
-                                            // Connected / busy indicator dot
                                             Rectangle {
                                                 visible: netRow.isConn || netRow.isBusy
                                                 Layout.preferredWidth: 7
                                                 Layout.preferredHeight: 7
                                                 radius: 4
-                                                color: netRow.isConn ? wf.accentColor : "#9c968d"
+                                                color: netRow.isConn ? wf.liveGreen : "#a1a1aa"
                                             }
                                         }
                                     }
 
-                                    // Inline Password Drawer (only shown for active target SSID)
+                                    // Inline Password Input
                                     RowLayout {
                                         visible: netRow.isPrompt
                                         Layout.fillWidth: true
                                         Layout.leftMargin: 11
-                                        Layout.rightMargin: 10
+                                        Layout.rightMargin: 11
                                         Layout.bottomMargin: 10
                                         spacing: 6
 
                                         Rectangle {
                                             Layout.fillWidth: true
                                             Layout.preferredHeight: 34
-                                            radius: 8
+                                            radius: 10
                                             color: "#CC070709"
                                             border.width: 1
-                                            border.color: pskInput.activeFocus ? wf.accentColor : "#22FFFFFF"
+                                            border.color: pskInput.activeFocus ? "#44FFFFFF" : "#1EFFFFFF"
 
                                             RowLayout {
                                                 anchors.fill: parent
-                                                anchors.leftMargin: 10
-                                                anchors.rightMargin: 8
+                                                anchors.leftMargin: 11
+                                                anchors.rightMargin: 9
                                                 spacing: 6
 
                                                 TextInput {
                                                     id: pskInput
                                                     Layout.fillWidth: true
-                                                    color: "#f4f1ea"
-                                                    selectionColor: wf.accentColor
-                                                    selectedTextColor: wf.fgOnAccent
-                                                    font.family: "CaskaydiaCove Nerd Font"
+                                                    color: "#f5f5f7"
+                                                    selectionColor: wf.uiAccent
+                                                    selectedTextColor: wf.uiAccentFg
+                                                    font.family: wf.uiFont
                                                     font.pixelSize: 12
                                                     echoMode: wf.showPsk ? TextInput.Normal : TextInput.Password
                                                     clip: true
@@ -592,16 +579,16 @@ Item {
                                                         anchors.verticalCenter: parent.verticalCenter
                                                         visible: pskInput.text === ""
                                                         text: "Password"
-                                                        color: "#5c5852"
-                                                        font.family: "CaskaydiaCove Nerd Font"
+                                                        color: "#52525b"
+                                                        font.family: wf.uiFont
                                                         font.pixelSize: 12
                                                     }
                                                 }
 
                                                 Text {
                                                     text: wf.showPsk ? "󰈉" : "󰈈"
-                                                    color: eyeMa.containsMouse ? "#f4f1ea" : "#706c66"
-                                                    font.family: "CaskaydiaCove Nerd Font"
+                                                    color: eyeMa.containsMouse ? "#f5f5f7" : "#71717a"
+                                                    font.family: wf.iconFont
                                                     font.pixelSize: 13
 
                                                     MouseArea {
@@ -619,14 +606,14 @@ Item {
                                         Rectangle {
                                             Layout.preferredWidth: 34
                                             Layout.preferredHeight: 34
-                                            radius: 8
-                                            color: pskInput.text.length > 0 ? wf.accentColor : "#14FFFFFF"
+                                            radius: 10
+                                            color: pskInput.text.length > 0 ? wf.uiAccent : "#14FFFFFF"
 
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: "󰁔"
-                                                color: pskInput.text.length > 0 ? wf.fgOnAccent : "#625e58"
-                                                font.family: "CaskaydiaCove Nerd Font"
+                                                color: pskInput.text.length > 0 ? wf.uiAccentFg : "#52525b"
+                                                font.family: wf.iconFont
                                                 font.pixelSize: 15
                                             }
 
