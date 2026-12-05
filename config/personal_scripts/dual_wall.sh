@@ -1,31 +1,78 @@
 #!/usr/bin/env bash
 # apply-dual-wallpaper.sh
 #
-# Splits a single panoramic image across your two external monitors
-# (DP-1 + HDMI-A-1) and applies it via swww. Your laptop screen (eDP-1)
-# is left untouched.
+# Splits a single panoramic image across your external monitors (auto-detected
+# via hyprctl, excluding laptop eDP-* screens) and applies it via swww.
 #
 # Usage:
-#   ./apply-dual-wallpaper.sh --source /path/to/image.png   # generate crops + apply
-#   ./apply-dual-wallpaper.sh --apply-only                   # just reapply saved crops
+#   ./dual_wall.sh --source /path/to/image.png   # generate crops + apply
+#   ./dual_wall.sh --apply-only                  # just reapply saved crops
 #
 set -euo pipefail
 
 # ── Configuration ────────────────────────────────────────────────
-# Edit this if your monitor layout ever changes (check with: hyprctl monitors)
-# Format per line: "NAME WIDTH HEIGHT X_OFFSET"
-declare -a MONITORS=(
-  "DP-1 1920 1080 0"
-  "HDMI-A-1 1920 1080 1920"
+# External monitors are auto-detected from Hyprland (excluding eDP-*), sorted
+# left-to-right. Fallback below is only used if hyprctl/jq is unavailable.
+# Format per line: "NAME WIDTH HEIGHT X_OFFSET Y_OFFSET"
+declare -a FALLBACK_MONITORS=(
+  "DP-2 1920 1080 0 0"
+  "HDMI-A-1 1920 1080 1920 0"
 )
-
-TOTAL_WIDTH=3840
-TOTAL_HEIGHT=1080
 
 WALLPAPER_DIR="$HOME/.config/hypr/wallpapers"
 COMBINED="$WALLPAPER_DIR/combined.png"
 
 mkdir -p "$WALLPAPER_DIR"
+
+# ── Detect external monitors ─────────────────────────────────────
+declare -a MONITORS=()
+TOTAL_WIDTH=0
+TOTAL_HEIGHT=0
+
+detect_monitors() {
+  if command -v hyprctl &>/dev/null && command -v jq &>/dev/null; then
+    local json
+    if json=$(hyprctl monitors -j 2>/dev/null); then
+      mapfile -t MONITORS < <(
+        jq -r '
+          [ .[]
+            | select(.disabled == false and (.name | startswith("eDP-") | not))
+            | {
+                name,
+                x,
+                y,
+                w: (if (.transform % 2) == 1 then .height else .width end),
+                h: (if (.transform % 2) == 1 then .width else .height end)
+              }
+          ]
+          | if length == 0 then empty else
+              (map(.x) | min) as $min_x
+              | (map(.y) | min) as $min_y
+              | sort_by(.x, .y)
+              | .[]
+              | "\(.name) \(.w) \(.h) \(.x - $min_x) \(.y - $min_y)"
+            end
+        ' <<< "$json"
+      )
+    fi
+  fi
+
+  if [[ ${#MONITORS[@]} -eq 0 ]]; then
+    if command -v hyprctl &>/dev/null && hyprctl monitors -j &>/dev/null; then
+      echo "No active external monitors detected (only laptop screen connected)."
+      exit 0
+    fi
+    MONITORS=("${FALLBACK_MONITORS[@]}")
+  fi
+
+  for entry in "${MONITORS[@]}"; do
+    read -r _ width height xoff yoff <<< "$entry"
+    local right=$((xoff + width))
+    local bottom=$((yoff + height))
+    if (( right > TOTAL_WIDTH )); then TOTAL_WIDTH=$right; fi
+    if (( bottom > TOTAL_HEIGHT )); then TOTAL_HEIGHT=$bottom; fi
+  done
+}
 
 # ── Argument parsing ─────────────────────────────────────────────
 SOURCE=""
@@ -56,6 +103,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+detect_monitors
+
 # ── Generate crops (skipped with --apply-only) ──────────────────
 if ! $APPLY_ONLY; then
   if [[ -z "$SOURCE" ]]; then
@@ -75,11 +124,11 @@ if ! $APPLY_ONLY; then
   magick "$SOURCE" -resize "${TOTAL_WIDTH}x${TOTAL_HEIGHT}^" \
     -gravity center -extent "${TOTAL_WIDTH}x${TOTAL_HEIGHT}" "$COMBINED"
 
-  for entry in "${MONITORS[@]}"; do
-    read -r name width height xoff <<< "$entry"
-    out="$WALLPAPER_DIR/${name}.png"
-    echo "==> Cropping slice for $name (${width}x${height}+${xoff}+0)"
-    magick "$COMBINED" -crop "${width}x${height}+${xoff}+0" +repage "$out"
+  for i in "${!MONITORS[@]}"; do
+    read -r name width height xoff yoff <<< "${MONITORS[$i]}"
+    out="$WALLPAPER_DIR/slice-${i}.png"
+    echo "==> Cropping slice ${i} for $name (${width}x${height}+${xoff}+${yoff})"
+    magick "$COMBINED" -crop "${width}x${height}+${xoff}+${yoff}" +repage "$out"
   done
 
   rm -f "$COMBINED"
@@ -99,9 +148,9 @@ if ! swww query &>/dev/null; then
   sleep 0.5
 fi
 
-for entry in "${MONITORS[@]}"; do
-  read -r name width height xoff <<< "$entry"
-  img="$WALLPAPER_DIR/${name}.png"
+for i in "${!MONITORS[@]}"; do
+  read -r name width height xoff yoff <<< "${MONITORS[$i]}"
+  img="$WALLPAPER_DIR/slice-${i}.png"
   if [[ -f "$img" ]]; then
     echo "==> Applying wallpaper to $name"
     swww img "$img" -o "$name"
