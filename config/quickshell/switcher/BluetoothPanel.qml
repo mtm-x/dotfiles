@@ -464,13 +464,16 @@ Item {
                                         }
                                     }
 
-                                    // Forget button on hover for paired devices
+                                    // Forget button (always mounted for paired devices so hover never flickers)
                                     Rectangle {
-                                        visible: devRow.dev && devRow.dev.paired && (rowMa.containsMouse || forgetMa.containsMouse)
+                                        visible: devRow.dev && devRow.dev.paired
+                                        opacity: (rowMa.containsMouse || forgetMa.containsMouse) ? 1.0 : 0.25
                                         Layout.preferredWidth: 28
                                         Layout.preferredHeight: 28
                                         radius: 14
                                         color: forgetMa.containsMouse ? "#28ef4444" : "transparent"
+
+                                        Behavior on opacity { NumberAnimation { duration: 110 } }
 
                                         Text {
                                             anchors.centerIn: parent

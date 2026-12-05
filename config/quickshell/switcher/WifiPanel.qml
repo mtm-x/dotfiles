@@ -484,11 +484,14 @@ Item {
                                             }
 
                                             Rectangle {
-                                                visible: netRow.net && (netRow.net.known || netRow.isConn) && (rowMa.containsMouse || forgetMa.containsMouse)
+                                                visible: netRow.net && (netRow.net.known || netRow.isConn)
+                                                opacity: (rowMa.containsMouse || forgetMa.containsMouse) ? 1.0 : 0.25
                                                 Layout.preferredWidth: 28
                                                 Layout.preferredHeight: 28
                                                 radius: 14
                                                 color: forgetMa.containsMouse ? "#28ef4444" : "transparent"
+
+                                                Behavior on opacity { NumberAnimation { duration: 110 } }
 
                                                 Text {
                                                     anchors.centerIn: parent

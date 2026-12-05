@@ -288,7 +288,7 @@ Item {
                                                 if (cb.filteredItems.length > 0)
                                                     cb.mutateHistory("pin", cb.filteredItems[cb.selectedIdx].recorded);
                                                 ev.accepted = true;
-                                            } else if ((ev.modifiers & Qt.ControlModifier) && ev.key === Qt.Key_D) {
+                                            } else if (((ev.modifiers & Qt.ControlModifier) && ev.key === Qt.Key_D) || (ev.key === Qt.Key_Delete && searchInput.text === "")) {
                                                 if (cb.filteredItems.length > 0)
                                                     cb.mutateHistory("del", cb.filteredItems[cb.selectedIdx].recorded);
                                                 ev.accepted = true;
@@ -465,18 +465,20 @@ Item {
                                         }
                                     }
 
-                                    // Pin toggle button on hover
+                                    // Pin toggle button (always mounted so hover never flickers)
                                     Rectangle {
-                                        visible: rowHover.containsMouse || pinMa.containsMouse || modelData.pinned
-                                        Layout.preferredWidth: 28
-                                        Layout.preferredHeight: 28
-                                        radius: 14
-                                        color: pinMa.containsMouse ? "#20FFFFFF" : "transparent"
+                                        Layout.preferredWidth: 30
+                                        Layout.preferredHeight: 30
+                                        radius: 15
+                                        opacity: (clipRow.isSel || pinMa.containsMouse || modelData.pinned) ? 1.0 : 0.25
+                                        color: pinMa.containsMouse ? "#24FFFFFF" : "transparent"
+
+                                        Behavior on opacity { NumberAnimation { duration: 110 } }
 
                                         Text {
                                             anchors.centerIn: parent
                                             text: "󰐃"
-                                            color: modelData.pinned ? cb.uiAccent : (pinMa.containsMouse ? "#f5f5f7" : "#71717a")
+                                            color: modelData.pinned ? cb.uiAccent : (pinMa.containsMouse ? "#f5f5f7" : "#8a8a93")
                                             font.family: cb.iconFont
                                             font.pixelSize: 13
                                         }
@@ -490,18 +492,20 @@ Item {
                                         }
                                     }
 
-                                    // Delete button on hover
+                                    // Delete button (always mounted so hover never flickers)
                                     Rectangle {
-                                        visible: rowHover.containsMouse || delMa.containsMouse
-                                        Layout.preferredWidth: 28
-                                        Layout.preferredHeight: 28
-                                        radius: 14
-                                        color: delMa.containsMouse ? "#28ef4444" : "transparent"
+                                        Layout.preferredWidth: 30
+                                        Layout.preferredHeight: 30
+                                        radius: 15
+                                        opacity: (clipRow.isSel || delMa.containsMouse) ? 1.0 : 0.25
+                                        color: delMa.containsMouse ? "#30ef4444" : "transparent"
+
+                                        Behavior on opacity { NumberAnimation { duration: 110 } }
 
                                         Text {
                                             anchors.centerIn: parent
                                             text: "󰆴"
-                                            color: delMa.containsMouse ? "#f87171" : "#71717a"
+                                            color: delMa.containsMouse ? "#f87171" : "#8a8a93"
                                             font.family: cb.iconFont
                                             font.pixelSize: 13
                                         }
