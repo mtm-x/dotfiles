@@ -170,6 +170,54 @@ def cmd_playlists():
     print(json.dumps({"ok": True, "live": False, "needs_auth": needs_auth, "playlists": items}))
 
 
+def cmd_playlist_tracks(pl_id: str, limit: int = 150):
+    if not ensure_daemon():
+        print(json.dumps({"ok": False, "tracks": []}))
+        return
+    ok, data, _ = remote_call(
+        "provider.tracks",
+        {"provider": "ytmusic", "playlist": pl_id, "offset": 0, "limit": limit},
+        wait=True,
+        timeout=15,
+    )
+    tracks = []
+    if ok and data:
+        res = (data.get("job") or {}).get("result") or {}
+        for idx, t in enumerate(res.get("tracks") or []):
+            path = t.get("path") or ""
+            tracks.append({
+                "index": int(t.get("index", idx)),
+                "title": t.get("title") or "Untitled",
+                "artist": t.get("artist") or "",
+                "path": path,
+                "duration_secs": int(t.get("duration_secs") or 0),
+                "art": t.get("album_art_url") or yt_thumb(path),
+            })
+        print(json.dumps({"ok": True, "total": int(res.get("total", len(tracks))), "tracks": tracks}))
+        return
+    print(json.dumps({"ok": False, "tracks": []}))
+
+
+def cmd_play_playlist_track(pl_id: str, index: int):
+    if not ensure_daemon():
+        print(json.dumps({"ok": False}))
+        return
+    ok, _, _ = remote_call(
+        "provider.load",
+        {"provider": "ytmusic", "playlist": pl_id},
+        wait=True,
+        timeout=15,
+    )
+    if ok:
+        if index > 0:
+            remote_call("queue.play", {"index": index}, wait=True, timeout=15)
+        else:
+            remote_call("play", wait=True, timeout=10)
+        print(json.dumps({"ok": True}))
+        return
+    print(json.dumps({"ok": False}))
+
+
 def cmd_load_playlist(pl_id: str):
     if not ensure_daemon():
         print(json.dumps({"ok": False, "error": "daemon failed to start"}))
@@ -376,6 +424,11 @@ def main():
         cmd_status()
     elif cmd == "playlists":
         cmd_playlists()
+    elif cmd == "playlist-tracks" and len(sys.argv) >= 3:
+        lim = int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3].isdigit() else 150
+        cmd_playlist_tracks(sys.argv[2], lim)
+    elif cmd == "play-playlist-track" and len(sys.argv) >= 4:
+        cmd_play_playlist_track(sys.argv[2], int(sys.argv[3]))
     elif cmd == "load-playlist" and len(sys.argv) >= 3:
         cmd_load_playlist(sys.argv[2])
     elif cmd == "search":
