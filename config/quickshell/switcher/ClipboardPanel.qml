@@ -52,9 +52,7 @@ Item {
         return Math.floor(diff / 86400) + "d";
     }
 
-    function loadHistory() {
-        var raw = "";
-        try { raw = clipFile.text(); } catch (e) { raw = ""; }
+    function parseHistory(raw) {
         if (!raw || raw.trim() === "") {
             cb.allItems = [];
             return;
@@ -84,9 +82,16 @@ Item {
                 else regular.push(item);
             }
             cb.allItems = pinned.concat(regular);
+            if (cb.selectedIdx >= cb.filteredItems.length)
+                cb.selectedIdx = Math.max(0, cb.filteredItems.length - 1);
         } catch (err) {
             cb.allItems = [];
         }
+    }
+
+    function loadHistory() {
+        readProc.running = false;
+        readProc.running = true;
     }
 
     function toggle() {
@@ -108,7 +113,12 @@ Item {
         if (!item) return;
         cb.open = false;
         if (item.isImage) {
-            copyProc.command = ["sh", "-c", "wl-copy < \"$1\"", "sh", item.filePath];
+            var ext = item.filePath.toLowerCase();
+            var mime = "image/png";
+            if (ext.endsWith(".jpg") || ext.endsWith(".jpeg")) mime = "image/jpeg";
+            else if (ext.endsWith(".webp")) mime = "image/webp";
+            else if (ext.endsWith(".gif")) mime = "image/gif";
+            copyProc.command = ["sh", "-c", "wl-copy --type \"$1\" < \"$2\"", "sh", mime, item.filePath];
         } else {
             copyProc.command = ["wl-copy", "--", item.value];
         }
@@ -129,10 +139,13 @@ Item {
         mutProc.running = true;
     }
 
-    FileView {
-        id: clipFile
-        path: Quickshell.env("HOME") + "/.config/clipse/clipboard_history.json"
-        blockLoading: true
+    Process {
+        id: readProc
+        running: false
+        command: ["cat", Quickshell.env("HOME") + "/.config/clipse/clipboard_history.json"]
+        stdout: StdioCollector {
+            onStreamFinished: cb.parseHistory(this.text)
+        }
     }
 
     Process {
@@ -143,11 +156,7 @@ Item {
     Process {
         id: mutProc
         running: false
-        onExited: {
-            cb.loadHistory();
-            if (cb.selectedIdx >= cb.filteredItems.length)
-                cb.selectedIdx = Math.max(0, cb.filteredItems.length - 1);
-        }
+        onExited: cb.loadHistory()
     }
 
     // Raycast-style Clipboard Palette (LazyLoaded = 0 KB idle RAM)
