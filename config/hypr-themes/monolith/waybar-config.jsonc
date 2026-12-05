@@ -106,7 +106,7 @@
         "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
         "tooltip-format-ethernet": "{ifname}: {ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
         "tooltip-format-disconnected": "Disconnected",
-        "on-click": "kitty --class nmtui-window -o color0=#000000 -o color1=#dc2626 -e env NEWT_COLORS='root=,black:window=,black:shadow=,black:border=gray,black:title=white,black:textbox=white,black:entry=white,black:listbox=white,black:actlistbox=black,white:actsellistbox=black,white:button=black,white:actbutton=white,red:compactbutton=white,black:checkbox=white,black:actcheckbox=black,white:label=gray,black' nmtui",
+        "on-click": "qs -c switcher ipc call wifi toggle",
         "on-click-right": "nm-connection-editor"
     },
 

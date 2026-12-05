@@ -460,6 +460,30 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "wifi"
+
+        function toggle(): void {
+            wifiPanel.toggle();
+        }
+
+        function close(): void {
+            wifiPanel.close();
+        }
+    }
+
+    // Native NetworkManager Wi-Fi Popover (LazyLoaded = 0 KB idle RAM)
+    WifiPanel {
+        id: wifiPanel
+        accentColor: root.themeAccent
+        accentAlt: root.themeAccentAlt
+        accentAura: root.themeAccentAura
+        fgOnAccent: root.themeFgOnAccent
+        borderColor: root.themeBorder
+        panelRadius: root.themeRadius
+        topMargin: root.themeOsdTop
+    }
+
     // Native BlueZ Bluetooth Popover (LazyLoaded = 0 KB idle RAM)
     BluetoothPanel {
         id: bluetoothPanel
