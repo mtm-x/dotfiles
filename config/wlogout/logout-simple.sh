@@ -9,7 +9,7 @@ if [[ -f "$HOME/.config/hypr-themes/power_style" ]]; then
     STYLE="$(tr -d '[:space:]' < "$HOME/.config/hypr-themes/power_style")"
 fi
 
-if [[ "$STYLE" == "capsule" ]] && command -v qs >/dev/null 2>&1; then
+if [[ "$STYLE" != "classic" ]] && command -v qs >/dev/null 2>&1; then
     if qs -c switcher ipc call power toggle >/dev/null 2>&1; then
         exit 0
     fi

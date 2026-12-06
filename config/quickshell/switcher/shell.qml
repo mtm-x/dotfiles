@@ -252,27 +252,8 @@ ShellRoot {
         }
     }
 
-    // OSD state (volume / mic / brightness — shares this process at 0 extra RAM)
-    property bool osdOpen: false
-    property string osdKind: "volume"
-    property int osdValue: 0
-    property bool osdMuted: false
-    property string osdLabel: ""
-
-    Timer {
-        id: osdHideTimer
-        interval: 1350
-        repeat: false
-        onTriggered: root.osdOpen = false
-    }
-
     function showOsd(kind, value, muted, label) {
-        root.osdKind = kind;
-        root.osdValue = Math.max(0, Math.min(100, value));
-        root.osdMuted = muted;
-        root.osdLabel = label || "";
-        root.osdOpen = true;
-        osdHideTimer.restart();
+        osdOverlay.display(kind, value, muted, label);
     }
 
     function resolveIcon(appClass) {
@@ -642,6 +623,16 @@ ShellRoot {
     ClockOverlay {
         id: clockOverlay
         themeId: root.activeThemeId
+        accentColor: root.themeAccent
+        fgOnAccent: root.themeFgOnAccent
+        borderColor: root.themeBorder
+    }
+
+    // Redesigned Kinetic Volume / Brightness / Mic OSD (LazyLoaded = 0 KB idle RAM)
+    OsdOverlay {
+        id: osdOverlay
+        accentColor: root.themeAccent
+        bgColor: root.themeBg
         borderColor: root.themeBorder
     }
 
@@ -964,142 +955,6 @@ ShellRoot {
                                         ColorAnimation { duration: 140 }
                                     }
                                 }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // Sleek Volume / Brightness OSD pill (zero extra RAM, lazy-loaded)
-    LazyLoader {
-        active: root.osdOpen
-
-        PanelWindow {
-            id: osdWin
-
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "quickshell-osd"
-            exclusionMode: ExclusionMode.Ignore
-            color: "transparent"
-
-            anchors {
-                top: true
-                right: true
-            }
-            margins {
-                top: root.themeOsdTop
-                right: 14
-            }
-
-            implicitWidth: root.osdLabel !== "" ? 276 : 256
-            implicitHeight: root.osdLabel !== "" ? 58 : 46
-
-            Rectangle {
-                anchors.fill: parent
-                radius: root.themeRadius
-                color: root.themeBg
-                border.width: 1
-                border.color: root.osdMuted ? "#44f43f5e" : root.themeBorder
-
-                // Subtle theme-synced top accent hairline
-                Rectangle {
-                    anchors.top: parent.top
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 92
-                    height: 2
-                    radius: 1
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0.0; color: "transparent" }
-                        GradientStop { position: 0.35; color: root.themeAccent }
-                        GradientStop { position: 0.65; color: root.themeAccentAlt }
-                        GradientStop { position: 1.0; color: "transparent" }
-                    }
-                }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 14
-                    spacing: 12
-
-                    Text {
-                        text: {
-                            if (root.osdKind === "brightness") return "󰃠";
-                            if (root.osdKind === "mic") return root.osdMuted ? "󰍭" : "󰍬";
-                            if (root.osdMuted || root.osdValue === 0) return "󰝟";
-                            if (root.osdValue < 35) return "󰕿";
-                            if (root.osdValue < 70) return "󰖀";
-                            return "󰕾";
-                        }
-                        color: root.osdMuted ? "#f43f5e" : "#eef4ff"
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: root.osdLabel !== "" ? 19 : 17
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: root.osdLabel !== "" ? 6 : 0
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            visible: root.osdLabel !== ""
-                            spacing: 8
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: root.osdLabel
-                                color: "#a8b2c4"
-                                font.family: "Inter"
-                                font.pixelSize: 11
-                                elide: Text.ElideRight
-                            }
-
-                            Text {
-                                text: root.osdMuted ? "MUTE" : (root.osdValue + "%")
-                                color: root.osdMuted ? "#f43f5e" : "#eef4ff"
-                                font.family: "JetBrainsMono Nerd Font"
-                                font.pixelSize: 11
-                                font.bold: true
-                            }
-                        }
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 12
-
-                            Rectangle {
-                                Layout.fillWidth: true
-                                height: 5
-                                radius: 3
-                                color: "#22FFFFFF"
-                                clip: true
-
-                                Rectangle {
-                                    anchors.left: parent.left
-                                    anchors.top: parent.top
-                                    anchors.bottom: parent.bottom
-                                    radius: 3
-                                    width: root.osdMuted ? 0 : Math.round(parent.width * (root.osdValue / 100.0))
-                                    color: root.osdKind === "brightness" ? "#eef4ff" : root.themeAccent
-
-                                    Behavior on width {
-                                        NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
-                                    }
-                                }
-                            }
-
-                            Text {
-                                visible: root.osdLabel === ""
-                                Layout.minimumWidth: 38
-                                horizontalAlignment: Text.AlignRight
-                                text: root.osdMuted ? "MUTE" : (root.osdValue + "%")
-                                color: root.osdMuted ? "#f43f5e" : "#eef4ff"
-                                font.family: "JetBrainsMono Nerd Font"
-                                font.pixelSize: 12
-                                font.bold: true
                             }
                         }
                     }
