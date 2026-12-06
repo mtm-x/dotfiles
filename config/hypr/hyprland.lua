@@ -42,7 +42,7 @@ require("monitors")
 ---------------------
 ---- MY PROGRAMS ----
 ---------------------
-local terminal = "kitty"
+local terminal = "kitty --single-instance"
 local explorer = "yazi"
 local browser  = "zen-browser"
 
@@ -55,7 +55,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(home .. "/.config/personal_scripts/bt-notify.sh")
     hl.exec_cmd("clipse --listen")
     hl.exec_cmd(home .. "/.config/personal_scripts/setwall.sh --restore")
-    hl.exec_cmd("kitty --class cliamp-scratchpad -e cliamp --sample-rate 48000")
+    hl.exec_cmd("kitty --single-instance --class cliamp-scratchpad -e cliamp --sample-rate 48000")
 end)
 
 -------------------------------
@@ -312,7 +312,7 @@ end)
 
 -- Apps
 hl.bind(MOD .. " + T",         hl.dsp.exec_cmd(terminal),                                            { description = "Terminal" })
-hl.bind(MOD .. " + ALT + T",   hl.dsp.exec_cmd("kitty --class floating-kitty"),                      { description = "Floating terminal" })
+hl.bind(MOD .. " + ALT + T",   hl.dsp.exec_cmd("kitty --single-instance --class floating-kitty"),    { description = "Floating terminal" })
 hl.bind(MOD .. " + E",         hl.dsp.exec_cmd(terminal .. " -e " .. explorer),                      { description = "File explorer (yazi)" })
 hl.bind(MOD .. " + ALT + E",   hl.dsp.exec_cmd("thunar"),                                            { description = "File manager (thunar)" })
 hl.bind(MOD .. " + B",         hl.dsp.exec_cmd(browser),                                             { description = "Web browser" })
@@ -325,7 +325,7 @@ hl.bind(MOD .. " + M",         hl.dsp.exec_cmd(home .. "/.config/personal_script
 hl.bind(MOD .. " + SHIFT + B", hl.dsp.exec_cmd("qs -c switcher ipc call bluetooth toggle"),           { description = "Bluetooth popover" })
 hl.bind(MOD .. " + I",         hl.dsp.exec_cmd("qs -c switcher ipc call wifi toggle"),                { description = "Wi-Fi popover" })
 hl.bind(MOD .. " + SHIFT + W", hl.dsp.exec_cmd("qs -c switcher ipc call wallpaper toggle"),           { description = "Wallpaper coverflow picker" })
-hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("kitty -e sh -c 'command -v btop >/dev/null && exec btop || exec htop'"), { description = "System monitor" })
+hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("kitty --single-instance -e sh -c 'command -v btop >/dev/null && exec btop || exec htop'"), { description = "System monitor" })
 
 -- Personal scripts & compositor profiles
 hl.bind(MOD .. " + SHIFT + N", hl.dsp.exec_cmd(home .. "/.config/personal_scripts/hypr-profile normal"), { description = "Normal compositor profile" })

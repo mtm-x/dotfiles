@@ -16,10 +16,16 @@ if [[ "${HYDE_ZSH_PROMPT}" != "1" ]]; then
 fi
 
 if command -v starship &>/dev/null; then
-    # ===== START Initialize Starship prompt =====
-    eval "$(starship init zsh)"
-    export STARSHIP_CACHE=$XDG_CACHE_HOME/starship
-    export STARSHIP_CONFIG=$XDG_CONFIG_HOME/starship/starship.toml
+    # ===== START Initialize Starship prompt (cached) =====
+    export STARSHIP_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/starship"
+    export STARSHIP_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/starship/starship.toml"
+    local _starship_init="$STARSHIP_CACHE/init.zsh"
+    local _starship_bin="$(command -v starship)"
+    if [[ ! -r "$_starship_init" || "$_starship_bin" -nt "$_starship_init" ]]; then
+        mkdir -p "$STARSHIP_CACHE"
+        starship init zsh >| "$_starship_init"
+    fi
+    source "$_starship_init"
 # ===== END Initialize Starship prompt =====
 elif [ -r $HOME/.p10k.zsh ] || [ -r $ZDOTDIR/.p10k.zsh ]; then
     # ===== START Initialize Powerlevel10k theme =====
