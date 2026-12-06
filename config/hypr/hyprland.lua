@@ -55,6 +55,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(home .. "/.config/personal_scripts/bt-notify.sh")
     hl.exec_cmd("clipse --listen")
     hl.exec_cmd(home .. "/.config/personal_scripts/setwall.sh --restore")
+    hl.exec_cmd("kitty --class cliamp-scratchpad -e cliamp --sample-rate 48000")
 end)
 
 -------------------------------
@@ -600,7 +601,7 @@ hl.window_rule({
     float     = true,
     size      = "(monitor_w*0.68) (monitor_h*0.66)",
     center    = true,
-    workspace = "special:music",
+    workspace = "special:music silent",
     opacity   = "0.92 0.88 1.0",
 })
 
