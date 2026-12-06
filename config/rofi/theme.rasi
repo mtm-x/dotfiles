@@ -25,7 +25,7 @@ window {
     transparency:     "real";
     location:         center;
     anchor:           center;
-    width:            820px;
+    width:            560px;
     border:           1px solid;
     border-color:     @border-col;
     border-radius:    6px;
@@ -35,25 +35,8 @@ window {
 
 mainbox {
     enabled:          true;
-    orientation:      horizontal;
-    children:         [ "imagebox", "listbox" ];
-    background-color: transparent;
-}
-
-/* Left Artwork Pane */
-imagebox {
-    width:            320px;
-    padding:          18px;
-    background-image: url("~/.config/rofi/banner.png", height);
-    background-color: @bg-solid;
-    border:           0px 1px 0px 0px;
-    border-color:     @border-col;
     orientation:      vertical;
-    children:         [ "dummy", "mode-switcher" ];
-}
-
-dummy {
-    expand:           true;
+    children:         [ "listbox" ];
     background-color: transparent;
 }
 
@@ -65,7 +48,7 @@ mode-switcher {
 }
 
 button {
-    padding:          8px 10px;
+    padding:          7px 12px;
     border:           1px solid;
     border-color:     @border-col;
     border-radius:    2px;
@@ -81,14 +64,14 @@ button selected {
     text-color:       @bg-solid;
 }
 
-/* Right Search & List Pane */
+/* Search & List Pane */
 listbox {
     expand:           true;
     orientation:      vertical;
     padding:          18px 20px;
     spacing:          14px;
     background-color: transparent;
-    children:         [ "inputbar", "listview" ];
+    children:         [ "inputbar", "mode-switcher", "listview" ];
 }
 
 inputbar {
@@ -111,7 +94,7 @@ prompt {
 entry {
     enabled:          true;
     expand:           true;
-    font:             "CaskaydiaCove Nerd Font 11";
+    font:             "Inter 11";
     text-color:       @fg;
     placeholder:      "Search...";
     placeholder-color: @fg-muted;
@@ -162,7 +145,7 @@ element-icon {
 }
 
 element-text {
-    font:             "CaskaydiaCove Nerd Font 11";
+    font:             "Inter 11";
     text-color:       inherit;
     cursor:           inherit;
     vertical-align:   0.5;

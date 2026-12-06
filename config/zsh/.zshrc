@@ -145,5 +145,5 @@ alias vi="vim"
 # Minimal themed fastfetch on fresh interactive CLI startup
 if [[ -o interactive && -t 1 && -z "${FASTFETCH_SHOWN:-}" && -z "${NVIM:-}" && -z "${VIM:-}" && -z "${VSCODE_INJECTION:-}" ]] && command -v fastfetch >/dev/null 2>&1; then
     export FASTFETCH_SHOWN=1
-    fastfetch
+    command fastfetch
 fi

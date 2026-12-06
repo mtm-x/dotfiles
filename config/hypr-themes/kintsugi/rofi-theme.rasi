@@ -40,16 +40,15 @@ mainbox {
     background-color: transparent;
 }
 
-/* Panoramic Urushi & Gold Header */
+/* Clean Urushi Lacquer Header (zero wallpaper decode latency) */
 imagebox {
-    padding:          24px 24px 18px 24px;
-    background-image: url("~/.config/hypr-themes/kintsugi/wallpaper.jpg", width);
-    background-color: @bg-solid;
+    padding:          20px 22px 16px 22px;
+    background-color: @surface;
     border:           0px 0px 1px 0px;
     border-color:     @border-col;
     border-radius:    17px 17px 0px 0px;
     orientation:      vertical;
-    spacing:          14px;
+    spacing:          12px;
     children:         [ "inputbar", "mode-switcher" ];
 }
 

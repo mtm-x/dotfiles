@@ -251,7 +251,6 @@ alias c='clear' \
     pl='__package_manager search installed' \
     pa='__package_manager search all' \
     vc='code' \
-    fastfetch='fastfetch --logo-type kitty' \
     ..='cd ..' \
     ...='cd ../..' \
     .3='cd ../../..' \
