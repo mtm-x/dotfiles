@@ -416,6 +416,7 @@ ShellRoot {
                 switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
                 switchThemeProc.running = true;
             }
+            onOpenTrayMenu: function(item, ax) { trayMenu.openFor(item, ax); }
         }
     }
 
@@ -441,10 +442,11 @@ ShellRoot {
                 switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
                 switchThemeProc.running = true;
             }
+            onOpenTrayMenu: function(item, ax) { trayMenu.openFor(item, ax); }
         }
     }
 
-    // Theme 5: Matcha Slate Bottom Dock Bar (LazyLoaded — 0 KB when inactive)
+    // Theme 5: Matcha Slate Top Dock Bar (LazyLoaded — 0 KB when inactive)
     LazyLoader {
         id: matchaBarLoader
         active: root.activeThemeId === "matcha"
@@ -466,7 +468,20 @@ ShellRoot {
                 switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
                 switchThemeProc.running = true;
             }
+            onOpenTrayMenu: function(item, ax) { trayMenu.openFor(item, ax); }
         }
+    }
+
+    // Native System Tray Context Menu (LazyLoaded = 0 KB idle RAM, shared across all 5 themes)
+    TrayMenu {
+        id: trayMenu
+        themeId: root.activeThemeId
+        accentColor: root.themeAccent
+        fgOnAccent: root.themeFgOnAccent
+        bgColor: root.themeBg
+        borderColor: root.themeBorder
+        panelRadius: root.themeRadius
+        topMargin: root.themeOsdTop
     }
 
     IpcHandler {

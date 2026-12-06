@@ -24,6 +24,7 @@ Item {
     signal toggleMusic()
     signal openThemePicker()
     signal toggleTheme()
+    signal openTrayMenu(var trayItem, int anchorX)
 
     property bool barVisible: true
 
@@ -529,6 +530,19 @@ Item {
                                     font.pixelSize: 12
                                 }
                             }
+                        }
+
+                        // System Tray (background apps)
+                        TrayStrip {
+                            dividerColor: "#228FB596"
+                            hoverBg: "#1A8FB596"
+                            activeBg: "#2A8FB596"
+                            accentColor: "#a9ccae"
+                            textColor: "#e6e2d3"
+                            pillRadius: 8
+                            itemWidth: 24
+                            itemHeight: 26
+                            onOpenMenu: function(item, ax) { mb.openTrayMenu(item, ax + 12); }
                         }
 
                         Rectangle {

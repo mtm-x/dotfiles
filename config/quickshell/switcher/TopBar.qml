@@ -27,6 +27,7 @@ Item {
     signal toggleMusic()
     signal openThemePicker()
     signal toggleTheme()
+    signal openTrayMenu(var trayItem, int anchorX)
 
     property bool barVisible: true
 
@@ -585,67 +586,19 @@ Item {
                                 }
                             }
 
-                            // System Tray (when items present)
-                            Item {
-                                visible: SystemTray.items.values.length > 0
-                                Layout.fillHeight: true
-                                Layout.preferredWidth: sumiTrayRow.implicitWidth + 20
-
-                                Rectangle {
-                                    anchors.left: parent.left
-                                    anchors.top: parent.top
-                                    anchors.bottom: parent.bottom
-                                    width: 1
-                                    color: "#14FFFFFF"
-                                }
-
-                                RowLayout {
-                                    id: sumiTrayRow
-                                    anchors.centerIn: parent
-                                    spacing: 8
-
-                                    Repeater {
-                                        model: SystemTray.items.values
-
-                                        delegate: Item {
-                                            Layout.preferredWidth: 18
-                                            Layout.preferredHeight: 18
-
-                                            IconImage {
-                                                anchors.centerIn: parent
-                                                source: modelData ? modelData.icon : ""
-                                                implicitSize: 15
-                                                mipmap: true
-                                            }
-
-                                            MouseArea {
-                                                anchors.fill: parent
-                                                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked: function(ev) {
-                                                    if (!modelData) return;
-                                                    if (ev.button === Qt.RightButton) {
-                                                        if (modelData.hasMenu) {
-                                                            var pos = mapToItem(null, ev.x, ev.y);
-                                                            modelData.display(barWin, Math.round(pos.x), Math.round(pos.y));
-                                                        } else {
-                                                            modelData.secondaryActivate();
-                                                        }
-                                                    } else if (ev.button === Qt.MiddleButton) {
-                                                        modelData.secondaryActivate();
-                                                    } else {
-                                                        if (modelData.onlyMenu && modelData.hasMenu) {
-                                                            var p2 = mapToItem(null, ev.x, ev.y);
-                                                            modelData.display(barWin, Math.round(p2.x), Math.round(p2.y));
-                                                        } else {
-                                                            modelData.activate();
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                            // System Tray (background apps: Discord, qBittorrent, Remmina, OBS, etc.)
+                            TrayStrip {
+                                fullHeightDivider: true
+                                dividerColor: "#14FFFFFF"
+                                hoverBg: "#18FFFFFF"
+                                activeBg: "#28dc2626"
+                                accentColor: "#dc2626"
+                                textColor: "#ece7df"
+                                pillRadius: 2
+                                itemWidth: 26
+                                itemHeight: 26
+                                horizontalPadding: 6
+                                onOpenMenu: function(item, ax) { tb.openTrayMenu(item, ax); }
                             }
 
                             // Notification Bell
@@ -1041,6 +994,19 @@ Item {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                 }
+                            }
+
+                            // System Tray (background apps)
+                            TrayStrip {
+                                dividerColor: "#14FFFFFF"
+                                hoverBg: "#18FFFFFF"
+                                activeBg: "#26FFFFFF"
+                                accentColor: "#f4f1ea"
+                                textColor: "#b6b2aa"
+                                pillRadius: 8
+                                itemWidth: 24
+                                itemHeight: 26
+                                onOpenMenu: function(item, ax) { tb.openTrayMenu(item, ax + 10); }
                             }
 
                             Rectangle {
@@ -1484,6 +1450,19 @@ Item {
                                             font.pixelSize: 12
                                         }
                                     }
+                                }
+
+                                // System Tray (background apps)
+                                TrayStrip {
+                                    dividerColor: "#26d4b16a"
+                                    hoverBg: "#18d4b16a"
+                                    activeBg: "#28d4b16a"
+                                    accentColor: "#e8cf9a"
+                                    textColor: "#e8e0d2"
+                                    pillRadius: 8
+                                    itemWidth: 24
+                                    itemHeight: 26
+                                    onOpenMenu: function(item, ax) { tb.openTrayMenu(item, ax + 12); }
                                 }
 
                                 Rectangle {
