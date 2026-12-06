@@ -254,7 +254,7 @@ def cmd_playlist_tracks(pl_id: str, limit: int = 3000):
         for i, t in enumerate(page):
             path = t.get("path") or ""
             tracks.append({
-                "index": int(t.get("index", offset + i)),
+                "index": offset + i,
                 "title": t.get("title") or "Untitled",
                 "artist": t.get("artist") or "",
                 "path": path,
