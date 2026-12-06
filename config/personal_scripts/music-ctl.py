@@ -134,10 +134,20 @@ def cmd_status():
         return
 
     raw_tracks = []
-    ok, data, _ = remote_call("queue.list", {"offset": 0, "limit": 2000}, wait=True, timeout=4)
-    if ok and data:
+    offset = 0
+    while True:
+        ok, data, _ = remote_call("queue.list", {"offset": offset, "limit": 200}, wait=True, timeout=4)
+        if not ok or not data:
+            break
         job_res = (data.get("job") or {}).get("result") or {}
-        raw_tracks = job_res.get("tracks") or []
+        page = job_res.get("tracks") or []
+        total_q = int(job_res.get("total", len(page)))
+        if not page:
+            break
+        raw_tracks.extend(page)
+        offset += len(page)
+        if offset >= total_q or len(raw_tracks) >= 3000:
+            break
 
     queue = []
     for idx, t in enumerate(raw_tracks):
@@ -219,30 +229,43 @@ def cmd_playlists():
     print(json.dumps({"ok": True, "live": False, "needs_auth": needs_auth, "playlists": items}))
 
 
-def cmd_playlist_tracks(pl_id: str, limit: int = 150):
+def cmd_playlist_tracks(pl_id: str, limit: int = 3000):
     if not ensure_daemon():
         print(json.dumps({"ok": False, "tracks": []}))
         return
-    ok, data, _ = remote_call(
-        "provider.tracks",
-        {"provider": "ytmusic", "playlist": pl_id, "offset": 0, "limit": limit},
-        wait=True,
-        timeout=15,
-    )
     tracks = []
-    if ok and data:
+    total = 0
+    offset = 0
+    while offset < limit:
+        page_lim = min(200, limit - offset)
+        ok, data, _ = remote_call(
+            "provider.tracks",
+            {"provider": "ytmusic", "playlist": pl_id, "offset": offset, "limit": page_lim},
+            wait=True,
+            timeout=15,
+        )
+        if not ok or not data:
+            break
         res = (data.get("job") or {}).get("result") or {}
-        for idx, t in enumerate(res.get("tracks") or []):
+        total = int(res.get("total", 0))
+        page = res.get("tracks") or []
+        if not page:
+            break
+        for i, t in enumerate(page):
             path = t.get("path") or ""
             tracks.append({
-                "index": int(t.get("index", idx)),
+                "index": int(t.get("index", offset + i)),
                 "title": t.get("title") or "Untitled",
                 "artist": t.get("artist") or "",
                 "path": path,
                 "duration_secs": int(t.get("duration_secs") or 0),
                 "art": t.get("album_art_url") or yt_thumb(path),
             })
-        print(json.dumps({"ok": True, "total": int(res.get("total", len(tracks))), "tracks": tracks}))
+        offset += len(page)
+        if total > 0 and offset >= total:
+            break
+    if tracks:
+        print(json.dumps({"ok": True, "total": total or len(tracks), "tracks": tracks}))
         return
     print(json.dumps({"ok": False, "tracks": []}))
 
