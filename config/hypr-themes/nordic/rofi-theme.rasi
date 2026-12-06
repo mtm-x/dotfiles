@@ -1,0 +1,119 @@
+/* =====================================================================
+ * Nordic Frost (霜) — Minimal Frosted Spotlight Launcher (Rofi)
+ * Single-column clean command palette · glacial slate selection
+ * ===================================================================== */
+
+* {
+    bg:          #0F131AE8;
+    surface:     #171E29E6;
+    border-col:  #A8C7E026;
+    fg:          #e5ecf4;
+    fg-soft:     #9aa9bc;
+    fg-muted:    #5e6d80;
+    accent:      #7aa2c4;
+    ink:         #0f131a;
+
+    background-color: transparent;
+    text-color:       @fg;
+    margin:           0px;
+    padding:          0px;
+    spacing:          0px;
+}
+
+window {
+    transparency:     "real";
+    location:         center;
+    anchor:           center;
+    width:            560px;
+    border:           1px solid;
+    border-color:     @border-col;
+    border-radius:    14px;
+    background-color: @bg;
+    cursor:           "default";
+}
+
+mainbox {
+    enabled:          true;
+    orientation:      vertical;
+    padding:          16px;
+    spacing:          12px;
+    children:         [ "inputbar", "listview" ];
+    background-color: transparent;
+}
+
+inputbar {
+    enabled:          true;
+    spacing:          10px;
+    padding:          11px 14px;
+    border:           1px solid;
+    border-color:     @border-col;
+    border-radius:    10px;
+    background-color: @surface;
+    children:         [ "prompt", "entry" ];
+}
+
+prompt {
+    enabled:          true;
+    font:             "Noto Sans CJK JP Bold 10";
+    text-color:       @accent;
+    vertical-align:   0.5;
+}
+
+entry {
+    enabled:          true;
+    expand:           true;
+    font:             "Inter 11";
+    text-color:       @fg;
+    placeholder:      "Search apps…";
+    placeholder-color: @fg-muted;
+    cursor:           text;
+    vertical-align:   0.5;
+}
+
+listview {
+    enabled:          true;
+    columns:          1;
+    lines:            7;
+    cycle:            true;
+    dynamic:          true;
+    scrollbar:        false;
+    layout:           vertical;
+    spacing:          4px;
+    background-color: transparent;
+}
+
+element {
+    enabled:          true;
+    orientation:      horizontal;
+    spacing:          12px;
+    padding:          9px 12px;
+    border-radius:    9px;
+    background-color: transparent;
+    text-color:       @fg-soft;
+    cursor:           pointer;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: transparent;
+    text-color:       @fg-soft;
+}
+
+element selected.normal {
+    background-color: @accent;
+    text-color:       @ink;
+}
+
+element-icon {
+    size:             22px;
+    background-color: transparent;
+    cursor:           inherit;
+}
+
+element-text {
+    font:             "Inter 10";
+    vertical-align:   0.5;
+    background-color: transparent;
+    text-color:       inherit;
+    cursor:           inherit;
+}

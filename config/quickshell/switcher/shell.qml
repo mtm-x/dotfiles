@@ -69,6 +69,32 @@ ShellRoot {
             accent: "#d4b16a",
             fg: "#f3ece0",
             swatches: ["#0b0a08", "#181510", "#f3ece0", "#d4b16a"]
+        },
+        {
+            id: "nordic",
+            num: "04",
+            name: "Nordic",
+            jp: "霜",
+            style: "nordic",
+            barBg: "#0f131a",
+            winBg: "#171e29",
+            winRadius: 6,
+            accent: "#7aa2c4",
+            fg: "#e5ecf4",
+            swatches: ["#0f131a", "#1c2432", "#e5ecf4", "#7aa2c4"]
+        },
+        {
+            id: "matcha",
+            num: "05",
+            name: "Matcha",
+            jp: "茶",
+            style: "matcha",
+            barBg: "#111613",
+            winBg: "#19211c",
+            winRadius: 7,
+            accent: "#8fb596",
+            fg: "#e6e2d3",
+            swatches: ["#111613", "#1d2621", "#e6e2d3", "#8fb596"]
         }
     ]
 
@@ -78,7 +104,33 @@ ShellRoot {
     property string transitionMark: ""
 
     function applyThemePreset(id) {
-        if (id === "kintsugi") {
+        if (id === "nordic") {
+            root.activeThemeId = "nordic";
+            root.themeAccent = "#7aa2c4";
+            root.themeAccentAlt = "#44627e";
+            root.themeAccentAura = "#307aa2c4";
+            root.themeAccentPill = "#EB7aa2c4";
+            root.themeFgOnAccent = "#0f131a";
+            root.themeBg = "#E60F131A";
+            root.themeCardBg = "#FF161C26";
+            root.themeCardIdleBg = "#CC121720";
+            root.themeBorder = "#28A8C7E0";
+            root.themeOsdTop = 46;
+            root.themeRadius = 12;
+        } else if (id === "matcha") {
+            root.activeThemeId = "matcha";
+            root.themeAccent = "#8fb596";
+            root.themeAccentAlt = "#4c6954";
+            root.themeAccentAura = "#308fb596";
+            root.themeAccentPill = "#EB8fb596";
+            root.themeFgOnAccent = "#111613";
+            root.themeBg = "#E6111613";
+            root.themeCardBg = "#FF18201B";
+            root.themeCardIdleBg = "#CC131915";
+            root.themeBorder = "#288FB596";
+            root.themeOsdTop = 18;
+            root.themeRadius = 14;
+        } else if (id === "kintsugi") {
             root.activeThemeId = "kintsugi";
             root.themeAccent = "#d4b16a";
             root.themeAccentAlt = "#8a6a32";
@@ -175,7 +227,12 @@ ShellRoot {
 
     function playThemeTransition(id, mark) {
         applyThemePreset(id);
-        root.transitionMark = mark || ((id === "kintsugi") ? "金" : ((id === "monolith") ? "零" : "墨"));
+        var defaultMark = "墨";
+        if (id === "monolith") defaultMark = "零";
+        else if (id === "kintsugi") defaultMark = "金";
+        else if (id === "nordic") defaultMark = "霜";
+        else if (id === "matcha") defaultMark = "茶";
+        root.transitionMark = mark || defaultMark;
         root.transitionClosing = false;
         root.transitionActive = true;
         transitionUnloadTimer.stop();
@@ -349,29 +406,85 @@ ShellRoot {
         }
 
         function toggleBar(): void {
-            topBar.toggleBar();
+            if (nordicBarLoader.item) nordicBarLoader.item.toggleBar();
+            else if (matchaBarLoader.item) matchaBarLoader.item.toggleBar();
+            else if (topBarLoader.item) topBarLoader.item.toggleBar();
         }
     }
 
-    // Unified Theme-Driven Top Bar (Sumi-Ink · Monolith · Kintsugi)
-    TopBar {
-        id: topBar
-        themeId: root.activeThemeId
-        unreadCount: notifyCenter.history.length
-        dndActive: notifyCenter.dnd
-        onToggleNotifications: notifyCenter.toggleDrawer()
-        onToggleDnd: notifyCenter.toggleDnd()
-        onToggleAudio: audioPanel.toggle()
-        onToggleWifi: wifiPanel.toggle()
-        onToggleClock: clockOverlay.toggle()
-        onToggleMusic: {
-            switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
-            switchThemeProc.running = true;
+    // Legacy TopBar (Sumi-Ink · Monolith · Kintsugi — LazyLoaded only when active)
+    LazyLoader {
+        id: topBarLoader
+        active: root.activeThemeId === "sumi-ink" || root.activeThemeId === "monolith" || root.activeThemeId === "kintsugi"
+
+        TopBar {
+            themeId: root.activeThemeId
+            unreadCount: notifyCenter.history.length
+            dndActive: notifyCenter.dnd
+            onToggleNotifications: notifyCenter.toggleDrawer()
+            onToggleDnd: notifyCenter.toggleDnd()
+            onToggleAudio: audioPanel.toggle()
+            onToggleWifi: wifiPanel.toggle()
+            onToggleClock: clockOverlay.toggle()
+            onToggleMusic: {
+                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+                switchThemeProc.running = true;
+            }
+            onOpenThemePicker: root.openThemePicker()
+            onToggleTheme: {
+                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
+                switchThemeProc.running = true;
+            }
         }
-        onOpenThemePicker: root.openThemePicker()
-        onToggleTheme: {
-            switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
-            switchThemeProc.running = true;
+    }
+
+    // Theme 4: Nordic Frost Top Bar (LazyLoaded — 0 KB when inactive)
+    LazyLoader {
+        id: nordicBarLoader
+        active: root.activeThemeId === "nordic"
+
+        NordicBar {
+            unreadCount: notifyCenter.history.length
+            dndActive: notifyCenter.dnd
+            onToggleNotifications: notifyCenter.toggleDrawer()
+            onToggleDnd: notifyCenter.toggleDnd()
+            onToggleAudio: audioPanel.toggle()
+            onToggleWifi: wifiPanel.toggle()
+            onToggleClock: clockOverlay.toggle()
+            onToggleMusic: {
+                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+                switchThemeProc.running = true;
+            }
+            onOpenThemePicker: root.openThemePicker()
+            onToggleTheme: {
+                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
+                switchThemeProc.running = true;
+            }
+        }
+    }
+
+    // Theme 5: Matcha Slate Bottom Dock Bar (LazyLoaded — 0 KB when inactive)
+    LazyLoader {
+        id: matchaBarLoader
+        active: root.activeThemeId === "matcha"
+
+        MatchaBar {
+            unreadCount: notifyCenter.history.length
+            dndActive: notifyCenter.dnd
+            onToggleNotifications: notifyCenter.toggleDrawer()
+            onToggleDnd: notifyCenter.toggleDnd()
+            onToggleAudio: audioPanel.toggle()
+            onToggleWifi: wifiPanel.toggle()
+            onToggleClock: clockOverlay.toggle()
+            onToggleMusic: {
+                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+                switchThemeProc.running = true;
+            }
+            onOpenThemePicker: root.openThemePicker()
+            onToggleTheme: {
+                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
+                switchThemeProc.running = true;
+            }
         }
     }
 
@@ -1070,8 +1183,8 @@ ShellRoot {
                 Rectangle {
                     id: pickerDeck
                     anchors.centerIn: parent
-                    width: 920
-                    height: 278
+                    width: 1240
+                    height: 256
                     radius: 16
                     color: "#E80A0A0D"
                     border.width: 1
@@ -1420,6 +1533,163 @@ ShellRoot {
                                                     }
                                                     Rectangle {
                                                         x: 10; y: 30; width: 54; height: 3; radius: 2; color: "#28f3ece0"
+                                                    }
+                                                }
+                                            }
+
+                                            // Theme 4 (Nordic Frost: edge-to-edge slate bar + workspace pills + cool slate windows)
+                                            Item {
+                                                anchors.fill: parent
+                                                visible: modelData.style === "nordic"
+
+                                                Rectangle {
+                                                    anchors.fill: parent
+                                                    color: "#0c1016"
+                                                }
+
+                                                Rectangle {
+                                                    anchors.top: parent.top
+                                                    anchors.left: parent.left
+                                                    anchors.right: parent.right
+                                                    height: 15
+                                                    color: "#121822"
+
+                                                    Rectangle {
+                                                        anchors.bottom: parent.bottom
+                                                        anchors.left: parent.left
+                                                        anchors.right: parent.right
+                                                        height: 1
+                                                        color: "#28A8C7E0"
+                                                    }
+
+                                                    Row {
+                                                        x: 8; anchors.verticalCenter: parent.verticalCenter
+                                                        spacing: 3
+                                                        Rectangle { width: 12; height: 4; radius: 2; color: "#7aa2c4" }
+                                                        Rectangle { width: 4; height: 4; radius: 2; color: "#5e758d" }
+                                                        Rectangle { width: 4; height: 4; radius: 2; color: "#344456" }
+                                                    }
+
+                                                    Rectangle {
+                                                        anchors.centerIn: parent
+                                                        width: 34; height: 8; radius: 3
+                                                        color: "#1CA8C7E0"
+                                                    }
+
+                                                    Rectangle {
+                                                        anchors.right: parent.right
+                                                        anchors.rightMargin: 8
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        width: 12; height: 6; radius: 3; color: "#7aa2c4"
+                                                    }
+                                                }
+
+                                                RowLayout {
+                                                    anchors.fill: parent
+                                                    anchors.topMargin: 22
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    anchors.bottomMargin: 8
+                                                    spacing: 6
+
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 110
+                                                        radius: 6
+                                                        color: "#141b25"
+                                                        border.width: 1
+                                                        border.color: "#887aa2c4"
+
+                                                        Rectangle { x: 10; y: 12; width: 44; height: 4; radius: 2; color: "#7aa2c4" }
+                                                        Rectangle { x: 10; y: 22; width: 68; height: 3; radius: 1; color: "#38e5ecf4" }
+                                                        Rectangle { x: 10; y: 30; width: 50; height: 3; radius: 1; color: "#22e5ecf4" }
+                                                    }
+
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 68
+                                                        radius: 6
+                                                        color: "#11161f"
+                                                        border.width: 1
+                                                        border.color: "#1EE5ECF4"
+                                                    }
+                                                }
+                                            }
+
+                                            // Theme 5 (Matcha: warm moss windows + bottom floating sage dock)
+                                            Item {
+                                                anchors.fill: parent
+                                                visible: modelData.style === "matcha"
+
+                                                Rectangle {
+                                                    anchors.fill: parent
+                                                    color: "#0e1310"
+                                                }
+
+                                                RowLayout {
+                                                    anchors.fill: parent
+                                                    anchors.topMargin: 8
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    anchors.bottomMargin: 26
+                                                    spacing: 6
+
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 108
+                                                        radius: 7
+                                                        color: "#161d19"
+                                                        border.width: 1
+                                                        border.color: "#888fb596"
+
+                                                        Rectangle { x: 10; y: 12; width: 44; height: 4; radius: 2; color: "#8fb596" }
+                                                        Rectangle { x: 10; y: 22; width: 66; height: 3; radius: 1; color: "#38e6e2d3" }
+                                                        Rectangle { x: 10; y: 30; width: 48; height: 3; radius: 1; color: "#22e6e2d3" }
+                                                    }
+
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 70
+                                                        radius: 7
+                                                        color: "#121814"
+                                                        border.width: 1
+                                                        border.color: "#1CE6E2D3"
+                                                    }
+                                                }
+
+                                                Rectangle {
+                                                    anchors.bottom: parent.bottom
+                                                    anchors.left: parent.left
+                                                    anchors.right: parent.right
+                                                    anchors.bottomMargin: 6
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    height: 15
+                                                    radius: 6
+                                                    color: "#18211c"
+                                                    border.width: 1
+                                                    border.color: "#388FB596"
+
+                                                    Rectangle {
+                                                        x: 6; anchors.verticalCenter: parent.verticalCenter
+                                                        width: 10; height: 6; radius: 3; color: "#8fb596"
+                                                    }
+                                                    Row {
+                                                        anchors.centerIn: parent
+                                                        spacing: 4
+                                                        Rectangle { width: 8; height: 8; radius: 3; color: "#368FB596" }
+                                                        Rectangle { width: 8; height: 8; radius: 3; color: "#8fb596" }
+                                                        Rectangle { width: 8; height: 8; radius: 3; color: "#24E6E2D3" }
+                                                    }
+                                                    Rectangle {
+                                                        anchors.right: parent.right
+                                                        anchors.rightMargin: 6
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        width: 14; height: 5; radius: 2; color: "#66e6e2d3"
                                                     }
                                                 }
                                             }

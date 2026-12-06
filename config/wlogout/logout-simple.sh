@@ -34,10 +34,10 @@ margin_y=$(( (mon_h - 170) / 2 ))
 (( margin_x < 40 )) && margin_x=40
 (( margin_y < 40 )) && margin_y=40
 
-LAYOUT="$HOME/.config/hypr-themes/sumi-ink/wlogout-layout"
-CSS="$HOME/.config/hypr-themes/sumi-ink/wlogout-style.css"
-[[ -f "$LAYOUT" ]] || LAYOUT="$HOME/.config/wlogout/layout_custom"
-[[ -f "$CSS" ]]    || CSS="$HOME/.config/wlogout/style_custom.css"
+LAYOUT="$HOME/.config/wlogout/layout_custom"
+CSS="$HOME/.config/wlogout/style_custom.css"
+[[ -f "$LAYOUT" ]] || LAYOUT="$HOME/.config/hypr-themes/sumi-ink/wlogout-layout"
+[[ -f "$CSS" ]]    || CSS="$HOME/.config/hypr-themes/sumi-ink/wlogout-style.css"
 
 wlogout \
     -b 6 \
