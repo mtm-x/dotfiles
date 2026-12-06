@@ -6,7 +6,7 @@
 set -euo pipefail
 
 CURRENT_LINK="$HOME/.config/hypr/current_wallpaper"
-ROFI_BANNER="$HOME/.config/rofi/banner.png"
+ROFI_BANNER="$HOME/.config/rofi/banner.jpg"
 
 if [[ "${1:-}" == "--restore" ]]; then
     if [[ ! -f "$CURRENT_LINK" ]]; then
@@ -24,8 +24,12 @@ else
     ln -sf "$WALLPAPER" "$CURRENT_LINK"
 fi
 
-# Keep Rofi launcher artwork synced with the active single wallpaper
-ln -sf "$CURRENT_LINK" "$ROFI_BANNER"
+# Pre-scale tiny fast Rofi banner (~30 KB) so Rofi opens instantly
+if command -v vipsthumbnail >/dev/null 2>&1; then
+    (vipsthumbnail "$WALLPAPER" --size 740x480 -o "${ROFI_BANNER}.tmp[Q=82,strip]" >/dev/null 2>&1 && mv -f "${ROFI_BANNER}.tmp" "$ROFI_BANNER") &
+else
+    ln -sf "$CURRENT_LINK" "$ROFI_BANNER"
+fi
 
 if ! command -v swww &>/dev/null; then
     echo "swww not found" >&2
