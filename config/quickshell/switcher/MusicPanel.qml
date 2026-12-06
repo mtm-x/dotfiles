@@ -28,6 +28,9 @@ Item {
 
     property bool open: false
     property string viewMode: "library" // "library" | "playlist" | "queue" | "search"
+    property int selectedIdx: 0
+    property int savedLibIdx: 0
+    property real lastGTime: 0
 
     // Playback state
     property bool daemonRunning: false
@@ -99,7 +102,121 @@ Item {
         }
         mp.open = true;
         mp.loadingHint = "";
+        mp.clampSelection();
         mp.ensureAndRefresh();
+    }
+
+    function activeListCount() {
+        if (mp.viewMode === "library") return mp.filteredPlaylists.length;
+        if (mp.viewMode === "playlist") return mp.filteredPlaylistTracks.length;
+        if (mp.viewMode === "queue") return mp.queueItems.length;
+        if (mp.viewMode === "search") return mp.searchResults.length;
+        return 0;
+    }
+
+    function clampSelection() {
+        var n = mp.activeListCount();
+        if (n <= 0) mp.selectedIdx = 0;
+        else if (mp.selectedIdx >= n) mp.selectedIdx = n - 1;
+        else if (mp.selectedIdx < 0) mp.selectedIdx = 0;
+    }
+
+    function moveSelection(delta) {
+        var n = mp.activeListCount();
+        if (n <= 0) {
+            mp.selectedIdx = 0;
+            return;
+        }
+        mp.selectedIdx = Math.max(0, Math.min(n - 1, mp.selectedIdx + delta));
+    }
+
+    function jumpSelection(idx) {
+        var n = mp.activeListCount();
+        if (n <= 0) {
+            mp.selectedIdx = 0;
+            return;
+        }
+        mp.selectedIdx = Math.max(0, Math.min(n - 1, idx));
+    }
+
+    function activateSelected() {
+        var idx = mp.selectedIdx;
+        if (mp.viewMode === "library") {
+            if (idx >= 0 && idx < mp.filteredPlaylists.length) {
+                mp.savedLibIdx = idx;
+                mp.openPlaylist(mp.filteredPlaylists[idx]);
+            }
+        } else if (mp.viewMode === "playlist") {
+            if (mp.openedPlaylist && idx >= 0 && idx < mp.filteredPlaylistTracks.length) {
+                var tr = mp.filteredPlaylistTracks[idx];
+                mp.previewTrack(tr);
+                mp.runAction(["play-playlist-track", mp.openedPlaylist.id, String(tr.index)], "Loading stream…");
+            }
+        } else if (mp.viewMode === "queue") {
+            if (idx >= 0 && idx < mp.queueItems.length) {
+                var qt = mp.queueItems[idx];
+                mp.previewTrack(qt);
+                mp.runAction(["queue-play", String(qt.index)], "Loading stream…");
+            }
+        } else if (mp.viewMode === "search") {
+            if (idx >= 0 && idx < mp.searchResults.length) {
+                var sr = mp.searchResults[idx];
+                mp.previewTrack(sr);
+                mp.runAction(["play-url", sr.path, sr.title, sr.artist, String(sr.duration_secs)], "Loading stream…");
+            }
+        }
+    }
+
+    function queueSelected() {
+        var idx = mp.selectedIdx;
+        var item = null;
+        if (mp.viewMode === "playlist" && idx >= 0 && idx < mp.filteredPlaylistTracks.length)
+            item = mp.filteredPlaylistTracks[idx];
+        else if (mp.viewMode === "search" && idx >= 0 && idx < mp.searchResults.length)
+            item = mp.searchResults[idx];
+        if (!item) return;
+        mp.runAction(["queue-url", item.path, item.title, item.artist, String(item.duration_secs)], "Queued " + item.title);
+    }
+
+    function removeSelected() {
+        if (mp.viewMode !== "queue") return;
+        var idx = mp.selectedIdx;
+        if (idx >= 0 && idx < mp.queueItems.length) {
+            mp.runAction(["queue-remove", String(mp.queueItems[idx].index)], "");
+            if (idx > 0 && idx >= mp.queueItems.length - 1)
+                mp.selectedIdx = idx - 1;
+        }
+    }
+
+    function playAllSelected() {
+        if (mp.viewMode === "playlist" && mp.openedPlaylist) {
+            mp.runAction(["load-playlist", mp.openedPlaylist.id], "Loading " + mp.openedPlaylist.name + "…");
+        } else if (mp.viewMode === "library") {
+            var idx = mp.selectedIdx;
+            if (idx >= 0 && idx < mp.filteredPlaylists.length) {
+                var pl = mp.filteredPlaylists[idx];
+                mp.runAction(["load-playlist", pl.id], "Loading " + pl.name + "…");
+            }
+        }
+    }
+
+    function goBack() {
+        if (mp.viewMode === "search") {
+            mp.searchQuery = "";
+            mp.viewMode = mp.openedPlaylist ? "playlist" : "library";
+            mp.selectedIdx = mp.viewMode === "library" ? mp.savedLibIdx : 0;
+            mp.clampSelection();
+        } else if (mp.viewMode === "playlist") {
+            mp.openedPlaylist = null;
+            mp.searchQuery = "";
+            mp.viewMode = "library";
+            mp.selectedIdx = mp.savedLibIdx;
+            mp.clampSelection();
+        } else if (mp.viewMode === "queue") {
+            mp.viewMode = "library";
+            mp.selectedIdx = mp.savedLibIdx;
+            mp.clampSelection();
+        }
     }
 
     function close() {
@@ -131,6 +248,7 @@ Item {
         mp.playlistTotal = pl.track_count || 0;
         mp.loadingTracks = true;
         mp.searchQuery = "";
+        mp.selectedIdx = 0;
         mp.viewMode = "playlist";
         tracksProc.running = false;
         tracksProc.command = [mp.ctlScript, "playlist-tracks", pl.id, "150"];
@@ -163,9 +281,11 @@ Item {
         if (trimmed === "") {
             mp.searchResults = [];
             mp.viewMode = mp.openedPlaylist ? "playlist" : "library";
+            mp.clampSelection();
             return;
         }
         mp.viewMode = "search";
+        mp.selectedIdx = 0;
         mp.searching = true;
         mp.searchResults = [];
         searchProc.running = false;
@@ -293,7 +413,7 @@ Item {
             id: musicWin
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "quickshell-music"
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
 
@@ -327,25 +447,159 @@ Item {
                 clip: true
                 focus: true
 
+                Component.onCompleted: card.forceActiveFocus()
+
+                function ensureVisible() {
+                    var lv = null;
+                    if (mp.viewMode === "library") lv = libList;
+                    else if (mp.viewMode === "playlist") lv = plTrackList;
+                    else if (mp.viewMode === "queue") lv = queueList;
+                    else if (mp.viewMode === "search") lv = searchList;
+                    if (lv && mp.selectedIdx >= 0 && mp.selectedIdx < lv.count)
+                        lv.positionViewAtIndex(mp.selectedIdx, ListView.Contain);
+                }
+
                 Keys.onPressed: function(ev) {
+                    if (searchInput.activeFocus) return;
+
+                    var ctrl = (ev.modifiers & Qt.ControlModifier) !== 0;
+                    var shift = (ev.modifiers & Qt.ShiftModifier) !== 0;
+
                     if (ev.key === Qt.Key_Escape) {
                         if (searchInput.text !== "") {
                             searchInput.text = "";
                             mp.searchQuery = "";
-                            if (mp.viewMode === "search")
-                                mp.viewMode = mp.openedPlaylist ? "playlist" : "library";
-                        } else if (mp.viewMode === "playlist") {
-                            mp.openedPlaylist = null;
-                            mp.viewMode = "library";
+                            if (mp.viewMode === "search") mp.goBack();
+                            else mp.selectedIdx = 0;
+                        } else if (mp.viewMode === "playlist" || mp.viewMode === "search") {
+                            searchInput.text = "";
+                            mp.goBack();
                         } else {
                             mp.close();
                         }
+                        card.ensureVisible();
                         ev.accepted = true;
-                    } else if (ev.key === Qt.Key_Space && !searchInput.activeFocus) {
+                    } else if (ev.key === Qt.Key_Q && !ctrl) {
+                        mp.close();
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_Slash) {
+                        searchInput.forceActiveFocus();
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_Space) {
                         mp.runAction(["toggle"], "");
                         ev.accepted = true;
-                    } else if (ev.key === Qt.Key_Slash && !searchInput.activeFocus) {
-                        searchInput.forceActiveFocus();
+                    } else if ((ev.key === Qt.Key_J && !ctrl) || ev.key === Qt.Key_Down) {
+                        mp.moveSelection(1);
+                        card.ensureVisible();
+                        ev.accepted = true;
+                    } else if ((ev.key === Qt.Key_K && !ctrl) || ev.key === Qt.Key_Up) {
+                        mp.moveSelection(-1);
+                        card.ensureVisible();
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_D && ctrl) {
+                        mp.moveSelection(6);
+                        card.ensureVisible();
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_U && ctrl) {
+                        mp.moveSelection(-6);
+                        card.ensureVisible();
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_G && shift) {
+                        mp.jumpSelection(mp.activeListCount() - 1);
+                        card.ensureVisible();
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_G && !shift && !ctrl) {
+                        var now = Date.now();
+                        if (now - mp.lastGTime < 420) {
+                            mp.jumpSelection(0);
+                            card.ensureVisible();
+                            mp.lastGTime = 0;
+                        } else {
+                            mp.lastGTime = now;
+                        }
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_L || ev.key === Qt.Key_Right) {
+                        mp.activateSelected();
+                        card.ensureVisible();
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_H || ev.key === Qt.Key_Left || ev.key === Qt.Key_Backspace) {
+                        searchInput.text = "";
+                        mp.goBack();
+                        card.ensureVisible();
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_P && shift) {
+                        mp.playAllSelected();
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_A && !ctrl) {
+                        mp.queueSelected();
+                        ev.accepted = true;
+                    } else if ((ev.key === Qt.Key_D || ev.key === Qt.Key_X) && !ctrl) {
+                        mp.removeSelected();
+                        card.ensureVisible();
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_Tab || ev.key === Qt.Key_Backtab) {
+                        if (mp.viewMode === "queue") {
+                            mp.viewMode = mp.openedPlaylist ? "playlist" : "library";
+                            mp.selectedIdx = mp.viewMode === "library" ? mp.savedLibIdx : 0;
+                        } else {
+                            if (mp.viewMode === "library") mp.savedLibIdx = mp.selectedIdx;
+                            mp.viewMode = "queue";
+                            mp.selectedIdx = (mp.currentIndex >= 0 && mp.currentIndex < mp.queueItems.length) ? mp.currentIndex : 0;
+                        }
+                        mp.clampSelection();
+                        card.ensureVisible();
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_1) {
+                        mp.openedPlaylist = null;
+                        searchInput.text = "";
+                        mp.searchQuery = "";
+                        mp.viewMode = "library";
+                        mp.selectedIdx = mp.savedLibIdx;
+                        mp.clampSelection();
+                        card.ensureVisible();
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_2) {
+                        if (mp.viewMode === "library") mp.savedLibIdx = mp.selectedIdx;
+                        mp.viewMode = "queue";
+                        mp.selectedIdx = (mp.currentIndex >= 0 && mp.currentIndex < mp.queueItems.length) ? mp.currentIndex : 0;
+                        mp.clampSelection();
+                        card.ensureVisible();
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_N && !ctrl) {
+                        mp.runAction(["next"], "");
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_P && !shift && !ctrl) {
+                        mp.runAction(["prev"], "");
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_BracketRight) {
+                        if (mp.durationSecs > 0) {
+                            var tFwd = Math.min(mp.durationSecs, Math.round(mp.positionSecs + 10));
+                            mp.positionSecs = tFwd;
+                            mp.runAction(["seek", String(tFwd)], "");
+                        }
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_BracketLeft) {
+                        if (mp.durationSecs > 0) {
+                            var tBack = Math.max(0, Math.round(mp.positionSecs - 10));
+                            mp.positionSecs = tBack;
+                            mp.runAction(["seek", String(tBack)], "");
+                        }
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_Plus || ev.key === Qt.Key_Equal) {
+                        var vUp = Math.min(0, Math.round(mp.volumeDb + 2));
+                        mp.volumeDb = vUp;
+                        mp.runAction(["volume", String(vUp)], "");
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_Minus) {
+                        var vDn = Math.max(-30, Math.round(mp.volumeDb - 2));
+                        mp.volumeDb = vDn;
+                        mp.runAction(["volume", String(vDn)], "");
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_S && !ctrl) {
+                        mp.runAction(["shuffle"], "");
+                        ev.accepted = true;
+                    } else if (ev.key === Qt.Key_R && !ctrl) {
+                        mp.runAction(["repeat"], "");
                         ev.accepted = true;
                     }
                 }
@@ -398,8 +652,10 @@ Item {
                                     opacity: status === Image.Ready ? 1.0 : 0.0
                                     fillMode: Image.PreserveAspectCrop
                                     scale: (source.toString().indexOf("i.ytimg.com") !== -1) ? 1.34 : 1.0
+                                    sourceSize.width: 320
+                                    sourceSize.height: 240
                                     asynchronous: true
-                                    cache: true
+                                    cache: false
                                     smooth: true
                                 }
                             }
@@ -788,8 +1044,26 @@ Item {
                                             font.pixelSize: 13
                                             clip: true
                                             selectByMouse: true
-                                            onTextChanged: mp.searchQuery = text
-                                            onAccepted: mp.runSearch(text)
+                                            onTextChanged: {
+                                                mp.searchQuery = text;
+                                                mp.selectedIdx = 0;
+                                            }
+                                            onAccepted: {
+                                                mp.runSearch(text);
+                                                card.forceActiveFocus();
+                                            }
+                                            Keys.onPressed: function(ev) {
+                                                var ctrl = (ev.modifiers & Qt.ControlModifier) !== 0;
+                                                if (ev.key === Qt.Key_Escape) {
+                                                    card.forceActiveFocus();
+                                                    ev.accepted = true;
+                                                } else if (ev.key === Qt.Key_Down || (ctrl && (ev.key === Qt.Key_J || ev.key === Qt.Key_N))) {
+                                                    mp.selectedIdx = 0;
+                                                    card.forceActiveFocus();
+                                                    card.ensureVisible();
+                                                    ev.accepted = true;
+                                                }
+                                            }
 
                                             Text {
                                                 anchors.verticalCenter: parent.verticalCenter
@@ -1046,6 +1320,7 @@ Item {
 
                                 // ── VIEW 1: LIBRARY (PLAYLISTS) ──
                                 ListView {
+                                    id: libList
                                     visible: mp.viewMode === "library"
                                     anchors.fill: parent
                                     clip: true
@@ -1054,17 +1329,32 @@ Item {
 
                                     delegate: Rectangle {
                                         required property var modelData
+                                        required property int index
+                                        readonly property bool isSel: mp.viewMode === "library" && index === mp.selectedIdx
                                         width: ListView.view.width
                                         height: 48
                                         radius: 10
-                                        color: plRowMa.containsMouse ? mp.hoverBg : "transparent"
+                                        color: (isSel || plRowMa.containsMouse) ? mp.hoverBg : "transparent"
+
+                                        Rectangle {
+                                            visible: parent.isSel
+                                            anchors.left: parent.left
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 2
+                                            height: 20
+                                            radius: 1
+                                            color: mp.uiAccent
+                                        }
 
                                         MouseArea {
                                             id: plRowMa
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: mp.openPlaylist(modelData)
+                                            onClicked: {
+                                                mp.savedLibIdx = index;
+                                                mp.openPlaylist(modelData);
+                                            }
                                         }
 
                                         RowLayout {
@@ -1151,6 +1441,7 @@ Item {
                                 }
 
                                 ListView {
+                                    id: plTrackList
                                     visible: mp.viewMode === "playlist" && !mp.loadingTracks
                                     anchors.fill: parent
                                     clip: true
@@ -1159,10 +1450,22 @@ Item {
 
                                     delegate: Rectangle {
                                         required property var modelData
+                                        required property int index
+                                        readonly property bool isSel: mp.viewMode === "playlist" && index === mp.selectedIdx
                                         width: ListView.view.width
                                         height: 52
                                         radius: 10
-                                        color: ptMa.containsMouse ? mp.hoverBg : "transparent"
+                                        color: (isSel || ptMa.containsMouse) ? mp.hoverBg : "transparent"
+
+                                        Rectangle {
+                                            visible: parent.isSel
+                                            anchors.left: parent.left
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 2
+                                            height: 22
+                                            radius: 1
+                                            color: mp.uiAccent
+                                        }
 
                                         MouseArea {
                                             id: ptMa
@@ -1198,6 +1501,8 @@ Item {
                                                     anchors.fill: parent
                                                     source: modelData.art || ""
                                                     fillMode: Image.PreserveAspectCrop
+                                                    sourceSize.width: 80
+                                                    sourceSize.height: 80
                                                     asynchronous: true
                                                     cache: false
                                                     smooth: true
@@ -1282,6 +1587,7 @@ Item {
                                 }
 
                                 ListView {
+                                    id: queueList
                                     visible: mp.viewMode === "queue" && mp.queueItems.length > 0
                                     anchors.fill: parent
                                     clip: true
@@ -1291,11 +1597,23 @@ Item {
                                     delegate: Rectangle {
                                         id: qRow
                                         required property var modelData
+                                        required property int index
                                         readonly property bool isCur: modelData.index === mp.currentIndex
+                                        readonly property bool isSel: mp.viewMode === "queue" && index === mp.selectedIdx
                                         width: ListView.view.width
                                         height: 50
                                         radius: 10
-                                        color: isCur ? mp.activeBg : (qMa.containsMouse ? mp.hoverBg : "transparent")
+                                        color: isCur ? mp.activeBg : ((isSel || qMa.containsMouse) ? mp.hoverBg : "transparent")
+
+                                        Rectangle {
+                                            visible: qRow.isSel
+                                            anchors.left: parent.left
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 2
+                                            height: 22
+                                            radius: 1
+                                            color: mp.uiAccent
+                                        }
 
                                         MouseArea {
                                             id: qMa
@@ -1325,6 +1643,8 @@ Item {
                                                     anchors.fill: parent
                                                     source: modelData.art || ""
                                                     fillMode: Image.PreserveAspectCrop
+                                                    sourceSize.width: 80
+                                                    sourceSize.height: 80
                                                     asynchronous: true
                                                     cache: false
                                                     smooth: true
@@ -1403,6 +1723,7 @@ Item {
                                 }
 
                                 ListView {
+                                    id: searchList
                                     visible: mp.viewMode === "search" && !mp.searching && mp.searchResults.length > 0
                                     anchors.fill: parent
                                     clip: true
@@ -1411,10 +1732,22 @@ Item {
 
                                     delegate: Rectangle {
                                         required property var modelData
+                                        required property int index
+                                        readonly property bool isSel: mp.viewMode === "search" && index === mp.selectedIdx
                                         width: ListView.view.width
                                         height: 52
                                         radius: 10
-                                        color: resMa.containsMouse ? mp.hoverBg : "transparent"
+                                        color: (isSel || resMa.containsMouse) ? mp.hoverBg : "transparent"
+
+                                        Rectangle {
+                                            visible: parent.isSel
+                                            anchors.left: parent.left
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 2
+                                            height: 22
+                                            radius: 1
+                                            color: mp.uiAccent
+                                        }
 
                                         MouseArea {
                                             id: resMa
@@ -1450,6 +1783,8 @@ Item {
                                                     anchors.fill: parent
                                                     source: modelData.art || ""
                                                     fillMode: Image.PreserveAspectCrop
+                                                    sourceSize.width: 80
+                                                    sourceSize.height: 80
                                                     asynchronous: true
                                                     cache: false
                                                     smooth: true
