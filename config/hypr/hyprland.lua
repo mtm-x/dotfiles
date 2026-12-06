@@ -257,6 +257,7 @@ hl.bind(MOD .. " + SHIFT + T", hl.dsp.exec_cmd(home .. "/.config/personal_script
 hl.bind(MOD .. " + CTRL + T",  hl.dsp.exec_cmd(home .. "/.config/personal_scripts/theme-switch.sh --toggle"),                            { description = "Toggle desktop theme" })
 hl.bind(MOD .. " + L",         hl.dsp.exec_cmd("pidof hyprlock || hyprlock"),                                                             { description = "Lock screen" })
 hl.bind(MOD .. " + SHIFT + L", hl.dsp.exec_cmd("qs -c switcher ipc call power picker"),                                                   { description = "Power menu style picker" })
+hl.bind(MOD .. " + slash",     hl.dsp.exec_cmd("qs -c switcher ipc call keybinds toggle"),                                                { description = "Keybindings cheat-sheet" })
 hl.bind("CTRL + ALT + Delete", hl.dsp.exec_cmd(home .. "/.config/wlogout/logout-simple.sh"),                                              { description = "Logout menu" })
 
 -- Live-preview window/workspace switcher: hold SUPER, tap TAB/SHIFT+TAB, release SUPER to switch
@@ -467,6 +468,14 @@ hl.layer_rule({
 hl.layer_rule({
     name         = "quickshell-clock",
     match        = { namespace = "^quickshell-clock$" },
+    blur         = true,
+    ignore_alpha = 0.6,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-keybinds",
+    match        = { namespace = "^quickshell-keybinds$" },
     blur         = true,
     ignore_alpha = 0.6,
     no_anim      = true,

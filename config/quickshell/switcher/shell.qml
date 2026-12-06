@@ -636,6 +636,28 @@ ShellRoot {
         borderColor: root.themeBorder
     }
 
+    IpcHandler {
+        target: "keybinds"
+
+        function toggle(): void {
+            keybindsPanel.toggle();
+        }
+
+        function close(): void {
+            keybindsPanel.close();
+        }
+    }
+
+    // Visual Live Keybindings Sheet (SUPER + / — LazyLoaded = 0 KB idle RAM)
+    KeybindsPanel {
+        id: keybindsPanel
+        themeId: root.activeThemeId
+        accentColor: root.themeAccent
+        fgOnAccent: root.themeFgOnAccent
+        bgColor: root.themeBg
+        borderColor: root.themeBorder
+    }
+
     // Bespoke Power Console (replaces wlogout; LazyLoaded = 0 KB idle RAM)
     PowerMenu {
         id: powerMenu

@@ -1,91 +1,62 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    "type": "kitty",
-    "source": "~/.config/fastfetch/logo/ryuzaki.icon",
-    "height": 14,
+    "type": "data",
+    "source": "      /\\      \n     /  \\     \n    / /\\ \\    \n   / /  \\ \\   \n  / / __ \\ \\  \n /_/      \\_\\ ",
+    "color": {
+      "1": "38;2;220;38;38"
+    },
     "padding": {
       "top": 1,
-      "left": 2
+      "left": 2,
+      "right": 3
     }
   },
   "display": {
-    "separator": " 󰄾 "
+    "separator": "  "
   },
   "modules": [
     {
       "type": "title",
-      "key": "   ",
-      "keyColor": "red",
-      "format": "{1}@{2}"
+      "format": "\u001b[1;38;2;236;231;223m{1}\u001b[38;2;220;38;38m@\u001b[38;2;168;162;158m{2}\u001b[0m  \u001b[38;2;220;38;38mSumi-Ink 墨\u001b[0m"
     },
     {
       "type": "custom",
-      "format": "┌──────────────────────────────────────────┐"
+      "format": "\u001b[38;2;153;27;27m──────────────────────────\u001b[0m"
     },
     {
       "type": "os",
-      "key": "  󰣇 OS     ",
-      "format": "{2}",
-      "keyColor": "red"
+      "key": "os    ",
+      "keyColor": "38;2;220;38;38",
+      "format": "{2}"
     },
     {
       "type": "kernel",
-      "key": "   Kernel ",
-      "format": "{2}",
-      "keyColor": "red"
-    },
-    {
-      "type": "packages",
-      "key": "  󰏗 Pkgs   ",
-      "keyColor": "green"
-    },
-    {
-      "type": "terminal",
-      "key": "   Term   ",
-      "keyColor": "yellow"
+      "key": "kernel",
+      "keyColor": "38;2;220;38;38",
+      "format": "{2}"
     },
     {
       "type": "wm",
-      "key": "  󱗃 WM     ",
-      "format": "{2}",
-      "keyColor": "yellow"
-    },
-    {
-      "type": "uptime",
-      "key": "  󱫐 Uptime ",
-      "keyColor": "magenta"
-    },
-    {
-      "type": "custom",
-      "format": "├──────────────────────────────────────────┤"
-    },
-    {
-      "type": "cpu",
-      "format": "{1}",
-      "key": "   CPU    ",
-      "keyColor": "blue"
-    },
-    {
-      "type": "gpu",
-      "format": "{1} {2}",
-      "key": "  󰊴 GPU    ",
-      "keyColor": "blue"
+      "key": "wm    ",
+      "keyColor": "38;2;220;38;38",
+      "format": "{2}"
     },
     {
       "type": "memory",
-      "key": "   RAM    ",
-      "keyColor": "cyan"
+      "key": "mem   ",
+      "keyColor": "38;2;220;38;38",
+      "format": "{1} / {2}"
     },
     {
-      "type": "custom",
-      "format": "└──────────────────────────────────────────┘"
+      "type": "uptime",
+      "key": "up    ",
+      "keyColor": "38;2;220;38;38"
     },
-    "break",
     {
       "type": "colors",
-      "paddingLeft": 2,
-      "symbol": "square"
+      "symbol": "circle",
+      "paddingLeft": 0
     }
   ]
 }
