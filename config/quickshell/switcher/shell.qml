@@ -538,6 +538,10 @@ ShellRoot {
         function close(): void {
             powerMenu.close();
         }
+
+        function setStyle(styleId: string): void {
+            powerMenu.activeStyle = styleId;
+        }
     }
 
     IpcHandler {
@@ -621,6 +625,10 @@ ShellRoot {
 
         function close(): void {
             clockOverlay.close();
+        }
+
+        function setStyle(styleId: string): void {
+            clockOverlay.clockStyle = styleId;
         }
     }
 
