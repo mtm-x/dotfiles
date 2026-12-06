@@ -251,7 +251,7 @@ Item {
         mp.selectedIdx = 0;
         mp.viewMode = "playlist";
         tracksProc.running = false;
-        tracksProc.command = [mp.ctlScript, "playlist-tracks", pl.id, "150"];
+        tracksProc.command = [mp.ctlScript, "playlist-tracks", pl.id, "2000"];
         tracksProc.running = true;
     }
 
@@ -449,14 +449,41 @@ Item {
 
                 Component.onCompleted: card.forceActiveFocus()
 
+                function activeListView() {
+                    if (mp.viewMode === "library") return libList;
+                    if (mp.viewMode === "playlist") return plTrackList;
+                    if (mp.viewMode === "queue") return queueList;
+                    if (mp.viewMode === "search") return searchList;
+                    return null;
+                }
+
                 function ensureVisible() {
-                    var lv = null;
-                    if (mp.viewMode === "library") lv = libList;
-                    else if (mp.viewMode === "playlist") lv = plTrackList;
-                    else if (mp.viewMode === "queue") lv = queueList;
-                    else if (mp.viewMode === "search") lv = searchList;
+                    var lv = activeListView();
                     if (lv && mp.selectedIdx >= 0 && mp.selectedIdx < lv.count)
                         lv.positionViewAtIndex(mp.selectedIdx, ListView.Contain);
+                }
+
+                function jumpToTop() {
+                    mp.jumpSelection(0);
+                    var lv = activeListView();
+                    if (lv && lv.count > 0) {
+                        lv.positionViewAtBeginning();
+                        Qt.callLater(function() {
+                            if (lv) lv.positionViewAtIndex(0, ListView.Beginning);
+                        });
+                    }
+                }
+
+                function jumpToBottom() {
+                    var last = mp.activeListCount() - 1;
+                    mp.jumpSelection(last);
+                    var lv = activeListView();
+                    if (lv && lv.count > 0) {
+                        lv.positionViewAtEnd();
+                        Qt.callLater(function() {
+                            if (lv && last >= 0) lv.positionViewAtIndex(last, ListView.End);
+                        });
+                    }
                 }
 
                 Keys.onPressed: function(ev) {
@@ -504,15 +531,13 @@ Item {
                         mp.moveSelection(-6);
                         card.ensureVisible();
                         ev.accepted = true;
-                    } else if (ev.key === Qt.Key_G && shift) {
-                        mp.jumpSelection(mp.activeListCount() - 1);
-                        card.ensureVisible();
+                    } else if ((ev.key === Qt.Key_G && shift) || ev.text === "G") {
+                        card.jumpToBottom();
                         ev.accepted = true;
                     } else if (ev.key === Qt.Key_G && !shift && !ctrl) {
                         var now = Date.now();
                         if (now - mp.lastGTime < 420) {
-                            mp.jumpSelection(0);
-                            card.ensureVisible();
+                            card.jumpToTop();
                             mp.lastGTime = 0;
                         } else {
                             mp.lastGTime = now;

@@ -134,7 +134,7 @@ def cmd_status():
         return
 
     raw_tracks = []
-    ok, data, _ = remote_call("queue.list", {"offset": 0, "limit": 200}, wait=True, timeout=4)
+    ok, data, _ = remote_call("queue.list", {"offset": 0, "limit": 2000}, wait=True, timeout=4)
     if ok and data:
         job_res = (data.get("job") or {}).get("result") or {}
         raw_tracks = job_res.get("tracks") or []
