@@ -141,9 +141,3 @@ alias TAS_DIR="/home/mtm/aurix/das/TAS_V1_1_0/bin/"
 alias hg="kitty +kitten hyperlinked_grep"
 alias hp="~/.config/personal_scripts/hypr-profile"
 alias vi="vim"
-
-# Minimal themed fastfetch on fresh interactive CLI startup
-if [[ -o interactive && -t 1 && -z "${FASTFETCH_SHOWN:-}" && -z "${NVIM:-}" && -z "${VIM:-}" && -z "${VSCODE_INJECTION:-}" ]] && command -v fastfetch >/dev/null 2>&1; then
-    export FASTFETCH_SHOWN=1
-    command fastfetch
-fi
