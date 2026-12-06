@@ -203,16 +203,16 @@ Item {
                 color: "transparent"
 
                 anchors {
-                    bottom: true
+                    top: true
                     left: true
                     right: true
                 }
                 margins {
-                    bottom: 10
+                    top: 8
                     left: 16
                     right: 16
                 }
-                implicitHeight: 40
+                implicitHeight: 38
 
                 Rectangle {
                     anchors.fill: parent

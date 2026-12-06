@@ -128,7 +128,7 @@ ShellRoot {
             root.themeCardBg = "#FF18201B";
             root.themeCardIdleBg = "#CC131915";
             root.themeBorder = "#288FB596";
-            root.themeOsdTop = 18;
+            root.themeOsdTop = 54;
             root.themeRadius = 14;
         } else if (id === "kintsugi") {
             root.activeThemeId = "kintsugi";
@@ -1618,7 +1618,7 @@ ShellRoot {
                                                 }
                                             }
 
-                                            // Theme 5 (Matcha: warm moss windows + bottom floating sage dock)
+                                            // Theme 5 (Matcha: top floating sage bar + warm moss windows)
                                             Item {
                                                 anchors.fill: parent
                                                 visible: modelData.style === "matcha"
@@ -1628,44 +1628,11 @@ ShellRoot {
                                                     color: "#0e1310"
                                                 }
 
-                                                RowLayout {
-                                                    anchors.fill: parent
-                                                    anchors.topMargin: 8
-                                                    anchors.leftMargin: 8
-                                                    anchors.rightMargin: 8
-                                                    anchors.bottomMargin: 26
-                                                    spacing: 6
-
-                                                    Rectangle {
-                                                        Layout.fillWidth: true
-                                                        Layout.fillHeight: true
-                                                        Layout.preferredWidth: 108
-                                                        radius: 7
-                                                        color: "#161d19"
-                                                        border.width: 1
-                                                        border.color: "#888fb596"
-
-                                                        Rectangle { x: 10; y: 12; width: 44; height: 4; radius: 2; color: "#8fb596" }
-                                                        Rectangle { x: 10; y: 22; width: 66; height: 3; radius: 1; color: "#38e6e2d3" }
-                                                        Rectangle { x: 10; y: 30; width: 48; height: 3; radius: 1; color: "#22e6e2d3" }
-                                                    }
-
-                                                    Rectangle {
-                                                        Layout.fillWidth: true
-                                                        Layout.fillHeight: true
-                                                        Layout.preferredWidth: 70
-                                                        radius: 7
-                                                        color: "#121814"
-                                                        border.width: 1
-                                                        border.color: "#1CE6E2D3"
-                                                    }
-                                                }
-
                                                 Rectangle {
-                                                    anchors.bottom: parent.bottom
+                                                    anchors.top: parent.top
                                                     anchors.left: parent.left
                                                     anchors.right: parent.right
-                                                    anchors.bottomMargin: 6
+                                                    anchors.topMargin: 6
                                                     anchors.leftMargin: 8
                                                     anchors.rightMargin: 8
                                                     height: 15
@@ -1690,6 +1657,39 @@ ShellRoot {
                                                         anchors.rightMargin: 6
                                                         anchors.verticalCenter: parent.verticalCenter
                                                         width: 14; height: 5; radius: 2; color: "#66e6e2d3"
+                                                    }
+                                                }
+
+                                                RowLayout {
+                                                    anchors.fill: parent
+                                                    anchors.topMargin: 27
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    anchors.bottomMargin: 8
+                                                    spacing: 6
+
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 108
+                                                        radius: 7
+                                                        color: "#161d19"
+                                                        border.width: 1
+                                                        border.color: "#888fb596"
+
+                                                        Rectangle { x: 10; y: 12; width: 44; height: 4; radius: 2; color: "#8fb596" }
+                                                        Rectangle { x: 10; y: 22; width: 66; height: 3; radius: 1; color: "#38e6e2d3" }
+                                                        Rectangle { x: 10; y: 30; width: 48; height: 3; radius: 1; color: "#22e6e2d3" }
+                                                    }
+
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 70
+                                                        radius: 7
+                                                        color: "#121814"
+                                                        border.width: 1
+                                                        border.color: "#1CE6E2D3"
                                                     }
                                                 }
                                             }
