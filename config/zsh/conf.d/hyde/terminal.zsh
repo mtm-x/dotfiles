@@ -225,23 +225,9 @@ if [[ ${HYDE_ZSH_NO_PLUGINS} != "1" ]]; then
         _load_functions
         _load_completions
     elif [[ -r $ZSH/oh-my-zsh.sh ]]; then
-        # Fast direct OMZ loader: skips redundant compaudit/compinit/unused libs (~150ms faster)
-        export ZSH_CACHE_DIR="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/oh-my-zsh}"
-        [[ -d "$ZSH_CACHE_DIR" ]] || mkdir -p "$ZSH_CACHE_DIR"
-        _load_compinit
-        for _omz_lib in git completion history directories key-bindings theme-and-appearance grep; do
-            [[ -r "$ZSH/lib/${_omz_lib}.zsh" ]] && source "$ZSH/lib/${_omz_lib}.zsh"
-        done
-        for _omz_p in "${plugins[@]}"; do
-            if [[ -r "$ZSH/custom/plugins/${_omz_p}/${_omz_p}.plugin.zsh" ]]; then
-                source "$ZSH/custom/plugins/${_omz_p}/${_omz_p}.plugin.zsh"
-            elif [[ -r "$ZSH/custom/plugins/${_omz_p}/${_omz_p}.zsh" ]]; then
-                source "$ZSH/custom/plugins/${_omz_p}/${_omz_p}.zsh"
-            elif [[ -r "$ZSH/plugins/${_omz_p}/${_omz_p}.plugin.zsh" ]]; then
-                source "$ZSH/plugins/${_omz_p}/${_omz_p}.plugin.zsh"
-            fi
-        done
-        unset _omz_lib _omz_p
+        # Standard full Oh-My-Zsh load (handles compinit once via ZSH_COMPDUMP)
+        source $ZSH/oh-my-zsh.sh
+        _comp_options+=(globdots)
         _load_prompt
         _load_functions
         _load_completions
