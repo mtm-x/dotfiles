@@ -59,6 +59,9 @@ zep() {
 ws() {
 	cd "$HOME/workspace"
 }
+os() {
+	cd "$HOME/Personal_projects/os/my-os"
+}
 
 aur() {
 	cd "$HOME/zep/zephyr-tricore" || return 1
