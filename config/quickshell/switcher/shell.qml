@@ -615,6 +615,10 @@ ShellRoot {
             clockOverlay.toggle();
         }
 
+        function picker(): void {
+            clockOverlay.openPicker();
+        }
+
         function close(): void {
             clockOverlay.close();
         }

@@ -320,6 +320,7 @@ hl.bind(MOD .. " + D",         hl.dsp.exec_cmd("discord"),                      
 hl.bind(MOD .. " + F",         hl.dsp.exec_cmd("sioyek"),                                            { description = "Sioyek PDF reader" })
 hl.bind(MOD .. " + V",         hl.dsp.exec_cmd("qs -c switcher ipc call clipboard toggle"),           { description = "Clipboard palette" })
 hl.bind(MOD .. " + C",         hl.dsp.exec_cmd("qs -c switcher ipc call clock toggle"),               { description = "Floating clock" })
+hl.bind(MOD .. " + SHIFT + C", hl.dsp.exec_cmd("qs -c switcher ipc call clock picker"),               { description = "Clock style picker" })
 hl.bind(MOD .. " + M",         hl.dsp.exec_cmd(home .. "/.config/personal_scripts/music-scratchpad.sh"), { description = "Music scratchpad (cliamp)" })
 hl.bind(MOD .. " + SHIFT + B", hl.dsp.exec_cmd("qs -c switcher ipc call bluetooth toggle"),           { description = "Bluetooth popover" })
 hl.bind(MOD .. " + I",         hl.dsp.exec_cmd("qs -c switcher ipc call wifi toggle"),                { description = "Wi-Fi popover" })
@@ -328,7 +329,7 @@ hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("kitty -e sh -c 'command -v bto
 
 -- Personal scripts & compositor profiles
 hl.bind(MOD .. " + SHIFT + N", hl.dsp.exec_cmd(home .. "/.config/personal_scripts/hypr-profile normal"), { description = "Normal compositor profile" })
-hl.bind(MOD .. " + SHIFT + C", hl.dsp.exec_cmd(home .. "/.config/personal_scripts/hypr-profile coding"), { description = "Coding compositor profile" })
+hl.bind(MOD .. " + ALT + C",   hl.dsp.exec_cmd(home .. "/.config/personal_scripts/hypr-profile coding"), { description = "Coding compositor profile" })
 hl.bind(MOD .. " + SHIFT + D", hl.dsp.exec_cmd(home .. "/.config/personal_scripts/hide.sh"),             { description = "Hide/restore all windows" })
 
 -- Screenshots & color picker (grim + slurp + satty)
