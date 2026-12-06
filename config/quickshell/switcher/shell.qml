@@ -364,7 +364,10 @@ ShellRoot {
         onToggleAudio: audioPanel.toggle()
         onToggleWifi: wifiPanel.toggle()
         onToggleClock: clockOverlay.toggle()
-        onToggleMusic: musicPanel.toggle()
+        onToggleMusic: {
+            switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+            switchThemeProc.running = true;
+        }
         onOpenThemePicker: root.openThemePicker()
         onToggleTheme: {
             switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
@@ -527,25 +530,6 @@ ShellRoot {
         id: clockOverlay
         themeId: root.activeThemeId
         borderColor: root.themeBorder
-    }
-
-    IpcHandler {
-        target: "music"
-
-        function toggle(): void {
-            musicPanel.toggle();
-        }
-
-        function close(): void {
-            musicPanel.close();
-        }
-    }
-
-    MusicPanel {
-        id: musicPanel
-        themeId: root.activeThemeId
-        borderColor: root.themeBorder
-        topMargin: root.themeOsdTop
     }
 
     // Bespoke Power Console (replaces wlogout; LazyLoaded = 0 KB idle RAM)

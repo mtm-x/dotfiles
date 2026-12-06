@@ -318,7 +318,7 @@ hl.bind(MOD .. " + D",         hl.dsp.exec_cmd("discord"),                      
 hl.bind(MOD .. " + F",         hl.dsp.exec_cmd("sioyek"),                                            { description = "Sioyek PDF reader" })
 hl.bind(MOD .. " + V",         hl.dsp.exec_cmd("qs -c switcher ipc call clipboard toggle"),           { description = "Clipboard palette" })
 hl.bind(MOD .. " + C",         hl.dsp.exec_cmd("qs -c switcher ipc call clock toggle"),               { description = "Floating clock" })
-hl.bind(MOD .. " + M",         hl.dsp.exec_cmd("qs -c switcher ipc call music toggle"),               { description = "Music control center" })
+hl.bind(MOD .. " + M",         hl.dsp.exec_cmd(home .. "/.config/personal_scripts/music-scratchpad.sh"), { description = "Music scratchpad (cliamp)" })
 hl.bind(MOD .. " + SHIFT + B", hl.dsp.exec_cmd("qs -c switcher ipc call bluetooth toggle"),           { description = "Bluetooth popover" })
 hl.bind(MOD .. " + I",         hl.dsp.exec_cmd("qs -c switcher ipc call wifi toggle"),                { description = "Wi-Fi popover" })
 hl.bind(MOD .. " + SHIFT + W", hl.dsp.exec_cmd("qs -c switcher ipc call wallpaper toggle"),           { description = "Wallpaper coverflow picker" })
@@ -472,14 +472,6 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    name         = "quickshell-music",
-    match        = { namespace = "^quickshell-music$" },
-    blur         = true,
-    ignore_alpha = 0.6,
-    no_anim      = true,
-})
-
-hl.layer_rule({
     name         = "quickshell-wifi",
     match        = { namespace = "^quickshell-wifi$" },
     blur         = true,
@@ -600,6 +592,16 @@ hl.window_rule({
     float  = true,
     size   = "(monitor_w*0.55) (monitor_h*0.55)",
     center = true,
+})
+
+hl.window_rule({
+    name      = "cliamp-scratchpad",
+    match     = { class = "^(cliamp-scratchpad)$" },
+    float     = true,
+    size      = "(monitor_w*0.68) (monitor_h*0.66)",
+    center    = true,
+    workspace = "special:music",
+    opacity   = "0.92 0.88 1.0",
 })
 
 hl.window_rule({
