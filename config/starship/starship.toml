@@ -1,15 +1,12 @@
 # "$schema" = 'https://starship.rs/config-schema.json'
 add_newline = false
 format = """\
-  󰣇 \
-  $directory\
-  $git_branch$git_commit$git_state $git_status\
-  $character\n
-"""
-right_format = """
-$c\
-$python\
-$time"""
+$time\
+󰣇 \
+$directory\
+$git_branch$git_commit$git_state$git_status\
+$python \
+$character"""
 
 continuation_prompt = '▶▶ '
 
@@ -53,7 +50,7 @@ style = "bg:#394260"
 
 [time]
 disabled = false
-format = '  $time'
+format = '[$time](fg:#7a828c) '
 time_format = "%R"                            # Hour:Minute Format
 
 [deno]
@@ -74,10 +71,12 @@ format = "[ ](bold bright-green)"
 version_format = "${raw}"
 
 [python]
-format = "[${symbol}(${virtualenv}) ${version}]($style)"
+detect_extensions = []
+detect_files = []
+detect_folders = []
+format = " [${symbol}venv]($style)"
 style = "bold bright-yellow"
-symbol = "[ ](bold bright-blue)"
-version_format = "${raw}"
+symbol = " "
 
 [ruby]
 format = " [rb](italic) [${symbol}]($style)"

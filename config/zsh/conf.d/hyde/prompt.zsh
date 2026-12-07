@@ -27,13 +27,13 @@ if command -v starship &>/dev/null; then
     fi
     export _STARSHIP_BIN="$_starship_bin"
     source "$_starship_init"
-    # Pre-render PROMPT/RPROMPT once per precmd so SIGWINCH (SUPER+X fullscreen/resize)
-    # repositions RPROMPT in <0.1ms inside ZLE without re-forking starship twice
+    # Pre-render PROMPT once per precmd (no RPROMPT fork; SIGWINCH redraws in <0.1ms)
     _starship_render_static() {
         PROMPT="$("$_STARSHIP_BIN" prompt --terminal-width="$COLUMNS" --keymap="${KEYMAP:-}" --status="${STARSHIP_CMD_STATUS:-}" --pipestatus="${STARSHIP_PIPE_STATUS[*]:-}" --cmd-duration="${STARSHIP_DURATION:-}" --jobs="$STARSHIP_JOBS_COUNT")"
-        RPROMPT="$("$_STARSHIP_BIN" prompt --right --terminal-width="$COLUMNS" --keymap="${KEYMAP:-}" --status="${STARSHIP_CMD_STATUS:-}" --pipestatus="${STARSHIP_PIPE_STATUS[*]:-}" --cmd-duration="${STARSHIP_DURATION:-}" --jobs="$STARSHIP_JOBS_COUNT")"
+        RPROMPT=""
     }
     add-zsh-hook precmd _starship_render_static
+    RPROMPT=""
 # ===== END Initialize Starship prompt =====
 elif [ -r $HOME/.p10k.zsh ] || [ -r $ZDOTDIR/.p10k.zsh ]; then
     # ===== START Initialize Powerlevel10k theme =====
