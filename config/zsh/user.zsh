@@ -22,6 +22,8 @@ HYDE_ZSH_COMPINIT_CHECK=24 # Check compinit cache once per 24h instead of every 
 ZSH_DISABLE_COMPFIX=true
 DISABLE_AUTO_UPDATE=true
 ZSH_COMPDUMP="${ZDOTDIR:-$HOME/.config/zsh}/.zcompdump"
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1 # Bind widgets once instead of re-wrapping 300+ ZLE widgets on every Enter
+zstyle ':omz:alpha:lib:git' async-prompt no # Starship already renders git prompt
 # HYDE_ZSH_OMZ_DEFER=1 # Set to 1 to defer loading of oh-my-zsh plugins ONLY if prompt is already loaded
 
 if [[ ${HYDE_ZSH_NO_PLUGINS} != "1" ]]; then
