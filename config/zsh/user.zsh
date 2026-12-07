@@ -24,8 +24,7 @@ DISABLE_AUTO_UPDATE=true
 ZSH_COMPDUMP="${ZDOTDIR:-$HOME/.config/zsh}/.zcompdump"
 ZSH_AUTOSUGGEST_MANUAL_REBIND=1 # Bind widgets once instead of re-wrapping 300+ ZLE widgets on every Enter
 zstyle ':omz:alpha:lib:git' async-prompt no # Starship already renders git prompt
-setopt TRANSIENT_RPROMPT # Clear RPROMPT from past lines so resize/fullscreen never strands clocks mid-screen
-ZLE_RPROMPT_INDENT=2 # Reserve 1 extra col so 2-cell Nerd Font clock glyph never wraps last digit on resize
+ZLE_RPROMPT_INDENT=3 # Keep right margin so 2-cell clock glyph + fullscreen->tiled shrink never wraps last digit
 # HYDE_ZSH_OMZ_DEFER=1 # Set to 1 to defer loading of oh-my-zsh plugins ONLY if prompt is already loaded
 
 if [[ ${HYDE_ZSH_NO_PLUGINS} != "1" ]]; then
