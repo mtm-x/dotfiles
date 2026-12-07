@@ -54,6 +54,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
     hl.exec_cmd(home .. "/.config/personal_scripts/bt-notify.sh")
     hl.exec_cmd("clipse --listen")
+    hl.exec_cmd("hypridle")
     hl.exec_cmd(home .. "/.config/personal_scripts/setwall.sh --restore")
     hl.exec_cmd("kitty --single-instance --class cliamp-scratchpad -e cliamp --sample-rate 48000")
 end)
@@ -135,6 +136,8 @@ hl.config({
         force_default_wallpaper  = 0,
         disable_hyprland_logo    = true,
         disable_splash_rendering = true,
+        key_press_enables_dpms   = true,
+        mouse_move_enables_dpms  = true,
     },
 
     input = {
@@ -324,6 +327,7 @@ hl.bind(MOD .. " + SHIFT + C", hl.dsp.exec_cmd("qs -c switcher ipc call clock pi
 hl.bind(MOD .. " + M",         hl.dsp.exec_cmd(home .. "/.config/personal_scripts/music-scratchpad.sh"), { description = "Music scratchpad (cliamp)" })
 hl.bind(MOD .. " + SHIFT + B", hl.dsp.exec_cmd("qs -c switcher ipc call bluetooth toggle"),           { description = "Bluetooth popover" })
 hl.bind(MOD .. " + I",         hl.dsp.exec_cmd("qs -c switcher ipc call wifi toggle"),                { description = "Wi-Fi popover" })
+hl.bind(MOD .. " + SHIFT + I", hl.dsp.exec_cmd("qs -c switcher ipc call caffeine toggle"),            { description = "Toggle Caffeine (prevent sleep)" })
 hl.bind(MOD .. " + SHIFT + W", hl.dsp.exec_cmd("qs -c switcher ipc call wallpaper toggle"),           { description = "Wallpaper coverflow picker" })
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("kitty --single-instance -e sh -c 'command -v btop >/dev/null && exec btop || exec htop'"), { description = "System monitor" })
 

@@ -15,9 +15,11 @@ Item {
 
     property int unreadCount: 0
     property bool dndActive: false
+    property bool caffeineActive: false
 
     signal toggleNotifications()
     signal toggleDnd()
+    signal toggleCaffeine()
     signal toggleAudio()
     signal toggleWifi()
     signal toggleClock()
@@ -560,6 +562,41 @@ Item {
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 11
                                 }
+                            }
+                        }
+
+                        // Caffeine Cell (Stay Awake / Auto Sleep)
+                        Rectangle {
+                            Layout.preferredWidth: 34
+                            Layout.fillHeight: true
+                            color: kb.caffeineActive ? "#1B292B" : (kbCafMa.containsMouse ? "#152022" : "transparent")
+                            Behavior on color { ColorAnimation { duration: 120 } }
+
+                            Rectangle {
+                                anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
+                                width: 1; color: "#1A6CA8A2"
+                            }
+
+                            Rectangle {
+                                visible: kb.caffeineActive
+                                anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
+                                height: 2; color: "#cbb482"
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: kb.caffeineActive ? "󰅶" : "󰛊"
+                                color: kb.caffeineActive ? "#cbb482" : (kbCafMa.containsMouse ? "#ebe8e0" : "#6c7a79")
+                                font.family: "JetBrainsMono Nerd Font"
+                                font.pixelSize: 13
+                            }
+
+                            MouseArea {
+                                id: kbCafMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: kb.toggleCaffeine()
                             }
                         }
 

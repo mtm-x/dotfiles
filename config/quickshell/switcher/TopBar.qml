@@ -18,9 +18,11 @@ Item {
     property string themeId: "sumi-ink"
     property int unreadCount: 0
     property bool dndActive: false
+    property bool caffeineActive: false
 
     signal toggleNotifications()
     signal toggleDnd()
+    signal toggleCaffeine()
     signal toggleAudio()
     signal toggleWifi()
     signal toggleClock()
@@ -586,6 +588,35 @@ Item {
                                 }
                             }
 
+                            // Caffeine Toggle (Stay Awake / Auto Sleep)
+                            Rectangle {
+                                Layout.fillHeight: true
+                                Layout.preferredWidth: 34
+                                color: tb.caffeineActive ? "#24dc2626" : (sumiCafMa.containsMouse ? "#12FFFFFF" : "transparent")
+                                Behavior on color { ColorAnimation { duration: 130 } }
+
+                                Rectangle {
+                                    anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
+                                    width: 1; color: "#14FFFFFF"
+                                }
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: tb.caffeineActive ? "󰅶" : "󰛊"
+                                    color: tb.caffeineActive ? "#dc2626" : (sumiCafMa.containsMouse ? "#ece7df" : "#7a7572")
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 14
+                                }
+
+                                MouseArea {
+                                    id: sumiCafMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: tb.toggleCaffeine()
+                                }
+                            }
+
                             // System Tray (background apps: Discord, qBittorrent, Remmina, OBS, etc.)
                             TrayStrip {
                                 fullHeightDivider: true
@@ -993,6 +1024,31 @@ Item {
                                     id: monoBatMa
                                     anchors.fill: parent
                                     hoverEnabled: true
+                                }
+                            }
+
+                            // Caffeine Toggle (Stay Awake / Auto Sleep)
+                            Rectangle {
+                                Layout.preferredWidth: 28
+                                Layout.preferredHeight: 26
+                                radius: 9
+                                color: tb.caffeineActive ? "#f4f1ea" : (monoCafMa.containsMouse ? "#14FFFFFF" : "transparent")
+                                Behavior on color { ColorAnimation { duration: 140 } }
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: tb.caffeineActive ? "󰅶" : "󰛊"
+                                    color: tb.caffeineActive ? "#09090b" : (monoCafMa.containsMouse ? "#f4f1ea" : "#7a766e")
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 13
+                                }
+
+                                MouseArea {
+                                    id: monoCafMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: tb.toggleCaffeine()
                                 }
                             }
 

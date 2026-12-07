@@ -5,7 +5,7 @@ $time\
 󰣇 \
 $directory\
 $git_branch$git_commit$git_state$git_status\
-$python \
+$python
 $character"""
 
 continuation_prompt = '▶▶ '

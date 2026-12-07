@@ -15,9 +15,11 @@ Item {
 
     property int unreadCount: 0
     property bool dndActive: false
+    property bool caffeineActive: false
 
     signal toggleNotifications()
     signal toggleDnd()
+    signal toggleCaffeine()
     signal toggleAudio()
     signal toggleWifi()
     signal toggleClock()
@@ -523,6 +525,31 @@ Item {
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 12
                                 }
+                            }
+                        }
+
+                        // Caffeine Toggle
+                        Rectangle {
+                            Layout.preferredWidth: 26
+                            Layout.preferredHeight: 24
+                            radius: 7
+                            color: nb.caffeineActive ? "#7aa2c4" : (nCafMa.containsMouse ? "#18A8C7E0" : "transparent")
+                            Behavior on color { ColorAnimation { duration: 130 } }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: nb.caffeineActive ? "󰅶" : "󰛊"
+                                color: nb.caffeineActive ? "#0f131a" : (nCafMa.containsMouse ? "#e5ecf4" : "#6c7d94")
+                                font.family: "JetBrainsMono Nerd Font"
+                                font.pixelSize: 13
+                            }
+
+                            MouseArea {
+                                id: nCafMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: nb.toggleCaffeine()
                             }
                         }
 

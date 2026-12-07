@@ -418,6 +418,26 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "caffeine"
+
+        function toggle(): void {
+            root.caffeineActive = !root.caffeineActive;
+        }
+
+        function status(): string {
+            return root.caffeineActive ? "on" : "off";
+        }
+    }
+
+    property bool caffeineActive: false
+
+    Process {
+        id: caffeineProc
+        running: root.caffeineActive
+        command: ["systemd-inhibit", "--what=idle", "--who=Caffeine", "--why=Caffeine mode active", "--mode=block", "sleep", "infinity"]
+    }
+
+    IpcHandler {
         target: "osd"
 
         function display(kind: string, value: int, muted: bool, label: string): void {
@@ -459,6 +479,8 @@ ShellRoot {
             themeId: root.activeThemeId
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
+            caffeineActive: root.caffeineActive
+            onToggleCaffeine: root.caffeineActive = !root.caffeineActive
             onToggleNotifications: notifyCenter.toggleDrawer()
             onToggleDnd: notifyCenter.toggleDnd()
             onToggleAudio: audioPanel.toggle()
@@ -485,6 +507,8 @@ ShellRoot {
         KintsugiBar {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
+            caffeineActive: root.caffeineActive
+            onToggleCaffeine: root.caffeineActive = !root.caffeineActive
             onToggleNotifications: notifyCenter.toggleDrawer()
             onToggleDnd: notifyCenter.toggleDnd()
             onToggleAudio: audioPanel.toggle()
@@ -511,6 +535,8 @@ ShellRoot {
         NordicBar {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
+            caffeineActive: root.caffeineActive
+            onToggleCaffeine: root.caffeineActive = !root.caffeineActive
             onToggleNotifications: notifyCenter.toggleDrawer()
             onToggleDnd: notifyCenter.toggleDnd()
             onToggleAudio: audioPanel.toggle()
@@ -537,6 +563,8 @@ ShellRoot {
         MatchaBar {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
+            caffeineActive: root.caffeineActive
+            onToggleCaffeine: root.caffeineActive = !root.caffeineActive
             onToggleNotifications: notifyCenter.toggleDrawer()
             onToggleDnd: notifyCenter.toggleDnd()
             onToggleAudio: audioPanel.toggle()
@@ -563,6 +591,8 @@ ShellRoot {
         TerracottaBar {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
+            caffeineActive: root.caffeineActive
+            onToggleCaffeine: root.caffeineActive = !root.caffeineActive
             onToggleNotifications: notifyCenter.toggleDrawer()
             onToggleDnd: notifyCenter.toggleDnd()
             onToggleAudio: audioPanel.toggle()
@@ -589,6 +619,8 @@ ShellRoot {
         YozakuraBar {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
+            caffeineActive: root.caffeineActive
+            onToggleCaffeine: root.caffeineActive = !root.caffeineActive
             onToggleNotifications: notifyCenter.toggleDrawer()
             onToggleDnd: notifyCenter.toggleDnd()
             onToggleAudio: audioPanel.toggle()
