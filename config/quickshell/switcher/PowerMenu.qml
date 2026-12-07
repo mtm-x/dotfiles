@@ -30,8 +30,27 @@ Item {
         { id: "capsule", num: "02", name: "Capsule" },
         { id: "bento",   num: "03", name: "Bento" },
         { id: "rail",    num: "04", name: "Rail" },
-        { id: "radial",  num: "05", name: "Radial" }
+        { id: "radial",  num: "05", name: "Radial" },
+        { id: "split",   num: "06", name: "Split" },
+        { id: "strip",   num: "07", name: "Strip" }
     ]
+
+    function themeKanji() {
+        if (pm.themeId === "monolith") return "零";
+        if (pm.themeId === "kintsugi") return "金";
+        if (pm.themeId === "nordic") return "霜";
+        if (pm.themeId === "matcha") return "茶";
+        if (pm.themeId === "terracotta") return "陶";
+        if (pm.themeId === "yozakura") return "桜";
+        return "墨";
+    }
+
+    function formattedNow() {
+        var d = new Date();
+        var hh = (d.getHours() < 10 ? "0" : "") + d.getHours();
+        var mm = (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+        return hh + ":" + mm;
+    }
 
     readonly property var actions: [
         { id: "lock",      label: "Lock",      keyLabel: "L", icon: "󰌾", key: Qt.Key_L, danger: false, cmd: "pidof hyprlock || hyprlock" },
@@ -582,6 +601,259 @@ Item {
                         }
                     }
                 }
+
+                // ── STYLE 06: SPLIT (Editorial 2-Column Session Card) ──
+                Rectangle {
+                    visible: pm.activeStyle === "split"
+                    anchors.centerIn: parent
+                    width: 560
+                    height: 332
+                    radius: Math.max(pm.panelRadius, 14)
+                    color: pm.bgColor
+                    border.width: 1
+                    border.color: pm.borderColor
+
+                    MouseArea { anchors.fill: parent }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        spacing: 0
+
+                        // Left Editorial Pane: Live Time + Theme Watermark + Selected Action
+                        Item {
+                            Layout.preferredWidth: 214
+                            Layout.fillHeight: true
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: pm.themeKanji()
+                                color: "#0DFFFFFF"
+                                font.family: "Noto Sans CJK JP"
+                                font.pixelSize: 132
+                                font.bold: true
+                            }
+
+                            Column {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.leftMargin: 24
+                                anchors.rightMargin: 20
+                                spacing: 8
+
+                                Text {
+                                    text: pm.formattedNow()
+                                    color: "#f4f1ea"
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 42
+                                    font.bold: true
+                                }
+
+                                Rectangle {
+                                    width: 34
+                                    height: 2
+                                    radius: 1
+                                    color: pm.accentColor
+                                }
+
+                                Text {
+                                    text: pm.actions[pm.focusedIdx].label.toUpperCase()
+                                    color: pm.actions[pm.focusedIdx].danger ? "#f87171" : pm.accentColor
+                                    font.family: "Inter"
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                    font.letterSpacing: 2
+                                }
+                            }
+                        }
+
+                        // Vertical hairline divider
+                        Rectangle {
+                            Layout.preferredWidth: 1
+                            Layout.fillHeight: true
+                            Layout.topMargin: 18
+                            Layout.bottomMargin: 18
+                            color: pm.borderColor
+                        }
+
+                        // Right Action List
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            Layout.margins: 16
+                            spacing: 6
+
+                            Repeater {
+                                model: pm.actions
+
+                                delegate: Rectangle {
+                                    id: spRow
+                                    readonly property bool active: index === pm.focusedIdx
+                                    readonly property color fillCol: modelData.danger ? "#dc2626" : pm.accentColor
+                                    readonly property color txtCol: modelData.danger ? "#f4f1ea" : pm.fgOnAccent
+
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    radius: Math.max(pm.panelRadius - 4, 8)
+                                    color: active ? fillCol : "#0FFFFFFF"
+                                    border.width: 1
+                                    border.color: active ? fillCol : "#12FFFFFF"
+                                    Behavior on color { ColorAnimation { duration: 130 } }
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 14
+                                        anchors.rightMargin: 12
+                                        spacing: 12
+
+                                        Text {
+                                            text: modelData.icon
+                                            color: spRow.active ? spRow.txtCol : (modelData.danger ? "#ef4444" : "#d8d3ca")
+                                            font.family: "JetBrainsMono Nerd Font"
+                                            font.pixelSize: 17
+                                        }
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: modelData.label
+                                            color: spRow.active ? spRow.txtCol : "#e4e0d8"
+                                            font.family: "Inter"
+                                            font.pixelSize: 13
+                                            font.bold: spRow.active
+                                        }
+
+                                        Rectangle {
+                                            Layout.preferredWidth: 22
+                                            Layout.preferredHeight: 22
+                                            radius: 5
+                                            color: spRow.active ? "#24000000" : "#14FFFFFF"
+
+                                            Text {
+                                                anchors.centerIn: parent
+                                                text: modelData.keyLabel
+                                                color: spRow.active ? spRow.txtCol : "#8a857d"
+                                                font.family: "JetBrainsMono Nerd Font"
+                                                font.pixelSize: 10
+                                                font.bold: true
+                                            }
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onEntered: pm.focusedIdx = index
+                                        onClicked: pm.runAction(index)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ── STYLE 07: STRIP (Full-Width Cinematic Letterbox Command Ribbon) ──
+                Rectangle {
+                    visible: pm.activeStyle === "strip"
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: 128
+                    color: pm.bgColor
+
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: 1
+                        color: pm.borderColor
+                    }
+
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: 1
+                        color: pm.borderColor
+                    }
+
+                    MouseArea { anchors.fill: parent }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 60
+                        anchors.rightMargin: 60
+                        spacing: 0
+
+                        Repeater {
+                            model: pm.actions
+
+                            delegate: Rectangle {
+                                id: stCol
+                                readonly property bool active: index === pm.focusedIdx
+                                readonly property color hiCol: modelData.danger ? "#dc2626" : pm.accentColor
+
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                color: active ? (modelData.danger ? "#26dc2626" : "#16FFFFFF") : "transparent"
+                                Behavior on color { ColorAnimation { duration: 140 } }
+
+                                Rectangle {
+                                    visible: index > 0
+                                    anchors.left: parent.left
+                                    anchors.top: parent.top
+                                    anchors.bottom: parent.bottom
+                                    anchors.topMargin: 24
+                                    anchors.bottomMargin: 24
+                                    width: 1
+                                    color: "#16FFFFFF"
+                                }
+
+                                Column {
+                                    anchors.centerIn: parent
+                                    spacing: 10
+
+                                    Text {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        text: modelData.icon
+                                        color: stCol.active ? stCol.hiCol : (modelData.danger ? "#ef4444" : "#b8b3aa")
+                                        font.family: "JetBrainsMono Nerd Font"
+                                        font.pixelSize: stCol.active ? 28 : 24
+                                    }
+
+                                    Text {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        text: modelData.label.toUpperCase()
+                                        color: stCol.active ? "#f4f1ea" : "#7e7971"
+                                        font.family: "Inter"
+                                        font.pixelSize: 11
+                                        font.bold: stCol.active
+                                        font.letterSpacing: 2
+                                    }
+                                }
+
+                                // Accent sweep bar at bottom
+                                Rectangle {
+                                    anchors.bottom: parent.bottom
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    width: stCol.active ? Math.round(parent.width * 0.65) : 0
+                                    height: 3
+                                    radius: 1
+                                    color: stCol.hiCol
+                                    Behavior on width { NumberAnimation { duration: 170; easing.type: Easing.OutExpo } }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onEntered: pm.focusedIdx = index
+                                    onClicked: pm.runAction(index)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -637,7 +909,13 @@ Item {
                     } else if (ev.key === Qt.Key_Space) {
                         pm.selectStyle(pm.pickerIndex);
                         ev.accepted = true;
-                    }
+                    } else if (ev.key === Qt.Key_1) { pm.selectStyle(0); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_2) { pm.selectStyle(1); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_3) { pm.selectStyle(2); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_4) { pm.selectStyle(3); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_5) { pm.selectStyle(4); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_6) { pm.selectStyle(5); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_7) { pm.selectStyle(6); ev.accepted = true; }
                 }
 
                 Rectangle {
@@ -653,8 +931,8 @@ Item {
                 Rectangle {
                     id: styleDeck
                     anchors.centerIn: parent
-                    width: 1120
-                    height: 236
+                    width: Math.min(styleWin.width - 72, 1420)
+                    height: 230
                     radius: 16
                     color: "#E80A0A0D"
                     border.width: 1
@@ -667,8 +945,8 @@ Item {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.margins: 16
-                        spacing: 14
+                        anchors.margins: 14
+                        spacing: 10
 
                         Repeater {
                             model: pm.styleCatalog
@@ -840,6 +1118,81 @@ Item {
                                                     x: Math.round(50 + Math.cos(a) * 34 - width / 2)
                                                     y: Math.round(50 + Math.sin(a) * 34 - height / 2)
                                                     color: index === 0 ? pm.accentColor : (index === 5 ? "#dc2626" : "#28FFFFFF")
+                                                }
+                                            }
+                                        }
+
+                                        // 06 Split: 2-column session card
+                                        Rectangle {
+                                            visible: modelData.id === "split"
+                                            anchors.centerIn: parent
+                                            width: 126
+                                            height: 78
+                                            radius: 8
+                                            color: "#111116"
+                                            border.width: 1
+                                            border.color: "#22FFFFFF"
+
+                                            Row {
+                                                anchors.fill: parent
+                                                anchors.margins: 6
+                                                spacing: 6
+
+                                                Rectangle {
+                                                    width: 42; height: parent.height; radius: 5
+                                                    color: "#18FFFFFF"
+                                                    Text {
+                                                        anchors.centerIn: parent
+                                                        text: "14:05"
+                                                        color: "#f4f1ea"
+                                                        font.family: "JetBrainsMono Nerd Font"
+                                                        font.pixelSize: 10
+                                                        font.bold: true
+                                                    }
+                                                }
+
+                                                Column {
+                                                    width: 66; height: parent.height
+                                                    spacing: 3
+                                                    Repeater {
+                                                        model: 5
+                                                        delegate: Rectangle {
+                                                            width: 66; height: 10; radius: 3
+                                                            color: index === 0 ? pm.accentColor : (index === 4 ? "#44dc2626" : "#1CFFFFFF")
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        // 07 Strip: full-width letterbox command ribbon
+                                        Rectangle {
+                                            visible: modelData.id === "strip"
+                                            anchors.left: parent.left
+                                            anchors.right: parent.right
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            height: 36
+                                            color: "#121218"
+                                            border.width: 1
+                                            border.color: "#24FFFFFF"
+
+                                            Row {
+                                                anchors.centerIn: parent
+                                                spacing: 6
+                                                Repeater {
+                                                    model: 6
+                                                    delegate: Column {
+                                                        spacing: 4
+                                                        Rectangle {
+                                                            anchors.horizontalCenter: parent.horizontalCenter
+                                                            width: 14; height: 14; radius: 3
+                                                            color: index === 0 ? pm.accentColor : (index === 5 ? "#dc2626" : "#26FFFFFF")
+                                                        }
+                                                        Rectangle {
+                                                            width: 18; height: 2; radius: 1
+                                                            color: index === 0 ? pm.accentColor : "transparent"
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }

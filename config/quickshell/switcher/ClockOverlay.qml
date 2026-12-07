@@ -19,15 +19,37 @@ Item {
     property bool use12Hour: false
     property bool pickerOpen: false
     property int pickerIndex: 0
-    property string clockStyle: "minimal" // minimal | stacked | flip | analog | editorial
+    property string clockStyle: "minimal" // minimal | stacked | flip | analog | editorial | orbit | word
 
     readonly property var styles: [
         { id: "minimal",   num: "01", name: "Minimal" },
         { id: "stacked",   num: "02", name: "Stacked" },
         { id: "flip",      num: "03", name: "Flip" },
         { id: "analog",    num: "04", name: "Analog" },
-        { id: "editorial", num: "05", name: "Editorial" }
+        { id: "editorial", num: "05", name: "Editorial" },
+        { id: "orbit",     num: "06", name: "Orbit" },
+        { id: "word",      num: "07", name: "Word" }
     ]
+
+    function wordClockLines(h24, m) {
+        var hrs = ["TWELVE", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN"];
+        var curH = hrs[h24 % 12];
+        var nextH = hrs[(h24 + 1) % 12];
+        var r = Math.round(m / 5) * 5;
+        if (r === 60) return { line1: "IT IS", line2: nextH, line3: "O'CLOCK" };
+        if (r === 0)  return { line1: "IT IS", line2: curH, line3: "O'CLOCK" };
+        if (r === 5)  return { line1: "IT IS FIVE", line2: "PAST", line3: curH };
+        if (r === 10) return { line1: "IT IS TEN", line2: "PAST", line3: curH };
+        if (r === 15) return { line1: "IT IS QUARTER", line2: "PAST", line3: curH };
+        if (r === 20) return { line1: "IT IS TWENTY", line2: "PAST", line3: curH };
+        if (r === 25) return { line1: "IT IS TWENTY FIVE", line2: "PAST", line3: curH };
+        if (r === 30) return { line1: "IT IS HALF", line2: "PAST", line3: curH };
+        if (r === 35) return { line1: "IT IS TWENTY FIVE", line2: "TO", line3: nextH };
+        if (r === 40) return { line1: "IT IS TWENTY", line2: "TO", line3: nextH };
+        if (r === 45) return { line1: "IT IS QUARTER", line2: "TO", line3: nextH };
+        if (r === 50) return { line1: "IT IS TEN", line2: "TO", line3: nextH };
+        return { line1: "IT IS FIVE", line2: "TO", line3: nextH };
+    }
 
     Process {
         id: initClockStyle
@@ -705,6 +727,193 @@ Item {
                             }
                         }
                     }
+
+                    // ── STYLE 06: ORBIT (Chronograph Ring Sweep + Tabular Center) ──
+                    Rectangle {
+                        visible: clk.clockStyle === "orbit"
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 340
+                        height: 340
+                        radius: 170
+                        color: "#EE0A0A0D"
+                        border.width: 1
+                        border.color: "#1BFFFFFF"
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: clk.use12Hour = !clk.use12Hour
+                        }
+
+                        Canvas {
+                            id: orbitCanvas
+                            anchors.fill: parent
+                            property int secVal: clkStage.now.seconds
+                            property color ringColor: clk.accentColor
+                            onSecValChanged: requestPaint()
+                            onRingColorChanged: requestPaint()
+                            Component.onCompleted: requestPaint()
+
+                            onPaint: {
+                                var ctx = getContext("2d");
+                                ctx.clearRect(0, 0, width, height);
+                                var cx = width / 2;
+                                var cy = height / 2;
+                                var r = 142;
+
+                                // Subtle full track
+                                ctx.beginPath();
+                                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                                ctx.strokeStyle = "rgba(255,255,255,0.09)";
+                                ctx.lineWidth = 4;
+                                ctx.stroke();
+
+                                // Live seconds orbital arc
+                                var frac = Math.max(0.015, secVal / 60.0);
+                                var startA = -Math.PI / 2;
+                                var endA = startA + frac * Math.PI * 2;
+                                ctx.beginPath();
+                                ctx.arc(cx, cy, r, startA, endA);
+                                ctx.strokeStyle = ringColor;
+                                ctx.lineWidth = 4;
+                                ctx.lineCap = "round";
+                                ctx.stroke();
+
+                                // Leading orb dot
+                                var dx = cx + Math.cos(endA) * r;
+                                var dy = cy + Math.sin(endA) * r;
+                                ctx.beginPath();
+                                ctx.arc(dx, dy, 5, 0, Math.PI * 2);
+                                ctx.fillStyle = ringColor;
+                                ctx.fill();
+                            }
+                        }
+
+                        // 4 subtle cardinal ticks
+                        Repeater {
+                            model: 4
+                            delegate: Item {
+                                anchors.fill: parent
+                                rotation: index * 90
+                                Rectangle {
+                                    anchors.top: parent.top
+                                    anchors.topMargin: 12
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    width: 2; height: 7; radius: 1
+                                    color: "#44FFFFFF"
+                                }
+                            }
+                        }
+
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: 6
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: clkStage.now.weekdayUpper
+                                color: clk.accentColor
+                                font.family: clk.numFont
+                                font.pixelSize: 11
+                                font.bold: true
+                            }
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: clkStage.now.hm
+                                color: "#f5f5f7"
+                                font.family: clk.numFont
+                                font.pixelSize: 64
+                                font.bold: true
+                            }
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: clkStage.now.shortDateUpper + "  ·  :" + clkStage.now.sec + (clk.use12Hour ? (" " + clkStage.now.ampm) : "")
+                                color: "#8a8a93"
+                                font.family: clk.numFont
+                                font.pixelSize: 12
+                            }
+                        }
+                    }
+
+                    // ── STYLE 07: WORD (Swiss Typographic QLOCKTWO Word-Clock) ──
+                    Rectangle {
+                        visible: clk.clockStyle === "word"
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 520
+                        height: 276
+                        radius: 20
+                        color: "#EE0A0A0D"
+                        border.width: 1
+                        border.color: "#1BFFFFFF"
+
+                        readonly property var wLines: clk.wordClockLines(clkStage.now.hours, clkStage.now.minutes)
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: clk.use12Hour = !clk.use12Hour
+                        }
+
+                        Column {
+                            anchors.centerIn: parent
+                            width: parent.width - 64
+                            spacing: 12
+
+                            Text {
+                                text: parent.parent.wLines.line1
+                                color: "#787882"
+                                font.family: clk.uiFont
+                                font.pixelSize: 22
+                                font.weight: Font.Medium
+                                font.letterSpacing: 3
+                            }
+
+                            Text {
+                                text: parent.parent.wLines.line2
+                                color: clk.accentColor
+                                font.family: clk.uiFont
+                                font.pixelSize: 42
+                                font.weight: Font.Bold
+                                font.letterSpacing: 4
+                            }
+
+                            Text {
+                                text: parent.parent.wLines.line3
+                                color: "#f5f5f7"
+                                font.family: clk.uiFont
+                                font.pixelSize: 42
+                                font.weight: Font.Bold
+                                font.letterSpacing: 4
+                            }
+
+                            Rectangle {
+                                width: parent.width
+                                height: 1
+                                color: "#1AFFFFFF"
+                            }
+
+                            Row {
+                                spacing: 14
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: clkStage.now.hm + ":" + clkStage.now.sec + (clk.use12Hour ? (" " + clkStage.now.ampm) : "")
+                                    color: clk.accentColor
+                                    font.family: clk.numFont
+                                    font.pixelSize: 13
+                                    font.bold: true
+                                }
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: clkStage.now.weekdayUpper + " · " + clkStage.now.shortDateUpper
+                                    color: "#7a7a84"
+                                    font.family: clk.numFont
+                                    font.pixelSize: 12
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -766,6 +975,8 @@ Item {
                     else if (ev.key === Qt.Key_3) { clk.selectPickerIndex(2); ev.accepted = true; }
                     else if (ev.key === Qt.Key_4) { clk.selectPickerIndex(3); ev.accepted = true; }
                     else if (ev.key === Qt.Key_5) { clk.selectPickerIndex(4); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_6) { clk.selectPickerIndex(5); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_7) { clk.selectPickerIndex(6); ev.accepted = true; }
                 }
 
                 Rectangle {
@@ -781,8 +992,8 @@ Item {
                 Rectangle {
                     id: cpDeck
                     anchors.centerIn: parent
-                    width: 1120
-                    height: 236
+                    width: Math.min(clkPickerWin.width - 72, 1420)
+                    height: 230
                     radius: 16
                     color: "#E80A0A0D"
                     border.width: 1
@@ -795,8 +1006,8 @@ Item {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.margins: 16
-                        spacing: 14
+                        anchors.margins: 14
+                        spacing: 10
 
                         Repeater {
                             model: clk.styles
@@ -996,6 +1207,57 @@ Item {
                                             Rectangle {
                                                 width: parent.width; height: 3; radius: 1; color: "#1EFFFFFF"
                                                 Rectangle { width: Math.round(parent.width * 0.62); height: 3; radius: 1; color: clk.accentColor }
+                                            }
+                                        }
+
+                                        // 06 Orbit
+                                        Rectangle {
+                                            visible: modelData.id === "orbit"
+                                            anchors.centerIn: parent
+                                            width: 82; height: 82; radius: 41
+                                            color: "#0C0C10"
+                                            border.width: 3
+                                            border.color: clk.accentColor
+
+                                            Text {
+                                                anchors.centerIn: parent
+                                                text: "14:05"
+                                                color: "#f5f5f7"
+                                                font.family: clk.numFont
+                                                font.pixelSize: 16
+                                                font.bold: true
+                                            }
+                                        }
+
+                                        // 07 Word
+                                        Column {
+                                            visible: modelData.id === "word"
+                                            anchors.centerIn: parent
+                                            spacing: 3
+
+                                            Text {
+                                                text: "IT IS"
+                                                color: "#767680"
+                                                font.family: clk.uiFont
+                                                font.pixelSize: 10
+                                                font.bold: true
+                                                font.letterSpacing: 1
+                                            }
+                                            Text {
+                                                text: "QUARTER"
+                                                color: clk.accentColor
+                                                font.family: clk.uiFont
+                                                font.pixelSize: 14
+                                                font.bold: true
+                                                font.letterSpacing: 1
+                                            }
+                                            Text {
+                                                text: "PAST TWO"
+                                                color: "#f5f5f7"
+                                                font.family: clk.uiFont
+                                                font.pixelSize: 14
+                                                font.bold: true
+                                                font.letterSpacing: 1
                                             }
                                         }
                                     }

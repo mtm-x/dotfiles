@@ -1,0 +1,170 @@
+/* =====================================================================
+ * Yozakura (桜) — Night Blossom 3-Column Icon-Grid Launcher (Rofi)
+ * Panoramic pre-scaled yozakura header + capsule search + 3x3 icon cards
+ * ===================================================================== */
+
+* {
+    bg:          #0E0B10EC;
+    bg-solid:    #0E0B10;
+    surface:     #18121CE6;
+    border-col:  #DFA3B736;
+    fg:          #f5eef2;
+    fg-soft:     #cfb9c6;
+    fg-muted:    #856e7b;
+    accent:      #dfa3b7;
+    ink:         #0e0b10;
+
+    background-color: transparent;
+    text-color:       @fg;
+    margin:           0px;
+    padding:          0px;
+    spacing:          0px;
+}
+
+window {
+    transparency:     "real";
+    location:         center;
+    anchor:           center;
+    width:            660px;
+    border:           1px solid;
+    border-color:     @border-col;
+    border-radius:    20px;
+    background-color: @bg;
+    cursor:           "default";
+}
+
+mainbox {
+    enabled:          true;
+    orientation:      vertical;
+    children:         [ "imagebox", "listbox" ];
+    background-color: transparent;
+}
+
+/* Panoramic Yozakura Header (pre-scaled instant banner) */
+imagebox {
+    padding:          22px 24px 18px 24px;
+    background-image: url("~/.config/hypr-themes/yozakura/banner.jpg", width);
+    background-color: @bg-solid;
+    border:           0px 0px 1px 0px;
+    border-color:     @border-col;
+    border-radius:    19px 19px 0px 0px;
+    orientation:      vertical;
+    spacing:          12px;
+    children:         [ "inputbar", "mode-switcher" ];
+}
+
+inputbar {
+    enabled:          true;
+    spacing:          12px;
+    padding:          11px 18px;
+    border:           1px solid;
+    border-color:     @accent;
+    border-radius:    99px;
+    background-color: #0E0B10E2;
+    children:         [ "prompt", "entry" ];
+}
+
+prompt {
+    enabled:          true;
+    font:             "Noto Sans CJK JP Bold 10";
+    text-color:       @accent;
+    vertical-align:   0.5;
+}
+
+entry {
+    enabled:          true;
+    expand:           true;
+    font:             "Inter 11";
+    text-color:       @fg;
+    placeholder:      "Search...";
+    placeholder-color: @fg-muted;
+    cursor:           text;
+    vertical-align:   0.5;
+}
+
+mode-switcher {
+    enabled:          true;
+    orientation:      horizontal;
+    spacing:          8px;
+    background-color: transparent;
+}
+
+button {
+    padding:          6px 14px;
+    border:           1px solid;
+    border-color:     @border-col;
+    border-radius:    99px;
+    background-color: #0E0B10D4;
+    text-color:       @fg-soft;
+    font:             "Noto Sans CJK JP Bold 9";
+    cursor:           pointer;
+}
+
+button selected {
+    background-color: @accent;
+    border-color:     @accent;
+    text-color:       @ink;
+}
+
+listbox {
+    expand:           true;
+    orientation:      vertical;
+    padding:          16px 20px 20px 20px;
+    background-color: transparent;
+    children:         [ "listview" ];
+}
+
+/* 3x3 Visual Icon-Above-Label Grid */
+listview {
+    enabled:          true;
+    columns:          3;
+    lines:            3;
+    cycle:            true;
+    dynamic:          true;
+    scrollbar:        false;
+    layout:           vertical;
+    spacing:          10px;
+    background-color: transparent;
+}
+
+element {
+    enabled:          true;
+    orientation:      vertical;
+    spacing:          8px;
+    padding:          14px 10px;
+    border:           1px solid;
+    border-color:     #DFA3B718;
+    border-radius:    14px;
+    background-color: #18121C78;
+    text-color:       @fg-soft;
+    cursor:           pointer;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: #18121C66;
+    text-color:       @fg-soft;
+}
+
+element selected.normal,
+element selected.active {
+    background-color: @accent;
+    border:           1px solid;
+    border-color:     @fg;
+    text-color:       @ink;
+}
+
+element-icon {
+    size:             36px;
+    cursor:           inherit;
+    background-color: transparent;
+    horizontal-align: 0.5;
+}
+
+element-text {
+    font:             "Inter 10";
+    text-color:       inherit;
+    cursor:           inherit;
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+}

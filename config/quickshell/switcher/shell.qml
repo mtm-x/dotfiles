@@ -95,6 +95,32 @@ ShellRoot {
             accent: "#8fb596",
             fg: "#e6e2d3",
             swatches: ["#111613", "#1d2621", "#e6e2d3", "#8fb596"]
+        },
+        {
+            id: "terracotta",
+            num: "06",
+            name: "Terracotta",
+            jp: "陶",
+            style: "terracotta",
+            barBg: "#140f0c",
+            winBg: "#1e1612",
+            winRadius: 8,
+            accent: "#d97757",
+            fg: "#f2e9df",
+            swatches: ["#140f0c", "#261b15", "#e8b88a", "#d97757"]
+        },
+        {
+            id: "yozakura",
+            num: "07",
+            name: "Yozakura",
+            jp: "桜",
+            style: "yozakura",
+            barBg: "#0e0b10",
+            winBg: "#18121c",
+            winRadius: 9,
+            accent: "#dfa3b7",
+            fg: "#f5eef2",
+            swatches: ["#0e0b10", "#1e1624", "#f5eef2", "#dfa3b7"]
         }
     ]
 
@@ -104,7 +130,33 @@ ShellRoot {
     property string transitionMark: ""
 
     function applyThemePreset(id) {
-        if (id === "nordic") {
+        if (id === "terracotta") {
+            root.activeThemeId = "terracotta";
+            root.themeAccent = "#d97757";
+            root.themeAccentAlt = "#8a4630";
+            root.themeAccentAura = "#34d97757";
+            root.themeAccentPill = "#EBd97757";
+            root.themeFgOnAccent = "#140f0c";
+            root.themeBg = "#E6140F0C";
+            root.themeCardBg = "#FF1E1612";
+            root.themeCardIdleBg = "#CC16100D";
+            root.themeBorder = "#2CD97757";
+            root.themeOsdTop = 52;
+            root.themeRadius = 12;
+        } else if (id === "yozakura") {
+            root.activeThemeId = "yozakura";
+            root.themeAccent = "#dfa3b7";
+            root.themeAccentAlt = "#6e4556";
+            root.themeAccentAura = "#34dfa3b7";
+            root.themeAccentPill = "#EBdfa3b7";
+            root.themeFgOnAccent = "#0e0b10";
+            root.themeBg = "#E60E0B10";
+            root.themeCardBg = "#FF18121C";
+            root.themeCardIdleBg = "#CC120E16";
+            root.themeBorder = "#2CDFA3B7";
+            root.themeOsdTop = 52;
+            root.themeRadius = 16;
+        } else if (id === "nordic") {
             root.activeThemeId = "nordic";
             root.themeAccent = "#7aa2c4";
             root.themeAccentAlt = "#44627e";
@@ -232,6 +284,8 @@ ShellRoot {
         else if (id === "kintsugi") defaultMark = "金";
         else if (id === "nordic") defaultMark = "霜";
         else if (id === "matcha") defaultMark = "茶";
+        else if (id === "terracotta") defaultMark = "陶";
+        else if (id === "yozakura") defaultMark = "桜";
         root.transitionMark = mark || defaultMark;
         root.transitionClosing = false;
         root.transitionActive = true;
@@ -387,7 +441,9 @@ ShellRoot {
         }
 
         function toggleBar(): void {
-            if (nordicBarLoader.item) nordicBarLoader.item.toggleBar();
+            if (terracottaBarLoader.item) terracottaBarLoader.item.toggleBar();
+            else if (yozakuraBarLoader.item) yozakuraBarLoader.item.toggleBar();
+            else if (nordicBarLoader.item) nordicBarLoader.item.toggleBar();
             else if (matchaBarLoader.item) matchaBarLoader.item.toggleBar();
             else if (topBarLoader.item) topBarLoader.item.toggleBar();
         }
@@ -472,7 +528,59 @@ ShellRoot {
         }
     }
 
-    // Native System Tray Context Menu (LazyLoaded = 0 KB idle RAM, shared across all 5 themes)
+    // Theme 6: Terracotta Kiln-Clay Top Bar (LazyLoaded — 0 KB when inactive)
+    LazyLoader {
+        id: terracottaBarLoader
+        active: root.activeThemeId === "terracotta"
+
+        TerracottaBar {
+            unreadCount: notifyCenter.history.length
+            dndActive: notifyCenter.dnd
+            onToggleNotifications: notifyCenter.toggleDrawer()
+            onToggleDnd: notifyCenter.toggleDnd()
+            onToggleAudio: audioPanel.toggle()
+            onToggleWifi: wifiPanel.toggle()
+            onToggleClock: clockOverlay.toggle()
+            onToggleMusic: {
+                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+                switchThemeProc.running = true;
+            }
+            onOpenThemePicker: root.openThemePicker()
+            onToggleTheme: {
+                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
+                switchThemeProc.running = true;
+            }
+            onOpenTrayMenu: function(item, ax) { trayMenu.openFor(item, ax); }
+        }
+    }
+
+    // Theme 7: Yozakura Night-Blossom Capsule Top Bar (LazyLoaded — 0 KB when inactive)
+    LazyLoader {
+        id: yozakuraBarLoader
+        active: root.activeThemeId === "yozakura"
+
+        YozakuraBar {
+            unreadCount: notifyCenter.history.length
+            dndActive: notifyCenter.dnd
+            onToggleNotifications: notifyCenter.toggleDrawer()
+            onToggleDnd: notifyCenter.toggleDnd()
+            onToggleAudio: audioPanel.toggle()
+            onToggleWifi: wifiPanel.toggle()
+            onToggleClock: clockOverlay.toggle()
+            onToggleMusic: {
+                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+                switchThemeProc.running = true;
+            }
+            onOpenThemePicker: root.openThemePicker()
+            onToggleTheme: {
+                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
+                switchThemeProc.running = true;
+            }
+            onOpenTrayMenu: function(item, ax) { trayMenu.openFor(item, ax); }
+        }
+    }
+
+    // Native System Tray Context Menu (LazyLoaded = 0 KB idle RAM, shared across all 7 themes)
     TrayMenu {
         id: trayMenu
         themeId: root.activeThemeId
@@ -1069,7 +1177,13 @@ ShellRoot {
                     } else if (ev.key === Qt.Key_Space) {
                         root.selectThemeFromPicker(root.pickerIndex);
                         ev.accepted = true;
-                    }
+                    } else if (ev.key === Qt.Key_1) { root.selectThemeFromPicker(0); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_2) { root.selectThemeFromPicker(1); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_3) { root.selectThemeFromPicker(2); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_4) { root.selectThemeFromPicker(3); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_5) { root.selectThemeFromPicker(4); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_6) { root.selectThemeFromPicker(5); ev.accepted = true; }
+                    else if (ev.key === Qt.Key_7) { root.selectThemeFromPicker(6); ev.accepted = true; }
                 }
 
                 // Dimmed click-outside scrim
@@ -1087,8 +1201,8 @@ ShellRoot {
                 Rectangle {
                     id: pickerDeck
                     anchors.centerIn: parent
-                    width: 1240
-                    height: 256
+                    width: Math.min(pickerWin.width - 64, 1680)
+                    height: 248
                     radius: 16
                     color: "#E80A0A0D"
                     border.width: 1
@@ -1107,8 +1221,8 @@ ShellRoot {
                     // Side-by-side miniature desktop preview cards
                     RowLayout {
                         anchors.fill: parent
-                        anchors.margins: 18
-                        spacing: 16
+                        anchors.margins: 14
+                        spacing: 12
 
                             Repeater {
                                 model: root.themeCatalog
@@ -1594,6 +1708,164 @@ ShellRoot {
                                                         color: "#121814"
                                                         border.width: 1
                                                         border.color: "#1CE6E2D3"
+                                                    }
+                                                }
+                                            }
+
+                                            // Theme 6 (Terracotta: warm kiln-clay wallpaper + Roman rail top bar)
+                                            Item {
+                                                anchors.fill: parent
+                                                visible: modelData.style === "terracotta"
+
+                                                Image {
+                                                    anchors.fill: parent
+                                                    source: "file:///home/mtm/.config/hypr-themes/terracotta/banner.jpg"
+                                                    fillMode: Image.PreserveAspectCrop
+                                                    asynchronous: true
+                                                    opacity: 0.72
+                                                }
+
+                                                Rectangle {
+                                                    anchors.top: parent.top
+                                                    anchors.left: parent.left
+                                                    anchors.right: parent.right
+                                                    anchors.topMargin: 6
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    height: 14
+                                                    radius: 5
+                                                    color: "#E4140F0C"
+                                                    border.width: 1
+                                                    border.color: "#44D97757"
+
+                                                    Row {
+                                                        x: 6; anchors.verticalCenter: parent.verticalCenter
+                                                        spacing: 3
+                                                        Rectangle { width: 10; height: 6; radius: 2; color: "#d97757" }
+                                                        Rectangle { width: 6; height: 6; radius: 2; color: "#36E8B88A" }
+                                                    }
+                                                    Rectangle {
+                                                        anchors.centerIn: parent
+                                                        width: 30; height: 7; radius: 3
+                                                        color: "#22E8B88A"
+                                                    }
+                                                    Rectangle {
+                                                        anchors.right: parent.right
+                                                        anchors.rightMargin: 6
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        width: 10; height: 6; radius: 2; color: "#d97757"
+                                                    }
+                                                }
+
+                                                RowLayout {
+                                                    anchors.fill: parent
+                                                    anchors.topMargin: 26
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    anchors.bottomMargin: 8
+                                                    spacing: 6
+
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 108
+                                                        radius: 6
+                                                        color: "#CC18120E"
+                                                        border.width: 1
+                                                        border.color: "#88d97757"
+
+                                                        Rectangle { x: 9; y: 11; width: 40; height: 4; radius: 2; color: "#d97757" }
+                                                        Rectangle { x: 9; y: 21; width: 60; height: 3; radius: 1; color: "#38f2e9df" }
+                                                        Rectangle { x: 9; y: 29; width: 44; height: 3; radius: 1; color: "#28e8b88a" }
+                                                    }
+
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 64
+                                                        radius: 6
+                                                        color: "#B8140F0C"
+                                                        border.width: 1
+                                                        border.color: "#22E8B88A"
+                                                    }
+                                                }
+                                            }
+
+                                            // Theme 7 (Yozakura: night cherry blossom wallpaper + pill-capsule top bar)
+                                            Item {
+                                                anchors.fill: parent
+                                                visible: modelData.style === "yozakura"
+
+                                                Image {
+                                                    anchors.fill: parent
+                                                    source: "file:///home/mtm/.config/hypr-themes/yozakura/banner.jpg"
+                                                    fillMode: Image.PreserveAspectCrop
+                                                    asynchronous: true
+                                                    opacity: 0.78
+                                                }
+
+                                                Rectangle {
+                                                    anchors.top: parent.top
+                                                    anchors.left: parent.left
+                                                    anchors.right: parent.right
+                                                    anchors.topMargin: 6
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    height: 14
+                                                    radius: 7
+                                                    color: "#E40E0B10"
+                                                    border.width: 1
+                                                    border.color: "#44DFA3B7"
+
+                                                    Row {
+                                                        x: 5; anchors.verticalCenter: parent.verticalCenter
+                                                        spacing: 3
+                                                        Rectangle { width: 8; height: 8; radius: 4; color: "#dfa3b7" }
+                                                        Rectangle { width: 10; height: 6; radius: 3; anchors.verticalCenter: parent.verticalCenter; color: "#2ADFA3B7" }
+                                                    }
+                                                    Rectangle {
+                                                        anchors.centerIn: parent
+                                                        width: 32; height: 7; radius: 4
+                                                        color: "#28DFA3B7"
+                                                    }
+                                                    Rectangle {
+                                                        anchors.right: parent.right
+                                                        anchors.rightMargin: 5
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        width: 10; height: 6; radius: 3; color: "#dfa3b7"
+                                                    }
+                                                }
+
+                                                RowLayout {
+                                                    anchors.fill: parent
+                                                    anchors.topMargin: 26
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    anchors.bottomMargin: 8
+                                                    spacing: 6
+
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 108
+                                                        radius: 8
+                                                        color: "#CC141018"
+                                                        border.width: 1
+                                                        border.color: "#88dfa3b7"
+
+                                                        Rectangle { x: 9; y: 11; width: 42; height: 4; radius: 2; color: "#dfa3b7" }
+                                                        Rectangle { x: 9; y: 21; width: 62; height: 3; radius: 1; color: "#38f5eef2" }
+                                                        Rectangle { x: 9; y: 29; width: 46; height: 3; radius: 1; color: "#28dfa3b7" }
+                                                    }
+
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        Layout.preferredWidth: 64
+                                                        radius: 8
+                                                        color: "#B80E0B10"
+                                                        border.width: 1
+                                                        border.color: "#22DFA3B7"
                                                     }
                                                 }
                                             }

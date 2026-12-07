@@ -1,0 +1,51 @@
+/* =====================================================================
+ * Yozakura (桜) — Obsidian Plum & Pale Cherry Blossom Wlogout
+ * ===================================================================== */
+
+* {
+    background-image: none;
+    box-shadow: none;
+    font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif;
+}
+
+window {
+    background-color: rgba(10, 7, 12, 0.78);
+}
+
+button {
+    background-color: rgba(24, 18, 28, 0.90);
+    background-repeat: no-repeat;
+    background-position: center 36%;
+    background-size: 28%;
+    color: #b59eab;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    border: 1px solid rgba(223, 163, 183, 0.18);
+    border-radius: 18px;
+    padding-top: 94px;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button:hover,
+button:focus {
+    background-color: rgba(223, 163, 183, 0.24);
+    background-size: 33%;
+    color: #f5eef2;
+    border: 1px solid rgba(245, 238, 242, 0.78);
+    outline: none;
+}
+
+#shutdown:hover,
+#shutdown:focus {
+    background-color: rgba(217, 122, 140, 0.88);
+    color: #0e0b10;
+    border: 1px solid #f0a8b6;
+}
+
+#lock      { background-image: image(url("/home/mtm/.config/wlogout/icons/lock_white.png")); }
+#logout    { background-image: image(url("/home/mtm/.config/wlogout/icons/logout_white.png")); }
+#suspend   { background-image: image(url("/home/mtm/.config/wlogout/icons/suspend_white.png")); }
+#hibernate { background-image: image(url("/home/mtm/.config/wlogout/icons/hibernate_white.png")); }
+#reboot    { background-image: image(url("/home/mtm/.config/wlogout/icons/reboot_white.png")); }
+#shutdown  { background-image: image(url("/home/mtm/.config/wlogout/icons/shutdown_white.png")); }

@@ -1,0 +1,175 @@
+/* =====================================================================
+ * Terracotta (陶) — Side-by-Side Split Editorial Launcher (Rofi)
+ * Left: Vertical pre-scaled clay artwork + mode pills
+ * Right: Clean search header + single-column high-contrast app index
+ * ===================================================================== */
+
+* {
+    bg:          #140F0CED;
+    bg-solid:    #140F0C;
+    surface:     #1E1612E6;
+    border-col:  #D9775736;
+    fg:          #f2e9df;
+    fg-soft:     #cbbcab;
+    fg-muted:    #827163;
+    accent:      #d97757;
+    ochre:       #e8b88a;
+    ink:         #120d0a;
+
+    background-color: transparent;
+    text-color:       @fg;
+    margin:           0px;
+    padding:          0px;
+    spacing:          0px;
+}
+
+window {
+    transparency:     "real";
+    location:         center;
+    anchor:           center;
+    width:            780px;
+    border:           1px solid;
+    border-color:     @border-col;
+    border-radius:    16px;
+    background-color: @bg;
+    cursor:           "default";
+}
+
+mainbox {
+    enabled:          true;
+    orientation:      horizontal;
+    children:         [ "imagebox", "listbox" ];
+    background-color: transparent;
+}
+
+/* Left Artwork Column (pre-scaled instant banner) */
+imagebox {
+    width:            240px;
+    padding:          20px;
+    background-image: url("~/.config/hypr-themes/terracotta/banner.jpg", height);
+    background-color: @bg-solid;
+    border:           0px 1px 0px 0px;
+    border-color:     @border-col;
+    border-radius:    15px 0px 0px 15px;
+    orientation:      vertical;
+    children:         [ "dummy", "mode-switcher" ];
+}
+
+dummy {
+    expand:           true;
+    background-color: transparent;
+}
+
+mode-switcher {
+    enabled:          true;
+    orientation:      vertical;
+    spacing:          6px;
+    background-color: transparent;
+}
+
+button {
+    padding:          8px 12px;
+    border:           1px solid;
+    border-color:     #D977572E;
+    border-radius:    9px;
+    background-color: #140F0CD8;
+    text-color:       @fg-soft;
+    font:             "Noto Sans CJK JP Bold 9";
+    cursor:           pointer;
+}
+
+button selected {
+    background-color: @accent;
+    border-color:     @accent;
+    text-color:       @ink;
+}
+
+/* Right Search + Single-Column Editorial List */
+listbox {
+    expand:           true;
+    orientation:      vertical;
+    spacing:          12px;
+    padding:          18px 20px 18px 20px;
+    background-color: transparent;
+    children:         [ "inputbar", "listview" ];
+}
+
+inputbar {
+    enabled:          true;
+    spacing:          10px;
+    padding:          11px 14px;
+    border:           1px solid;
+    border-color:     @border-col;
+    border-radius:    10px;
+    background-color: @surface;
+    children:         [ "prompt", "entry" ];
+}
+
+prompt {
+    enabled:          true;
+    font:             "Noto Sans CJK JP Bold 10";
+    text-color:       @ochre;
+    vertical-align:   0.5;
+}
+
+entry {
+    enabled:          true;
+    expand:           true;
+    font:             "Inter 11";
+    text-color:       @fg;
+    placeholder:      "Search apps...";
+    placeholder-color: @fg-muted;
+    cursor:           text;
+    vertical-align:   0.5;
+}
+
+listview {
+    enabled:          true;
+    columns:          1;
+    lines:            7;
+    cycle:            true;
+    dynamic:          true;
+    scrollbar:        false;
+    layout:           vertical;
+    spacing:          5px;
+    background-color: transparent;
+}
+
+element {
+    enabled:          true;
+    spacing:          12px;
+    padding:          9px 12px;
+    border:           1px solid;
+    border-color:     transparent;
+    border-radius:    10px;
+    background-color: transparent;
+    text-color:       @fg-soft;
+    cursor:           pointer;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: transparent;
+    text-color:       @fg-soft;
+}
+
+element selected.normal,
+element selected.active {
+    background-color: @accent;
+    border:           1px solid;
+    border-color:     @ochre;
+    text-color:       @ink;
+}
+
+element-icon {
+    size:             24px;
+    cursor:           inherit;
+    background-color: transparent;
+}
+
+element-text {
+    font:             "Inter 10.5";
+    text-color:       inherit;
+    cursor:           inherit;
+    vertical-align:   0.5;
+}

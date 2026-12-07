@@ -32,6 +32,8 @@ Item {
         if (themeId === "kintsugi") return "#F20B0A08";
         if (themeId === "nordic") return "#F20F131A";
         if (themeId === "matcha") return "#F2111613";
+        if (themeId === "terracotta") return "#F2140F0C";
+        if (themeId === "yozakura") return "#F20E0B10";
         return "#F20A0A0D";
     }
 
@@ -39,6 +41,8 @@ Item {
         if (themeId === "kintsugi") return "#f3ece0";
         if (themeId === "nordic") return "#e6edf5";
         if (themeId === "matcha") return "#e6e2d3";
+        if (themeId === "terracotta") return "#f2e9df";
+        if (themeId === "yozakura") return "#f5eef2";
         return "#f4f1ea";
     }
 
@@ -46,6 +50,8 @@ Item {
         if (themeId === "kintsugi") return "#9e9484";
         if (themeId === "nordic") return "#7e90a6";
         if (themeId === "matcha") return "#8c968b";
+        if (themeId === "terracotta") return "#9c8a7a";
+        if (themeId === "yozakura") return "#988290";
         return "#7d7973";
     }
 
@@ -54,6 +60,8 @@ Item {
         if (themeId === "kintsugi") return "#22D4B16A";
         if (themeId === "nordic") return "#227AA2C4";
         if (themeId === "matcha") return "#228FB596";
+        if (themeId === "terracotta") return "#24D97757";
+        if (themeId === "yozakura") return "#24DFA3B7";
         return "#1AFFFFFF";
     }
 
