@@ -46,7 +46,7 @@ mainbox {
 imagebox {
     width:            240px;
     padding:          20px;
-    background-image: url("~/.config/hypr-themes/terracotta/banner.jpg", height);
+    background-image: url("~/.config/rofi/banner.jpg", height);
     background-color: @bg-solid;
     border:           0px 1px 0px 0px;
     border-color:     @border-col;

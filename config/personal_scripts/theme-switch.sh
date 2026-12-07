@@ -133,22 +133,6 @@ apply_theme() {
 
     # 5. Hot-reload every open Kitty terminal window (0 extra RAM)
     pkill -SIGUSR1 -x kitty >/dev/null 2>&1 || true
-
-    # 6. Theme wallpaper (smooth radial grow into bespoke Kintsugi wallpaper; auto-restores user wallpaper on other themes)
-    if [[ -n "$THEME_WALLPAPER" && -f "$THEME_WALLPAPER" ]]; then
-        if [[ -L "$CURRENT_WALL_LINK" ]]; then
-            cur_real="$(realpath "$CURRENT_WALL_LINK" 2>/dev/null || true)"
-            if [[ -n "$cur_real" && "$cur_real" != "$THEMES_DIR"/* ]]; then
-                printf '%s\n' "$cur_real" > "$SAVED_WALL_FILE"
-            fi
-        fi
-        apply_wallpaper "$THEME_WALLPAPER"
-    elif [[ -f "$SAVED_WALL_FILE" ]]; then
-        saved_wall="$(cat "$SAVED_WALL_FILE" 2>/dev/null || true)"
-        if [[ -n "$saved_wall" && -f "$saved_wall" ]]; then
-            apply_wallpaper "$saved_wall"
-        fi
-    fi
 }
 
 toggle_theme() {
