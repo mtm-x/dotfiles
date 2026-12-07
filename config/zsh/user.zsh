@@ -21,6 +21,7 @@ fi
 HYDE_ZSH_COMPINIT_CHECK=24 # Check compinit cache once per 24h instead of every hour
 ZSH_DISABLE_COMPFIX=true
 DISABLE_AUTO_UPDATE=true
+DISABLE_AUTO_TITLE=true # Let Kitty's native shell integration own tab/window titles without OMZ flashing user@host:path
 ZSH_COMPDUMP="${ZDOTDIR:-$HOME/.config/zsh}/.zcompdump"
 ZSH_AUTOSUGGEST_MANUAL_REBIND=1 # Bind widgets once instead of re-wrapping 300+ ZLE widgets on every Enter
 zstyle ':omz:alpha:lib:git' async-prompt no # Starship already renders git prompt
