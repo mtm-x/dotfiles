@@ -1,18 +1,21 @@
 /* =====================================================================
- * Kintsugi (金継ぎ) — Urushi Lacquer & Antique Gold Spotlight (Rofi)
- * Panoramic Kintsugi header + gold pill search + 2-column lacquer grid
+ * Kintsugi (金継ぎ) — Seiji Stoneware Architectural Command Palette (Rofi)
+ * Sharp 4px joinery geometry, slim pre-scaled ceramic header, hairline left-bar selection
  * ===================================================================== */
 
 * {
-    bg:          #0B0A08EA;
-    bg-solid:    #0B0A08;
-    surface:     #15130FE6;
-    border-col:  #D4B16A33;
-    fg:          #f3ece0;
-    fg-soft:     #bfb5a4;
-    fg-muted:    #736a5c;
-    accent:      #d4b16a;
-    ink:         #0b0a08;
+    bg:          #0C1011F0;
+    bg-solid:    #0C1011;
+    surface:     #141B1DE6;
+    surface-hi:  #1B2729F2;
+    border-col:  #6CA8A230;
+    seam-brass:  #CBB48255;
+    fg:          #ebe8e0;
+    fg-soft:     #b6c0be;
+    fg-muted:    #657372;
+    accent:      #6ca8a2;
+    brass:       #cbb482;
+    ink:         #0c1011;
 
     background-color: transparent;
     text-color:       @fg;
@@ -25,10 +28,10 @@ window {
     transparency:     "real";
     location:         center;
     anchor:           center;
-    width:            740px;
+    width:            700px;
     border:           1px solid;
     border-color:     @border-col;
-    border-radius:    18px;
+    border-radius:    4px;
     background-color: @bg;
     cursor:           "default";
 }
@@ -40,34 +43,34 @@ mainbox {
     background-color: transparent;
 }
 
-/* Panoramic Urushi & Gold Header (pre-scaled fast banner) */
+/* Slim Ceramic Artwork Header (pre-scaled fast banner) */
 imagebox {
-    padding:          24px 24px 18px 24px;
+    padding:          18px 20px 14px 20px;
     background-image: url("~/.config/hypr-themes/kintsugi/banner.jpg", width);
     background-color: @bg-solid;
     border:           0px 0px 1px 0px;
-    border-color:     @border-col;
-    border-radius:    17px 17px 0px 0px;
+    border-color:     @seam-brass;
+    border-radius:    3px 3px 0px 0px;
     orientation:      vertical;
-    spacing:          14px;
+    spacing:          12px;
     children:         [ "inputbar", "mode-switcher" ];
 }
 
 inputbar {
     enabled:          true;
     spacing:          12px;
-    padding:          11px 16px;
+    padding:          10px 14px;
     border:           1px solid;
-    border-color:     @accent;
-    border-radius:    99px;
-    background-color: #0B0A08E0;
+    border-color:     @border-col;
+    border-radius:    3px;
+    background-color: #0C1011E8;
     children:         [ "prompt", "entry" ];
 }
 
 prompt {
     enabled:          true;
-    font:             "Noto Sans CJK JP Bold 10";
-    text-color:       @accent;
+    font:             "JetBrainsMono Nerd Font Bold 10";
+    text-color:       @brass;
     vertical-align:   0.5;
 }
 
@@ -85,16 +88,16 @@ entry {
 mode-switcher {
     enabled:          true;
     orientation:      horizontal;
-    spacing:          8px;
+    spacing:          6px;
     background-color: transparent;
 }
 
 button {
-    padding:          6px 14px;
+    padding:          5px 12px;
     border:           1px solid;
     border-color:     @border-col;
-    border-radius:    99px;
-    background-color: #0B0A08D4;
+    border-radius:    3px;
+    background-color: #0C1011DC;
     text-color:       @fg-soft;
     font:             "Noto Sans CJK JP Bold 9";
     cursor:           pointer;
@@ -109,7 +112,7 @@ button selected {
 listbox {
     expand:           true;
     orientation:      vertical;
-    padding:          16px 20px 20px 20px;
+    padding:          14px 18px 18px 18px;
     background-color: transparent;
     children:         [ "listview" ];
 }
@@ -122,38 +125,38 @@ listview {
     dynamic:          true;
     scrollbar:        false;
     layout:           vertical;
-    spacing:          7px;
+    spacing:          5px;
     background-color: transparent;
 }
 
 element {
     enabled:          true;
     spacing:          12px;
-    padding:          9px 13px;
-    border:           1px solid;
+    padding:          9px 12px;
+    border:           0px 0px 0px 2px;
     border-color:     transparent;
-    border-radius:    12px;
-    background-color: #15130F66;
+    border-radius:    3px;
+    background-color: transparent;
     text-color:       @fg-soft;
     cursor:           pointer;
 }
 
 element normal.normal,
 element alternate.normal {
-    background-color: #15130F55;
+    background-color: transparent;
     text-color:       @fg-soft;
 }
 
 element selected.normal,
 element selected.active {
-    background-color: @accent;
-    border:           1px solid;
+    background-color: @surface-hi;
+    border:           0px 0px 0px 2px;
     border-color:     @accent;
-    text-color:       @ink;
+    text-color:       @fg;
 }
 
 element-icon {
-    size:             26px;
+    size:             24px;
     cursor:           inherit;
     background-color: transparent;
 }

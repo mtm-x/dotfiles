@@ -24,12 +24,12 @@ Item {
     property int anchorX: 1600
 
     readonly property bool isSumi: themeId === "sumi-ink"
-    readonly property int cardRadius: isSumi ? 2 : Math.min(panelRadius, 12)
-    readonly property int rowRadius: isSumi ? 2 : 7
+    readonly property int cardRadius: isSumi ? 2 : (themeId === "kintsugi" ? 4 : Math.min(panelRadius, 12))
+    readonly property int rowRadius: isSumi ? 2 : (themeId === "kintsugi" ? 3 : 7)
 
     readonly property color surfaceBg: {
         if (themeId === "sumi-ink") return "#F209090B";
-        if (themeId === "kintsugi") return "#F20B0A08";
+        if (themeId === "kintsugi") return "#F20C1011";
         if (themeId === "nordic") return "#F20F131A";
         if (themeId === "matcha") return "#F2111613";
         if (themeId === "terracotta") return "#F2140F0C";
@@ -38,7 +38,7 @@ Item {
     }
 
     readonly property color textPrimary: {
-        if (themeId === "kintsugi") return "#f3ece0";
+        if (themeId === "kintsugi") return "#ebe8e0";
         if (themeId === "nordic") return "#e6edf5";
         if (themeId === "matcha") return "#e6e2d3";
         if (themeId === "terracotta") return "#f2e9df";
@@ -47,7 +47,7 @@ Item {
     }
 
     readonly property color textMuted: {
-        if (themeId === "kintsugi") return "#9e9484";
+        if (themeId === "kintsugi") return "#7c8c8a";
         if (themeId === "nordic") return "#7e90a6";
         if (themeId === "matcha") return "#8c968b";
         if (themeId === "terracotta") return "#9c8a7a";
@@ -57,7 +57,7 @@ Item {
 
     readonly property color rowHover: {
         if (themeId === "sumi-ink") return "#24DC2626";
-        if (themeId === "kintsugi") return "#22D4B16A";
+        if (themeId === "kintsugi") return "#246CA8A2";
         if (themeId === "nordic") return "#227AA2C4";
         if (themeId === "matcha") return "#228FB596";
         if (themeId === "terracotta") return "#24D97757";

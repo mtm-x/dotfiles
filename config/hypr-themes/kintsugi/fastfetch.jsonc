@@ -10,44 +10,44 @@
     "break",
     {
       "type": "title",
-      "format": "  \u001b[1;38;2;243;236;224m{1}@{2}\u001b[0m  \u001b[38;2;212;177;106mKintsugi 金\u001b[0m"
+      "format": "  \u001b[1;38;2;235;232;224m{1}@{2}\u001b[0m  \u001b[38;2;108;168;162mKintsugi 金\u001b[0m"
     },
     {
       "type": "custom",
-      "format": "  \u001b[38;2;138;106;50m──────────────────────────────────\u001b[0m"
+      "format": "  \u001b[38;2;203;180;130m──────────────────────────────────\u001b[0m"
     },
     {
       "type": "os",
       "key": "  os    ",
-      "keyColor": "38;2;212;177;106",
+      "keyColor": "38;2;108;168;162",
       "format": "{2}"
     },
     {
       "type": "kernel",
       "key": "  kernel",
-      "keyColor": "38;2;212;177;106",
+      "keyColor": "38;2;108;168;162",
       "format": "{2}"
     },
     {
       "type": "wm",
       "key": "  wm    ",
-      "keyColor": "38;2;212;177;106",
+      "keyColor": "38;2;108;168;162",
       "format": "{2}"
     },
     {
       "type": "memory",
       "key": "  mem   ",
-      "keyColor": "38;2;212;177;106",
+      "keyColor": "38;2;108;168;162",
       "format": "{1} / {2}"
     },
     {
       "type": "uptime",
       "key": "  up    ",
-      "keyColor": "38;2;212;177;106"
+      "keyColor": "38;2;108;168;162"
     },
     {
       "type": "colors",
-      "symbol": "diamond",
+      "symbol": "square",
       "paddingLeft": 2
     },
     "break"

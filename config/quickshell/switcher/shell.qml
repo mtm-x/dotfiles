@@ -63,12 +63,12 @@ ShellRoot {
             name: "Kintsugi",
             jp: "金",
             style: "kintsugi",
-            barBg: "#0b0a08",
-            winBg: "#14120e",
-            winRadius: 7,
-            accent: "#d4b16a",
-            fg: "#f3ece0",
-            swatches: ["#0b0a08", "#181510", "#f3ece0", "#d4b16a"]
+            barBg: "#0c1011",
+            winBg: "#141b1d",
+            winRadius: 3,
+            accent: "#6ca8a2",
+            fg: "#ebe8e0",
+            swatches: ["#0c1011", "#162022", "#cbb482", "#6ca8a2"]
         },
         {
             id: "nordic",
@@ -184,17 +184,17 @@ ShellRoot {
             root.themeRadius = 14;
         } else if (id === "kintsugi") {
             root.activeThemeId = "kintsugi";
-            root.themeAccent = "#d4b16a";
-            root.themeAccentAlt = "#8a6a32";
-            root.themeAccentAura = "#38d4b16a";
-            root.themeAccentPill = "#EBd4b16a";
-            root.themeFgOnAccent = "#0b0a08";
-            root.themeBg = "#E60B0A08";
-            root.themeCardBg = "#FF15130F";
-            root.themeCardIdleBg = "#CC0E0C09";
-            root.themeBorder = "#2Ed4b16a";
-            root.themeOsdTop = 54;
-            root.themeRadius = 14;
+            root.themeAccent = "#6ca8a2";
+            root.themeAccentAlt = "#38615d";
+            root.themeAccentAura = "#306ca8a2";
+            root.themeAccentPill = "#EB6ca8a2";
+            root.themeFgOnAccent = "#0c1011";
+            root.themeBg = "#EB0C1011";
+            root.themeCardBg = "#FF141B1D";
+            root.themeCardIdleBg = "#CC0F1516";
+            root.themeBorder = "#2A6CA8A2";
+            root.themeOsdTop = 42;
+            root.themeRadius = 6;
         } else if (id === "monolith") {
             root.activeThemeId = "monolith";
             root.themeAccent = "#f4f1ea";
@@ -443,19 +443,46 @@ ShellRoot {
         function toggleBar(): void {
             if (terracottaBarLoader.item) terracottaBarLoader.item.toggleBar();
             else if (yozakuraBarLoader.item) yozakuraBarLoader.item.toggleBar();
+            else if (kintsugiBarLoader.item) kintsugiBarLoader.item.toggleBar();
             else if (nordicBarLoader.item) nordicBarLoader.item.toggleBar();
             else if (matchaBarLoader.item) matchaBarLoader.item.toggleBar();
             else if (topBarLoader.item) topBarLoader.item.toggleBar();
         }
     }
 
-    // Legacy TopBar (Sumi-Ink · Monolith · Kintsugi — LazyLoaded only when active)
+    // Legacy TopBar (Sumi-Ink · Monolith — LazyLoaded only when active)
     LazyLoader {
         id: topBarLoader
-        active: root.activeThemeId === "sumi-ink" || root.activeThemeId === "monolith" || root.activeThemeId === "kintsugi"
+        active: root.activeThemeId === "sumi-ink" || root.activeThemeId === "monolith"
 
         TopBar {
             themeId: root.activeThemeId
+            unreadCount: notifyCenter.history.length
+            dndActive: notifyCenter.dnd
+            onToggleNotifications: notifyCenter.toggleDrawer()
+            onToggleDnd: notifyCenter.toggleDnd()
+            onToggleAudio: audioPanel.toggle()
+            onToggleWifi: wifiPanel.toggle()
+            onToggleClock: clockOverlay.toggle()
+            onToggleMusic: {
+                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+                switchThemeProc.running = true;
+            }
+            onOpenThemePicker: root.openThemePicker()
+            onToggleTheme: {
+                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
+                switchThemeProc.running = true;
+            }
+            onOpenTrayMenu: function(item, ax) { trayMenu.openFor(item, ax); }
+        }
+    }
+
+    // Theme 3: Kintsugi Seiji Architectural Ledger Top Bar (LazyLoaded — 0 KB when inactive)
+    LazyLoader {
+        id: kintsugiBarLoader
+        active: root.activeThemeId === "kintsugi"
+
+        KintsugiBar {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
             onToggleNotifications: notifyCenter.toggleDrawer()
@@ -1465,92 +1492,82 @@ ShellRoot {
                                                 }
                                             }
 
-                                            // Theme 3 (Kintsugi: real lacquer wallpaper + 3-island gold Dynamic Island + gold windows)
+                                            // Theme 3 (Kintsugi: Seiji patina-teal ceramic wallpaper + flush hairline ledger bar)
                                             Item {
                                                 anchors.fill: parent
                                                 visible: modelData.style === "kintsugi"
 
                                                 Image {
                                                     anchors.fill: parent
-                                                    source: "file:///home/mtm/.config/hypr-themes/kintsugi/wallpaper.jpg"
+                                                    source: "file:///home/mtm/.config/hypr-themes/kintsugi/banner.jpg"
                                                     fillMode: Image.PreserveAspectCrop
-                                                    mipmap: true
+                                                    asynchronous: true
+                                                    opacity: 0.88
                                                 }
 
-                                                // Top 3 floating urushi & gold pills
-                                                Item {
+                                                // Flush edge-to-edge architectural top ledger
+                                                Rectangle {
                                                     anchors.top: parent.top
                                                     anchors.left: parent.left
                                                     anchors.right: parent.right
-                                                    anchors.topMargin: 6
-                                                    anchors.leftMargin: 8
-                                                    anchors.rightMargin: 8
                                                     height: 14
+                                                    color: "#F00C1011"
 
                                                     Rectangle {
+                                                        anchors.bottom: parent.bottom
                                                         anchors.left: parent.left
-                                                        anchors.verticalCenter: parent.verticalCenter
-                                                        width: 46; height: 13; radius: 5
-                                                        color: "#D90B0A08"
-                                                        border.width: 1; border.color: "#38d4b16a"
-                                                        Rectangle {
-                                                            x: 5; y: 4; width: 5; height: 5; radius: 2; color: "#d4b16a"
-                                                        }
-                                                    }
-
-                                                    Rectangle {
-                                                        anchors.centerIn: parent
-                                                        width: 66; height: 13; radius: 5
-                                                        color: "#EB0B0A08"
-                                                        border.width: 1; border.color: "#66d4b16a"
-                                                        Rectangle {
-                                                            anchors.top: parent.top
-                                                            anchors.horizontalCenter: parent.horizontalCenter
-                                                            width: 34; height: 1; color: "#f0d79a"
-                                                        }
-                                                        Rectangle {
-                                                            anchors.centerIn: parent
-                                                            width: 28; height: 3; radius: 1; color: "#f3ece0"
-                                                        }
-                                                    }
-
-                                                    Rectangle {
                                                         anchors.right: parent.right
+                                                        height: 1
+                                                        color: "#336CA8A2"
+                                                    }
+
+                                                    Rectangle {
+                                                        anchors.bottom: parent.bottom
+                                                        anchors.left: parent.left
+                                                        width: 14; height: 1
+                                                        color: "#cbb482"
+                                                    }
+
+                                                    Row {
+                                                        x: 5; anchors.verticalCenter: parent.verticalCenter
+                                                        spacing: 5
+                                                        Rectangle { width: 5; height: 5; radius: 1; color: "#cbb482" }
+                                                        Rectangle { width: 14; height: 2; color: "#6ca8a2"; anchors.verticalCenter: parent.verticalCenter }
+                                                        Rectangle { width: 8; height: 2; color: "#44ebe8e0"; anchors.verticalCenter: parent.verticalCenter }
+                                                    }
+
+                                                    Row {
+                                                        anchors.right: parent.right
+                                                        anchors.rightMargin: 6
                                                         anchors.verticalCenter: parent.verticalCenter
-                                                        width: 42; height: 13; radius: 5
-                                                        color: "#D90B0A08"
-                                                        border.width: 1; border.color: "#38d4b16a"
-                                                        Rectangle {
-                                                            anchors.right: parent.right
-                                                            anchors.rightMargin: 4
-                                                            anchors.verticalCenter: parent.verticalCenter
-                                                            width: 10; height: 6; radius: 3; color: "#d4b16a"
-                                                        }
+                                                        spacing: 5
+                                                        Rectangle { width: 16; height: 3; color: "#ebe8e0" }
+                                                        Rectangle { width: 8; height: 3; color: "#cbb482" }
                                                     }
                                                 }
 
-                                                // Gold-seamed translucent window on left, showing kintsugi gold seams on right
+                                                // Sharp 3px Seiji ceramic window on left, leaving patina seam visible on right
                                                 Rectangle {
                                                     anchors.left: parent.left
                                                     anchors.top: parent.top
                                                     anchors.bottom: parent.bottom
-                                                    anchors.topMargin: 26
-                                                    anchors.leftMargin: 10
-                                                    anchors.bottomMargin: 10
-                                                    width: 126
-                                                    radius: 8
-                                                    color: "#CC0E0C09"
+                                                    anchors.topMargin: 22
+                                                    anchors.leftMargin: 9
+                                                    anchors.bottomMargin: 9
+                                                    width: 118
+                                                    radius: 3
+                                                    color: "#CC0F1516"
                                                     border.width: 1
-                                                    border.color: "#AAd4b16a"
+                                                    border.color: "#996ca8a2"
 
                                                     Rectangle {
-                                                        x: 10; y: 12; width: 42; height: 4; radius: 2; color: "#d4b16a"
+                                                        x: 9; y: 11; width: 42; height: 3; color: "#6ca8a2"
                                                     }
                                                     Rectangle {
-                                                        x: 10; y: 22; width: 72; height: 3; radius: 2; color: "#44f3ece0"
+                                                        x: 9; y: 20; width: 68; height: 2; color: "#44ebe8e0"
                                                     }
                                                     Rectangle {
-                                                        x: 10; y: 30; width: 54; height: 3; radius: 2; color: "#28f3ece0"
+                                                        x: 9; y: 27; width: 50; height: 2; color: "#36cbb482"
                                                     }
                                                 }
                                             }
