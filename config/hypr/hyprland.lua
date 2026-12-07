@@ -612,7 +612,7 @@ hl.window_rule({
     size      = "(monitor_w*0.68) (monitor_h*0.66)",
     center    = true,
     workspace = "special:music silent",
-    opacity   = "0.92 0.88 1.0",
+    opacity   = "0.88 0.84 1.0",
 })
 
 hl.window_rule({
