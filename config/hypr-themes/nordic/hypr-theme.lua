@@ -45,10 +45,10 @@ return {
         blur = {
             enabled           = true,
             size              = 6,
-            passes            = 3,
+            passes            = 2,
             new_optimizations = true,
             ignore_opacity    = true,
-            xray              = false,
+            xray              = true,
             brightness        = 0.88,
             vibrancy          = 0.12,
             noise             = 0.012,
