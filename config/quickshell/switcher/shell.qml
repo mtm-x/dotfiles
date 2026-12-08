@@ -880,7 +880,7 @@ ShellRoot {
         borderColor: root.themeBorder
     }
 
-    // Native Theme-Adaptive Application Launcher (SUPER + A — replaces Rofi, LazyLoaded = 0 KB idle RAM)
+    // Native Theme-Adaptive Application Launcher (SUPER + A — LazyLoaded = 0 KB idle RAM)
     IpcHandler {
         target: "launcher"
 

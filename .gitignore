@@ -12,11 +12,13 @@ tmp_files/
 
 # Generated local symlinks & theme state
 current_wallpaper
-banner.png
 config/hypr-themes/current
 config/hypr-themes/saved_wallpaper
 config/hypr-themes/last_wallpaper
 config/hypr-themes/power_style
+config/hypr-themes/launcher_banner.jpg
+config/hypr-themes/launcher_freq.json
+config/hypr-themes/notify_prefs.json
 
 # Editor / OS junk
 .vscode/

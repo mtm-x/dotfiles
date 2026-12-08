@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =====================================================================
 # Standalone Hyprland 0.57+ (Lua) Dotfiles Installer
-# Stack: Hyprland (Lua) + Quickshell + Rofi + Kitty + Zsh + Vim
+# Stack: Hyprland (Lua) + Quickshell + Kitty + Zsh + Vim
 # =====================================================================
 set -euo pipefail
 
@@ -89,7 +89,6 @@ install_packages() {
         hyprland hyprlock hypridle hyprsunset hyprpicker hyprpolkitagent
         xdg-desktop-portal-hyprland uwsm
         gvfs gvfs-mtp python-dbus python-gobject fd wl-clipboard
-        rofi
         kitty zsh starship fastfetch vim yazi loupe btop jq
         grim slurp satty playerctl brightnessctl imagemagick libvips
         wireplumber pipewire-pulse network-manager-applet
@@ -121,7 +120,6 @@ fi
 # 1. Deploy ~/.config directories
 deploy_dir "$SCRIPT_DIR/config/hypr"             "$HOME/.config/hypr"             "Hyprland (Lua)"
 deploy_dir "$SCRIPT_DIR/config/hypr-themes"      "$HOME/.config/hypr-themes"      "Hyprland Themes"
-deploy_dir "$SCRIPT_DIR/config/rofi"             "$HOME/.config/rofi"             "Rofi"
 deploy_dir "$SCRIPT_DIR/config/fastfetch"        "$HOME/.config/fastfetch"        "Fastfetch"
 deploy_dir "$SCRIPT_DIR/config/kitty"            "$HOME/.config/kitty"            "Kitty"
 deploy_dir "$SCRIPT_DIR/config/starship"         "$HOME/.config/starship"         "Starship"
@@ -199,7 +197,7 @@ if [[ -f "$SCRIPT_DIR/vim/.vimrc" ]]; then
     log_ok "Deployed ${CYAN}Vim${NC} (~/.vimrc & ~/.vim)"
 fi
 
-# 3. Wallpapers & default wallpaper/Rofi banner links
+# 3. Wallpapers & default wallpaper link
 if $COPY_WALLS && [[ -d "$SCRIPT_DIR/wallpapers" ]]; then
     run_cmd mkdir -p "$HOME/Pictures/wallpapers"
     run_cmd cp -an "$SCRIPT_DIR/wallpapers/." "$HOME/Pictures/wallpapers/"
@@ -209,10 +207,7 @@ fi
 DEFAULT_WALL="$HOME/Pictures/wallpapers/1401182.jpg"
 if [[ ! -e "$HOME/.config/hypr/current_wallpaper" && -f "$DEFAULT_WALL" ]]; then
     run_cmd ln -sf "$DEFAULT_WALL" "$HOME/.config/hypr/current_wallpaper"
-fi
-if [[ -e "$HOME/.config/hypr/current_wallpaper" ]]; then
-    run_cmd ln -sf "$HOME/.config/hypr/current_wallpaper" "$HOME/.config/rofi/banner.png"
-    log_ok "Linked current_wallpaper & Rofi banner"
+    log_ok "Linked current_wallpaper"
 fi
 
 # 4. Reload live Hyprland session if active

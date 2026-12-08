@@ -252,7 +252,7 @@ hl.bind(MOD .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, descripti
 hl.bind(MOD .. " + SHIFT + Z", hl.dsp.window.drag(),   { mouse = true, description = "Hold to move window" })
 hl.bind(MOD .. " + SHIFT + X", hl.dsp.window.resize(), { mouse = true, description = "Hold to resize window" })
 
--- Custom Shell (Rofi, Quickshell Bar/Notifications/Switcher, Theme Switcher, Lock, Logout)
+-- Custom Shell (Quickshell Launcher/Bar/Notifications/Switcher, Theme Switcher, Lock, Logout)
 hl.bind(MOD .. " + A",         hl.dsp.exec_cmd("qs -c switcher ipc call launcher toggle"),                                                 { description = "Application launcher" })
 hl.bind(MOD .. " + N",         hl.dsp.exec_cmd("qs -c switcher ipc call notify toggle"),                                                  { description = "Notifications drawer" })
 hl.bind(MOD .. " + Z",         hl.dsp.exec_cmd(home .. "/.config/personal_scripts/theme-switch.sh --bar-toggle"),                         { description = "Toggle bar / deck" })
@@ -397,14 +397,6 @@ hl.bind(MOD .. " + ALT + S",            hl.dsp.window.move({ workspace = "specia
 ---------------------
 ---- LAYER RULES ----
 ---------------------
-hl.layer_rule({
-    name         = "rofi-blur-anim",
-    match        = { namespace = "^rofi$" },
-    blur         = true,
-    ignore_alpha = 0.6,
-    no_anim      = true,
-})
-
 hl.layer_rule({
     name         = "quickshell-switcher",
     match        = { namespace = "^quickshell-switcher$" },

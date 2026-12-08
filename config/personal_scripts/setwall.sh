@@ -6,7 +6,7 @@
 set -euo pipefail
 
 CURRENT_LINK="$HOME/.config/hypr/current_wallpaper"
-ROFI_BANNER="$HOME/.config/rofi/banner.jpg"
+LAUNCHER_BANNER="$HOME/.config/hypr-themes/launcher_banner.jpg"
 
 if [[ "${1:-}" == "--restore" ]]; then
     if [[ ! -f "$CURRENT_LINK" ]]; then
@@ -27,16 +27,16 @@ fi
 # Pre-scale tiny fast launcher banner (~35 KB) so launcher opens instantly
 if command -v vipsthumbnail >/dev/null 2>&1; then
     (
-        TMP_BANNER="${ROFI_BANNER%.jpg}.tmp.jpg"
+        TMP_BANNER="${LAUNCHER_BANNER%.jpg}.tmp.jpg"
         if vipsthumbnail "$WALLPAPER" --size 960x540 -o "${TMP_BANNER}[Q=84,strip]" >/dev/null 2>&1; then
-            mv -f "$TMP_BANNER" "$ROFI_BANNER"
+            mv -f "$TMP_BANNER" "$LAUNCHER_BANNER"
         else
-            ln -sf "$CURRENT_LINK" "$ROFI_BANNER"
+            ln -sf "$CURRENT_LINK" "$LAUNCHER_BANNER"
         fi
         qs -c switcher ipc call launcher syncWall >/dev/null 2>&1 || true
     ) &
 else
-    ln -sf "$CURRENT_LINK" "$ROFI_BANNER"
+    ln -sf "$CURRENT_LINK" "$LAUNCHER_BANNER"
     qs -c switcher ipc call launcher syncWall >/dev/null 2>&1 || true
 fi
 

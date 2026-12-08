@@ -480,7 +480,7 @@ Item {
         command: [
             "sh", "-c",
             "W=$(readlink -f \"$HOME/.config/hypr/current_wallpaper\" 2>/dev/null || true); " +
-            "B=\"$HOME/.config/rofi/banner.jpg\"; " +
+            "B=\"$HOME/.config/hypr-themes/launcher_banner.jpg\"; " +
             "if [ -n \"$W\" ] && [ -f \"$W\" ]; then " +
             "  WT=$(stat -c %Y \"$W\" 2>/dev/null || echo 0); " +
             "  BT=$(stat -c %Y \"$B\" 2>/dev/null || echo 0); " +

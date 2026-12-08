@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Hyprland Desktop Theme Switcher
-# Synchronizes: Hyprland, Quickshell TopBar & NotifyCenter,
-# Rofi, Wlogout, Hyprlock, Kitty, and theme wallpapers.
+# Synchronizes: Hyprland, Quickshell Bar/Launcher/NotifyCenter,
+# Wlogout, Hyprlock, Kitty, Fastfetch, and theme wallpapers.
 #
 # Usage:
 #   theme-switch.sh                         # Open Quickshell visual theme card deck
@@ -104,7 +104,6 @@ apply_theme() {
 
     # 1. Atomically update all themed config symlinks
     link_if_exists "$tdir/hypr-theme.lua"      "$HOME/.config/hypr/theme.lua"
-    link_if_exists "$tdir/rofi-theme.rasi"     "$HOME/.config/rofi/theme.rasi"
     link_if_exists "$tdir/wlogout-layout"      "$HOME/.config/wlogout/layout_custom"
     link_if_exists "$tdir/wlogout-style.css"   "$HOME/.config/wlogout/style_custom.css"
     link_if_exists "$tdir/hyprlock.conf"       "$HOME/.config/hypr/hyprlock.conf"
@@ -122,8 +121,7 @@ apply_theme() {
     qs_call theme morph "$id" "$THEME_JP"
     sleep 0.14
 
-    # 3. Close any open Rofi/Wlogout overlays so they reopen with the new skin
-    pkill -x rofi >/dev/null 2>&1 || true
+    # 3. Close any open Wlogout overlay so it reopens with the new skin
     pkill -x wlogout >/dev/null 2>&1 || true
 
     # 4. Reload Hyprland (smoothly animates borders, gaps, rounding & blur)

@@ -9,7 +9,7 @@ WALL="$(realpath "$WALL")"
 
 THEMES_DIR="$HOME/.config/hypr-themes"
 CURRENT_LINK="$HOME/.config/hypr/current_wallpaper"
-ROFI_BANNER="$HOME/.config/rofi/banner.jpg"
+LAUNCHER_BANNER="$HOME/.config/hypr-themes/launcher_banner.jpg"
 
 # Persist as the user's explicit choice (survives theme switches and reboots)
 ln -sfn "$WALL" "$CURRENT_LINK"
@@ -19,16 +19,16 @@ printf '%s\n' "$WALL" > "$THEMES_DIR/last_wallpaper"
 # Pre-scale tiny fast launcher banner (~35 KB) in background so launcher opens with zero lag
 if command -v vipsthumbnail >/dev/null 2>&1; then
     (
-        TMP_BANNER="${ROFI_BANNER%.jpg}.tmp.jpg"
+        TMP_BANNER="${LAUNCHER_BANNER%.jpg}.tmp.jpg"
         if vipsthumbnail "$WALL" --size 960x540 -o "${TMP_BANNER}[Q=84,strip]" >/dev/null 2>&1; then
-            mv -f "$TMP_BANNER" "$ROFI_BANNER"
+            mv -f "$TMP_BANNER" "$LAUNCHER_BANNER"
         else
-            ln -sfn "$CURRENT_LINK" "$ROFI_BANNER"
+            ln -sfn "$CURRENT_LINK" "$LAUNCHER_BANNER"
         fi
         qs -c switcher ipc call launcher syncWall >/dev/null 2>&1 || true
     ) &
 else
-    ln -sfn "$CURRENT_LINK" "$ROFI_BANNER"
+    ln -sfn "$CURRENT_LINK" "$LAUNCHER_BANNER"
     qs -c switcher ipc call launcher syncWall >/dev/null 2>&1 || true
 fi
 
