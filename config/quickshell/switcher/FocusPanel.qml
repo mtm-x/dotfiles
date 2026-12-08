@@ -30,9 +30,14 @@ Item {
     property bool autoDnd: true
     property string pinnedTaskId: ""
 
-    // Persistent task list: [{ id, text, done, urgent }]
-    property var tasks: []
+    // Persistent multi-list task store: [{ id, title, tasks: [{ id, text, done, urgent }] }]
+    property var taskLists: [{ id: "today", title: "Today", tasks: [] }]
+    property string activeListId: "today"
     property bool tasksLoaded: false
+
+    // Inline list creation / rename UI state
+    property bool creatingList: false
+    property string renamingListId: ""
 
     readonly property bool isSumi: themeId === "sumi-ink"
     readonly property bool isKintsugi: themeId === "kintsugi"
@@ -54,12 +59,22 @@ Item {
         return formatMMSS(remainingSeconds);
     }
 
-    readonly property bool barActive: running || remainingSeconds < totalSeconds
+    readonly property var activeListObj: {
+        for (var i = 0; i < taskLists.length; i++) {
+            if (taskLists[i].id === activeListId) return taskLists[i];
+        }
+        return taskLists.length > 0 ? taskLists[0] : { id: "today", title: "Today", tasks: [] };
+    }
+
+    readonly property var activeTasks: activeListObj ? (activeListObj.tasks || []) : []
 
     readonly property string pinnedTaskText: {
         if (!pinnedTaskId) return "";
-        for (var i = 0; i < tasks.length; i++) {
-            if (tasks[i].id === pinnedTaskId) return tasks[i].text;
+        for (var i = 0; i < taskLists.length; i++) {
+            var arr = taskLists[i].tasks || [];
+            for (var j = 0; j < arr.length; j++) {
+                if (arr[j].id === pinnedTaskId) return arr[j].text;
+            }
         }
         return "";
     }
@@ -149,14 +164,18 @@ Item {
 
     function toggle() {
         if (!fp.tasksLoaded) loadTasks();
+        fp.creatingList = false;
+        fp.renamingListId = "";
         fp.open = !fp.open;
     }
 
     function close() {
+        fp.creatingList = false;
+        fp.renamingListId = "";
         fp.open = false;
     }
 
-    // --- Task Persistence (~/.config/hypr-themes/tasks.json) ---
+    // --- Multi-List Task Persistence (~/.config/hypr-themes/tasks.json) ---
     function loadTasks() {
         loadBuf = "";
         loadTasksProc.running = false;
@@ -164,7 +183,11 @@ Item {
     }
 
     function saveTasks() {
-        var json = JSON.stringify(fp.tasks);
+        var payload = {
+            activeListId: fp.activeListId,
+            lists: fp.taskLists
+        };
+        var json = JSON.stringify(payload);
         saveTasksProc.running = false;
         saveTasksProc.command = [
             "sh", "-c",
@@ -174,83 +197,164 @@ Item {
         saveTasksProc.running = true;
     }
 
+    function sortTasks(arr) {
+        var copy = arr.slice();
+        copy.sort(function(a, b) {
+            if (a.done !== b.done) return a.done ? 1 : -1;
+            if (a.urgent !== b.urgent) return a.urgent ? -1 : 1;
+            return 0;
+        });
+        return copy;
+    }
+
+    function updateActiveListTasks(fn) {
+        var updated = [];
+        for (var i = 0; i < fp.taskLists.length; i++) {
+            var lst = fp.taskLists[i];
+            if (lst.id === fp.activeListId) {
+                updated.push({ id: lst.id, title: lst.title, tasks: fn(lst.tasks || []) });
+            } else {
+                updated.push(lst);
+            }
+        }
+        fp.taskLists = updated;
+        saveTasks();
+    }
+
+    function addList(rawTitle) {
+        var title = (rawTitle || "").trim();
+        if (!title) return;
+        var id = "list_" + String(Date.now()) + "_" + Math.floor(Math.random() * 1000);
+        var next = fp.taskLists.slice();
+        next.push({ id: id, title: title, tasks: [] });
+        fp.taskLists = next;
+        fp.activeListId = id;
+        fp.creatingList = false;
+        saveTasks();
+    }
+
+    function renameList(listId, rawTitle) {
+        var title = (rawTitle || "").trim();
+        fp.renamingListId = "";
+        if (!title) return;
+        var next = [];
+        for (var i = 0; i < fp.taskLists.length; i++) {
+            var lst = fp.taskLists[i];
+            if (lst.id === listId) {
+                next.push({ id: lst.id, title: title, tasks: lst.tasks || [] });
+            } else {
+                next.push(lst);
+            }
+        }
+        fp.taskLists = next;
+        saveTasks();
+    }
+
+    function deleteList(listId) {
+        if (fp.taskLists.length <= 1) return;
+        var next = [];
+        for (var i = 0; i < fp.taskLists.length; i++) {
+            var lst = fp.taskLists[i];
+            if (lst.id === listId) {
+                var arr = lst.tasks || [];
+                for (var j = 0; j < arr.length; j++) {
+                    if (arr[j].id === fp.pinnedTaskId) fp.pinnedTaskId = "";
+                }
+            } else {
+                next.push(lst);
+            }
+        }
+        fp.taskLists = next;
+        if (fp.activeListId === listId && next.length > 0) {
+            fp.activeListId = next[0].id;
+        }
+        saveTasks();
+    }
+
+    function selectList(listId) {
+        if (fp.activeListId === listId) return;
+        fp.activeListId = listId;
+        fp.creatingList = false;
+        fp.renamingListId = "";
+        saveTasks();
+    }
+
     function addTask(rawText) {
         var t = (rawText || "").trim();
         if (!t) return;
-        var next = fp.tasks.slice();
-        var id = String(Date.now()) + "_" + Math.floor(Math.random() * 1000);
-        next.unshift({ id: id, text: t, done: false, urgent: false });
-        fp.tasks = next;
-        saveTasks();
+        updateActiveListTasks(function(arr) {
+            var next = arr.slice();
+            var id = String(Date.now()) + "_" + Math.floor(Math.random() * 1000);
+            next.unshift({ id: id, text: t, done: false, urgent: false });
+            return sortTasks(next);
+        });
     }
 
     function toggleTaskDone(id) {
-        var next = [];
-        for (var i = 0; i < fp.tasks.length; i++) {
-            var item = fp.tasks[i];
-            if (item.id === id) {
-                next.push({ id: item.id, text: item.text, done: !item.done, urgent: item.urgent });
-                if (!item.done && fp.pinnedTaskId === id) fp.pinnedTaskId = "";
-            } else {
-                next.push(item);
+        updateActiveListTasks(function(arr) {
+            var next = [];
+            for (var i = 0; i < arr.length; i++) {
+                var item = arr[i];
+                if (item.id === id) {
+                    next.push({ id: item.id, text: item.text, done: !item.done, urgent: item.urgent });
+                    if (!item.done && fp.pinnedTaskId === id) fp.pinnedTaskId = "";
+                } else {
+                    next.push(item);
+                }
             }
-        }
-        // Keep open tasks above done tasks
-        next.sort(function(a, b) {
-            if (a.done !== b.done) return a.done ? 1 : -1;
-            if (a.urgent !== b.urgent) return a.urgent ? -1 : 1;
-            return 0;
+            return sortTasks(next);
         });
-        fp.tasks = next;
-        saveTasks();
     }
 
     function toggleTaskUrgent(id) {
-        var next = [];
-        for (var i = 0; i < fp.tasks.length; i++) {
-            var item = fp.tasks[i];
-            if (item.id === id) {
-                next.push({ id: item.id, text: item.text, done: item.done, urgent: !item.urgent });
-            } else {
-                next.push(item);
+        updateActiveListTasks(function(arr) {
+            var next = [];
+            for (var i = 0; i < arr.length; i++) {
+                var item = arr[i];
+                if (item.id === id) {
+                    next.push({ id: item.id, text: item.text, done: item.done, urgent: !item.urgent });
+                } else {
+                    next.push(item);
+                }
             }
-        }
-        next.sort(function(a, b) {
-            if (a.done !== b.done) return a.done ? 1 : -1;
-            if (a.urgent !== b.urgent) return a.urgent ? -1 : 1;
-            return 0;
+            return sortTasks(next);
         });
-        fp.tasks = next;
-        saveTasks();
     }
 
     function deleteTask(id) {
-        var next = [];
-        for (var i = 0; i < fp.tasks.length; i++) {
-            if (fp.tasks[i].id !== id) next.push(fp.tasks[i]);
-        }
         if (fp.pinnedTaskId === id) fp.pinnedTaskId = "";
-        fp.tasks = next;
-        saveTasks();
+        updateActiveListTasks(function(arr) {
+            var next = [];
+            for (var i = 0; i < arr.length; i++) {
+                if (arr[i].id !== id) next.push(arr[i]);
+            }
+            return next;
+        });
     }
 
     function clearDoneTasks() {
-        var next = [];
-        for (var i = 0; i < fp.tasks.length; i++) {
-            if (!fp.tasks[i].done) next.push(fp.tasks[i]);
-        }
-        fp.tasks = next;
-        saveTasks();
+        updateActiveListTasks(function(arr) {
+            var next = [];
+            for (var i = 0; i < arr.length; i++) {
+                if (!arr[i].done) next.push(arr[i]);
+            }
+            return next;
+        });
     }
 
-    function openCount() {
+    function listOpenCount(lst) {
+        var arr = (lst && lst.tasks) ? lst.tasks : [];
         var c = 0;
-        for (var i = 0; i < fp.tasks.length; i++) if (!fp.tasks[i].done) c++;
+        for (var i = 0; i < arr.length; i++) if (!arr[i].done) c++;
         return c;
     }
 
+    function openCount() {
+        return listOpenCount(fp.activeListObj);
+    }
+
     function doneCount() {
-        return fp.tasks.length - openCount();
+        return fp.activeTasks.length - openCount();
     }
 
     Timer {
@@ -272,16 +376,28 @@ Item {
     Process {
         id: loadTasksProc
         running: false
-        command: ["sh", "-c", "cat \"$HOME/.config/hypr-themes/tasks.json\" 2>/dev/null || echo '[]'"]
+        command: ["sh", "-c", "cat \"$HOME/.config/hypr-themes/tasks.json\" 2>/dev/null || echo ''"]
         stdout: SplitParser {
-            onRead: function(line) { fp.loadBuf += line; }
+            splitMarker: ""
+            onRead: function(chunk) { fp.loadBuf += chunk; }
         }
         onExited: {
-            try {
-                var parsed = JSON.parse(fp.loadBuf.trim() || "[]");
-                if (Array.isArray(parsed)) fp.tasks = parsed;
-            } catch (e) {
-                fp.tasks = [];
+            var raw = fp.loadBuf.trim();
+            if (raw !== "") {
+                try {
+                    var parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        // Auto-migrate legacy flat task array into default "Today" list
+                        fp.taskLists = [{ id: "today", title: "Today", tasks: parsed }];
+                        fp.activeListId = "today";
+                    } else if (parsed && Array.isArray(parsed.lists) && parsed.lists.length > 0) {
+                        fp.taskLists = parsed.lists;
+                        fp.activeListId = parsed.activeListId || parsed.lists[0].id;
+                    }
+                } catch (e) {
+                    fp.taskLists = [{ id: "today", title: "Today", tasks: [] }];
+                    fp.activeListId = "today";
+                }
             }
             fp.tasksLoaded = true;
         }
@@ -327,7 +443,7 @@ Item {
 
                 Keys.onEscapePressed: fp.close()
                 Keys.onPressed: function(ev) {
-                    if (taskInput.activeFocus) return;
+                    if (taskInput.activeFocus || listTitleInput.activeFocus) return;
                     if (ev.key === Qt.Key_Space) { fp.toggleRun(); ev.accepted = true; }
                     else if (ev.key === Qt.Key_R) { fp.resetTimer(); ev.accepted = true; }
                     else if (ev.key === Qt.Key_S) { fp.advancePhase(false); ev.accepted = true; }
@@ -347,12 +463,12 @@ Item {
                     }
                 }
 
-                // Split Card: Pomodoro (Left) + Tasks (Right)
+                // Split Card: Pomodoro (Left) + Multi-List Tasks (Right)
                 Rectangle {
                     id: focusCard
                     anchors.centerIn: parent
-                    width: 780
-                    height: 460
+                    width: 840
+                    height: 486
                     radius: fp.cardRadius
                     color: fp.surfaceBg
                     border.width: 1
@@ -691,22 +807,211 @@ Item {
                             color: fp.borderColor
                         }
 
-                        // ── RIGHT PANE: PERSISTENT TASK MANAGER ──
+                        // ── RIGHT PANE: MULTI-LIST TASK MANAGER ──
                         Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
 
                             ColumnLayout {
                                 anchors.fill: parent
-                                anchors.margins: 22
-                                spacing: 12
+                                anchors.margins: 20
+                                spacing: 11
 
-                                // Header + counts + Clear Done
+                                // Scrollable Task List Tabs + New List (+)
                                 RowLayout {
                                     Layout.fillWidth: true
+                                    spacing: 6
+
+                                    Flickable {
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 30
+                                        contentWidth: listTabsRow.implicitWidth
+                                        contentHeight: 30
+                                        clip: true
+                                        flickableDirection: Flickable.HorizontalFlick
+                                        boundsBehavior: Flickable.StopAtBounds
+
+                                        Row {
+                                            id: listTabsRow
+                                            spacing: 6
+                                            height: 30
+
+                                            Repeater {
+                                                model: fp.taskLists
+
+                                                delegate: Rectangle {
+                                                    id: listTab
+                                                    readonly property bool active: modelData.id === fp.activeListId
+                                                    readonly property int cnt: fp.listOpenCount(modelData)
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    width: tabInnerRow.implicitWidth + 18
+                                                    height: 28
+                                                    radius: fp.innerRadius
+                                                    color: active ? fp.accentColor : (ltMa.containsMouse ? "#1CFFFFFF" : "#10FFFFFF")
+                                                    border.width: 1
+                                                    border.color: active ? fp.accentColor : "#14FFFFFF"
+                                                    Behavior on color { ColorAnimation { duration: 120 } }
+
+                                                    Row {
+                                                        id: tabInnerRow
+                                                        anchors.centerIn: parent
+                                                        spacing: 6
+
+                                                        Text {
+                                                            anchors.verticalCenter: parent.verticalCenter
+                                                            text: modelData.title
+                                                            color: listTab.active ? fp.fgOnAccent : "#cbc7bf"
+                                                            font.family: "Inter"
+                                                            font.pixelSize: 12
+                                                            font.bold: listTab.active
+                                                        }
+
+                                                        Text {
+                                                            visible: listTab.cnt > 0
+                                                            anchors.verticalCenter: parent.verticalCenter
+                                                            text: String(listTab.cnt)
+                                                            color: listTab.active ? fp.fgOnAccent : "#7d7973"
+                                                            font.family: "JetBrainsMono Nerd Font"
+                                                            font.pixelSize: 10
+                                                            font.bold: true
+                                                            opacity: listTab.active ? 0.85 : 1.0
+                                                        }
+                                                    }
+
+                                                    MouseArea {
+                                                        id: ltMa
+                                                        anchors.fill: parent
+                                                        hoverEnabled: true
+                                                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                                        cursorShape: Qt.PointingHandCursor
+                                                        onClicked: function(ev) {
+                                                            if (ev.button === Qt.RightButton) {
+                                                                fp.selectList(modelData.id);
+                                                                fp.creatingList = false;
+                                                                fp.renamingListId = modelData.id;
+                                                                listTitleInput.text = modelData.title;
+                                                                listTitleInput.forceActiveFocus();
+                                                                listTitleInput.selectAll();
+                                                            } else {
+                                                                fp.selectList(modelData.id);
+                                                            }
+                                                        }
+                                                        onDoubleClicked: {
+                                                            fp.creatingList = false;
+                                                            fp.renamingListId = modelData.id;
+                                                            listTitleInput.text = modelData.title;
+                                                            listTitleInput.forceActiveFocus();
+                                                            listTitleInput.selectAll();
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    // + New List button
+                                    Rectangle {
+                                        Layout.preferredWidth: 28
+                                        Layout.preferredHeight: 28
+                                        radius: fp.innerRadius
+                                        color: fp.creatingList ? fp.accentColor : (addListMa.containsMouse ? "#20FFFFFF" : "#12FFFFFF")
+                                        border.width: 1
+                                        border.color: fp.creatingList ? fp.accentColor : "#1AFFFFFF"
+
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: "+"
+                                            color: fp.creatingList ? fp.fgOnAccent : "#d4d0c8"
+                                            font.family: "JetBrainsMono Nerd Font"
+                                            font.pixelSize: 14
+                                            font.bold: true
+                                        }
+
+                                        MouseArea {
+                                            id: addListMa
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                fp.renamingListId = "";
+                                                fp.creatingList = !fp.creatingList;
+                                                if (fp.creatingList) {
+                                                    listTitleInput.text = "";
+                                                    listTitleInput.forceActiveFocus();
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Inline Create / Rename List Title Bar
+                                Rectangle {
+                                    visible: fp.creatingList || fp.renamingListId !== ""
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 34
+                                    radius: fp.innerRadius
+                                    color: "#18FFFFFF"
+                                    border.width: 1
+                                    border.color: fp.accentColor
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 10
+                                        anchors.rightMargin: 8
+                                        spacing: 8
+
+                                        Text {
+                                            text: fp.renamingListId !== "" ? "Rename:" : "New list:"
+                                            color: fp.accentColor
+                                            font.family: "Inter"
+                                            font.pixelSize: 11
+                                            font.bold: true
+                                        }
+
+                                        TextInput {
+                                            id: listTitleInput
+                                            Layout.fillWidth: true
+                                            color: "#f4f1ea"
+                                            font.family: "Inter"
+                                            font.pixelSize: 12
+                                            clip: true
+                                            selectByMouse: true
+
+                                            Text {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                visible: listTitleInput.text === ""
+                                                text: "e.g. Dec 08, Kernel, Zephyr..."
+                                                color: "#6b6761"
+                                                font.family: "Inter"
+                                                font.pixelSize: 11
+                                            }
+
+                                            Keys.onEscapePressed: {
+                                                fp.creatingList = false;
+                                                fp.renamingListId = "";
+                                                focusStage.forceActiveFocus();
+                                            }
+
+                                            Keys.onReturnPressed: {
+                                                if (fp.renamingListId !== "") {
+                                                    fp.renameList(fp.renamingListId, listTitleInput.text);
+                                                } else if (fp.creatingList) {
+                                                    fp.addList(listTitleInput.text);
+                                                }
+                                                listTitleInput.text = "";
+                                                taskInput.forceActiveFocus();
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Active List Header (Title + open count + Rename / Delete List / Clear Done)
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
 
                                     Text {
-                                        text: "Tasks"
+                                        text: fp.activeListObj ? fp.activeListObj.title : "Tasks"
                                         color: "#f4f1ea"
                                         font.family: "Inter"
                                         font.pixelSize: 15
@@ -722,12 +1027,43 @@ Item {
 
                                     Item { Layout.fillWidth: true }
 
+                                    // Rename current list button
+                                    Rectangle {
+                                        Layout.preferredWidth: renTxt.implicitWidth + 12
+                                        Layout.preferredHeight: 22
+                                        radius: fp.innerRadius
+                                        color: renMa.containsMouse ? "#1EFFFFFF" : "transparent"
+
+                                        Text {
+                                            id: renTxt
+                                            anchors.centerIn: parent
+                                            text: "Rename"
+                                            color: renMa.containsMouse ? "#f4f1ea" : "#7d7973"
+                                            font.family: "Inter"
+                                            font.pixelSize: 11
+                                        }
+                                        MouseArea {
+                                            id: renMa
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                fp.creatingList = false;
+                                                fp.renamingListId = fp.activeListId;
+                                                listTitleInput.text = fp.activeListObj ? fp.activeListObj.title : "";
+                                                listTitleInput.forceActiveFocus();
+                                                listTitleInput.selectAll();
+                                            }
+                                        }
+                                    }
+
+                                    // Clear done tasks in current list
                                     Rectangle {
                                         visible: fp.doneCount() > 0
-                                        Layout.preferredWidth: clrTxt.implicitWidth + 14
-                                        Layout.preferredHeight: 24
+                                        Layout.preferredWidth: clrTxt.implicitWidth + 12
+                                        Layout.preferredHeight: 22
                                         radius: fp.innerRadius
-                                        color: clrMa.containsMouse ? "#20FFFFFF" : "#10FFFFFF"
+                                        color: clrMa.containsMouse ? "#1EFFFFFF" : "#10FFFFFF"
 
                                         Text {
                                             id: clrTxt
@@ -745,9 +1081,33 @@ Item {
                                             onClicked: fp.clearDoneTasks()
                                         }
                                     }
+
+                                    // Delete current list (only when >1 list exists)
+                                    Rectangle {
+                                        visible: fp.taskLists.length > 1
+                                        Layout.preferredWidth: 22
+                                        Layout.preferredHeight: 22
+                                        radius: fp.innerRadius
+                                        color: delListMa.containsMouse ? "#2Edc2626" : "transparent"
+
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: "󰆴"
+                                            color: delListMa.containsMouse ? "#fca5a5" : "#6b6761"
+                                            font.family: "JetBrainsMono Nerd Font"
+                                            font.pixelSize: 12
+                                        }
+                                        MouseArea {
+                                            id: delListMa
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: fp.deleteList(fp.activeListId)
+                                        }
+                                    }
                                 }
 
-                                // Quick-Add Input Bar
+                                // Quick-Add Task Input Bar
                                 Rectangle {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 38
@@ -782,7 +1142,7 @@ Item {
                                             Text {
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 visible: taskInput.text === ""
-                                                text: "Add a task and press Enter..."
+                                                text: "Add task to " + (fp.activeListObj ? fp.activeListObj.title : "list") + "..."
                                                 color: "#6b6761"
                                                 font.family: "Inter"
                                                 font.pixelSize: 12
@@ -822,18 +1182,18 @@ Item {
                                         spacing: 6
 
                                         Text {
-                                            visible: fp.tasks.length === 0
+                                            visible: fp.activeTasks.length === 0
                                             width: parent.width
-                                            topPadding: 90
+                                            topPadding: 74
                                             horizontalAlignment: Text.AlignHCenter
-                                            text: "No tasks yet"
+                                            text: "No tasks in " + (fp.activeListObj ? fp.activeListObj.title : "this list")
                                             color: "#5f5c57"
                                             font.family: "Inter"
                                             font.pixelSize: 13
                                         }
 
                                         Repeater {
-                                            model: fp.tasks
+                                            model: fp.activeTasks
 
                                             delegate: Rectangle {
                                                 id: tRow
@@ -883,7 +1243,7 @@ Item {
                                                         }
                                                     }
 
-                                                    // Task Label (click to toggle done, right-click to flag urgent)
+                                                    // Task Label (left-click toggles done, right-click flags urgent)
                                                     Text {
                                                         Layout.fillWidth: true
                                                         text: modelData.text
@@ -904,7 +1264,7 @@ Item {
                                                         }
                                                     }
 
-                                                    // Urgent Dot (click to toggle)
+                                                    // Urgent Dot
                                                     Rectangle {
                                                         visible: !modelData.done
                                                         Layout.preferredWidth: 8
