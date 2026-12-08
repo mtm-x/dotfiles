@@ -19,10 +19,14 @@ Item {
     property int unreadCount: 0
     property bool dndActive: false
     property bool caffeineActive: false
+    property string focusLabel: ""
+    property bool focusRunning: false
 
     signal toggleNotifications()
     signal toggleDnd()
     signal toggleCaffeine()
+    signal toggleFocus()
+    signal toggleFocusRun()
     signal toggleAudio()
     signal toggleWifi()
     signal toggleClock()
@@ -591,6 +595,52 @@ Item {
                                 }
                             }
 
+                            // Live Pomodoro Countdown (auto-hides when idle)
+                            Rectangle {
+                                visible: tb.focusLabel !== ""
+                                Layout.fillHeight: true
+                                Layout.preferredWidth: visible ? (sumiFocRow.implicitWidth + 20) : 0
+                                color: tb.focusRunning ? "#22dc2626" : (sumiFocMa.containsMouse ? "#12FFFFFF" : "transparent")
+
+                                Rectangle {
+                                    anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
+                                    width: 1; color: "#14FFFFFF"
+                                }
+
+                                Row {
+                                    id: sumiFocRow
+                                    anchors.centerIn: parent
+                                    spacing: 5
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: "󰔟"
+                                        color: tb.focusRunning ? "#dc2626" : "#9e9a93"
+                                        font.family: "JetBrainsMono Nerd Font"
+                                        font.pixelSize: 13
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: tb.focusLabel
+                                        color: "#ece7df"
+                                        font.family: "JetBrainsMono Nerd Font"
+                                        font.pixelSize: 12
+                                        font.bold: tb.focusRunning
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: sumiFocMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: function(ev) {
+                                        if (ev.button === Qt.RightButton) tb.toggleFocusRun();
+                                        else tb.toggleFocus();
+                                    }
+                                }
+                            }
+
                             // Caffeine Toggle (Stay Awake / Auto Sleep)
                             Rectangle {
                                 Layout.fillHeight: true
@@ -1027,6 +1077,48 @@ Item {
                                     id: monoBatMa
                                     anchors.fill: parent
                                     hoverEnabled: true
+                                }
+                            }
+
+                            // Live Pomodoro Countdown (auto-hides when idle)
+                            Rectangle {
+                                visible: tb.focusLabel !== ""
+                                Layout.preferredWidth: visible ? (monoFocRow.implicitWidth + 16) : 0
+                                Layout.preferredHeight: 26
+                                radius: 9
+                                color: tb.focusRunning ? "#f4f1ea" : (monoFocMa.containsMouse ? "#1EFFFFFF" : "#10FFFFFF")
+
+                                Row {
+                                    id: monoFocRow
+                                    anchors.centerIn: parent
+                                    spacing: 5
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: "󰔟"
+                                        color: tb.focusRunning ? "#09090b" : "#b6b2aa"
+                                        font.family: "JetBrainsMono Nerd Font"
+                                        font.pixelSize: 12
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: tb.focusLabel
+                                        color: tb.focusRunning ? "#09090b" : "#f4f1ea"
+                                        font.family: "JetBrainsMono Nerd Font"
+                                        font.pixelSize: 12
+                                        font.bold: true
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: monoFocMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: function(ev) {
+                                        if (ev.button === Qt.RightButton) tb.toggleFocusRun();
+                                        else tb.toggleFocus();
+                                    }
                                 }
                             }
 

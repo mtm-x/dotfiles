@@ -328,6 +328,9 @@ hl.bind(MOD .. " + M",         hl.dsp.exec_cmd(home .. "/.config/personal_script
 hl.bind(MOD .. " + SHIFT + B", hl.dsp.exec_cmd("qs -c switcher ipc call bluetooth toggle"),           { description = "Bluetooth popover" })
 hl.bind(MOD .. " + I",         hl.dsp.exec_cmd("qs -c switcher ipc call wifi toggle"),                { description = "Wi-Fi popover" })
 hl.bind(MOD .. " + SHIFT + I", hl.dsp.exec_cmd("qs -c switcher ipc call caffeine toggle"),            { description = "Toggle Caffeine (prevent sleep)" })
+hl.bind(MOD .. " + K",         hl.dsp.exec_cmd("qs -c switcher ipc call focus toggle"),               { description = "Focus Hub (Pomodoro & Tasks)" })
+hl.bind(MOD .. " + SHIFT + K", hl.dsp.exec_cmd("qs -c switcher ipc call focus toggleRun"),            { description = "Start/pause Pomodoro timer" })
+hl.bind(MOD .. " + O",         hl.dsp.exec_cmd("qs -c switcher ipc call notes toggle"),               { description = "Quick scratchpad notes" })
 hl.bind(MOD .. " + SHIFT + W", hl.dsp.exec_cmd("qs -c switcher ipc call wallpaper toggle"),           { description = "Wallpaper coverflow picker" })
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("kitty --single-instance -e sh -c 'command -v btop >/dev/null && exec btop || exec htop'"), { description = "System monitor" })
 
@@ -481,6 +484,22 @@ hl.layer_rule({
 hl.layer_rule({
     name         = "quickshell-keybinds",
     match        = { namespace = "^quickshell-keybinds$" },
+    blur         = true,
+    ignore_alpha = 0.6,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-focus",
+    match        = { namespace = "^quickshell-focus$" },
+    blur         = true,
+    ignore_alpha = 0.6,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-notes",
+    match        = { namespace = "^quickshell-notes$" },
     blur         = true,
     ignore_alpha = 0.6,
     no_anim      = true,

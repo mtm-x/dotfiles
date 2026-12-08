@@ -481,6 +481,10 @@ ShellRoot {
             dndActive: notifyCenter.dnd
             caffeineActive: root.caffeineActive
             onToggleCaffeine: root.caffeineActive = !root.caffeineActive
+            focusLabel: focusPanel.barLabel
+            focusRunning: focusPanel.running
+            onToggleFocus: focusPanel.toggle()
+            onToggleFocusRun: focusPanel.toggleRun()
             onToggleNotifications: notifyCenter.toggleDrawer()
             onToggleDnd: notifyCenter.toggleDnd()
             onToggleAudio: audioPanel.toggle()
@@ -509,6 +513,10 @@ ShellRoot {
             dndActive: notifyCenter.dnd
             caffeineActive: root.caffeineActive
             onToggleCaffeine: root.caffeineActive = !root.caffeineActive
+            focusLabel: focusPanel.barLabel
+            focusRunning: focusPanel.running
+            onToggleFocus: focusPanel.toggle()
+            onToggleFocusRun: focusPanel.toggleRun()
             onToggleNotifications: notifyCenter.toggleDrawer()
             onToggleDnd: notifyCenter.toggleDnd()
             onToggleAudio: audioPanel.toggle()
@@ -537,6 +545,10 @@ ShellRoot {
             dndActive: notifyCenter.dnd
             caffeineActive: root.caffeineActive
             onToggleCaffeine: root.caffeineActive = !root.caffeineActive
+            focusLabel: focusPanel.barLabel
+            focusRunning: focusPanel.running
+            onToggleFocus: focusPanel.toggle()
+            onToggleFocusRun: focusPanel.toggleRun()
             onToggleNotifications: notifyCenter.toggleDrawer()
             onToggleDnd: notifyCenter.toggleDnd()
             onToggleAudio: audioPanel.toggle()
@@ -565,6 +577,10 @@ ShellRoot {
             dndActive: notifyCenter.dnd
             caffeineActive: root.caffeineActive
             onToggleCaffeine: root.caffeineActive = !root.caffeineActive
+            focusLabel: focusPanel.barLabel
+            focusRunning: focusPanel.running
+            onToggleFocus: focusPanel.toggle()
+            onToggleFocusRun: focusPanel.toggleRun()
             onToggleNotifications: notifyCenter.toggleDrawer()
             onToggleDnd: notifyCenter.toggleDnd()
             onToggleAudio: audioPanel.toggle()
@@ -593,6 +609,10 @@ ShellRoot {
             dndActive: notifyCenter.dnd
             caffeineActive: root.caffeineActive
             onToggleCaffeine: root.caffeineActive = !root.caffeineActive
+            focusLabel: focusPanel.barLabel
+            focusRunning: focusPanel.running
+            onToggleFocus: focusPanel.toggle()
+            onToggleFocusRun: focusPanel.toggleRun()
             onToggleNotifications: notifyCenter.toggleDrawer()
             onToggleDnd: notifyCenter.toggleDnd()
             onToggleAudio: audioPanel.toggle()
@@ -621,6 +641,10 @@ ShellRoot {
             dndActive: notifyCenter.dnd
             caffeineActive: root.caffeineActive
             onToggleCaffeine: root.caffeineActive = !root.caffeineActive
+            focusLabel: focusPanel.barLabel
+            focusRunning: focusPanel.running
+            onToggleFocus: focusPanel.toggle()
+            onToggleFocusRun: focusPanel.toggleRun()
             onToggleNotifications: notifyCenter.toggleDrawer()
             onToggleDnd: notifyCenter.toggleDnd()
             onToggleAudio: audioPanel.toggle()
@@ -792,6 +816,58 @@ ShellRoot {
         id: clipboardPanel
         themeId: root.activeThemeId
         borderColor: root.themeBorder
+    }
+
+    // Productivity: Focus Hub (Pomodoro Timer + Persistent Task Manager — LazyLoaded = 0 KB idle)
+    IpcHandler {
+        target: "focus"
+
+        function toggle(): void {
+            focusPanel.toggle();
+        }
+
+        function toggleRun(): void {
+            focusPanel.toggleRun();
+        }
+
+        function close(): void {
+            focusPanel.close();
+        }
+    }
+
+    FocusPanel {
+        id: focusPanel
+        themeId: root.activeThemeId
+        accentColor: root.themeAccent
+        fgOnAccent: root.themeFgOnAccent
+        bgColor: root.themeBg
+        borderColor: root.themeBorder
+        panelRadius: root.themeRadius
+        onRequestDnd: function(enable) {
+            notifyCenter.dnd = enable;
+        }
+    }
+
+    // Productivity: Quick-Capture Scratchpad Notes (3 persistent tabs — LazyLoaded = 0 KB idle)
+    IpcHandler {
+        target: "notes"
+
+        function toggle(): void {
+            notesPanel.toggle();
+        }
+
+        function close(): void {
+            notesPanel.close();
+        }
+    }
+
+    NotesPanel {
+        id: notesPanel
+        themeId: root.activeThemeId
+        accentColor: root.themeAccent
+        fgOnAccent: root.themeFgOnAccent
+        borderColor: root.themeBorder
+        panelRadius: root.themeRadius
     }
 
     IpcHandler {
