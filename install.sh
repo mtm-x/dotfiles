@@ -90,7 +90,7 @@ install_packages() {
         xdg-desktop-portal-hyprland uwsm
         gvfs gvfs-mtp python-dbus python-gobject fd wl-clipboard
         rofi
-        kitty zsh starship fastfetch vim yazi thunar btop jq
+        kitty zsh starship fastfetch vim yazi loupe btop jq
         grim slurp satty playerctl brightnessctl imagemagick libvips
         wireplumber pipewire-pulse network-manager-applet
         ttf-cascadia-code-nerd ttf-jetbrains-mono-nerd noto-fonts-cjk
@@ -159,6 +159,14 @@ run_cmd chmod +x "$HOME/.config/personal_scripts/"* "$HOME/.config/wlogout/logou
 run_cmd mkdir -p "$HOME/.local/bin"
 run_cmd cp -f "$HOME/.config/personal_scripts/setwall.sh" "$HOME/.local/bin/setwall.sh"
 run_cmd chmod +x "$HOME/.local/bin/setwall.sh"
+
+# Set Loupe as default image viewer if installed
+if command -v xdg-mime &>/dev/null && [[ -f /usr/share/applications/org.gnome.Loupe.desktop ]]; then
+    run_cmd xdg-mime default org.gnome.Loupe.desktop \
+        image/png image/jpeg image/webp image/gif image/bmp image/tiff \
+        image/svg+xml image/avif image/heic image/jxl image/apng image/vnd.microsoft.icon
+    log_ok "Set ${CYAN}Loupe${NC} as default image viewer"
+fi
 
 # Link active theme symlinks (preserves existing selection, defaults to sumi-ink)
 ACTIVE_THEME="sumi-ink"
