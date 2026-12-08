@@ -421,7 +421,7 @@ ShellRoot {
         target: "caffeine"
 
         function toggle(): void {
-            root.caffeineActive = !root.caffeineActive;
+            root.toggleCaffeine();
         }
 
         function status(): string {
@@ -430,6 +430,34 @@ ShellRoot {
     }
 
     property bool caffeineActive: false
+
+    function setCaffeine(en) {
+        root.caffeineActive = en;
+        saveCaffeineProc.running = false;
+        saveCaffeineProc.command = [
+            "sh", "-c",
+            "mkdir -p \"$HOME/.config/hypr-themes\" && printf '%s\\n' \"$1\" > \"$HOME/.config/hypr-themes/caffeine\"",
+            "sh", en ? "1" : "0"
+        ];
+        saveCaffeineProc.running = true;
+    }
+
+    function toggleCaffeine() {
+        root.setCaffeine(!root.caffeineActive);
+    }
+
+    Process {
+        id: initCaffeineProc
+        running: true
+        command: ["sh", "-c", "cat \"$HOME/.config/hypr-themes/caffeine\" 2>/dev/null || echo 0"]
+        stdout: SplitParser {
+            onRead: function(line) {
+                root.caffeineActive = (line.trim() === "1");
+            }
+        }
+    }
+
+    Process { id: saveCaffeineProc; running: false }
 
     Process {
         id: caffeineProc
@@ -480,7 +508,7 @@ ShellRoot {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
             caffeineActive: root.caffeineActive
-            onToggleCaffeine: root.caffeineActive = !root.caffeineActive
+            onToggleCaffeine: root.toggleCaffeine()
             focusLabel: focusPanel.barLabel
             focusRunning: focusPanel.running
             onToggleFocus: focusPanel.toggle()
@@ -512,7 +540,7 @@ ShellRoot {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
             caffeineActive: root.caffeineActive
-            onToggleCaffeine: root.caffeineActive = !root.caffeineActive
+            onToggleCaffeine: root.toggleCaffeine()
             focusLabel: focusPanel.barLabel
             focusRunning: focusPanel.running
             onToggleFocus: focusPanel.toggle()
@@ -544,7 +572,7 @@ ShellRoot {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
             caffeineActive: root.caffeineActive
-            onToggleCaffeine: root.caffeineActive = !root.caffeineActive
+            onToggleCaffeine: root.toggleCaffeine()
             focusLabel: focusPanel.barLabel
             focusRunning: focusPanel.running
             onToggleFocus: focusPanel.toggle()
@@ -576,7 +604,7 @@ ShellRoot {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
             caffeineActive: root.caffeineActive
-            onToggleCaffeine: root.caffeineActive = !root.caffeineActive
+            onToggleCaffeine: root.toggleCaffeine()
             focusLabel: focusPanel.barLabel
             focusRunning: focusPanel.running
             onToggleFocus: focusPanel.toggle()
@@ -608,7 +636,7 @@ ShellRoot {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
             caffeineActive: root.caffeineActive
-            onToggleCaffeine: root.caffeineActive = !root.caffeineActive
+            onToggleCaffeine: root.toggleCaffeine()
             focusLabel: focusPanel.barLabel
             focusRunning: focusPanel.running
             onToggleFocus: focusPanel.toggle()
@@ -640,7 +668,7 @@ ShellRoot {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
             caffeineActive: root.caffeineActive
-            onToggleCaffeine: root.caffeineActive = !root.caffeineActive
+            onToggleCaffeine: root.toggleCaffeine()
             focusLabel: focusPanel.barLabel
             focusRunning: focusPanel.running
             onToggleFocus: focusPanel.toggle()
