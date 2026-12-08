@@ -88,6 +88,7 @@ install_packages() {
     local pacman_pkgs=(
         hyprland hyprlock hypridle hyprsunset hyprpicker hyprpolkitagent
         xdg-desktop-portal-hyprland uwsm
+        gvfs gvfs-mtp python-dbus python-gobject fd wl-clipboard
         rofi
         kitty zsh starship fastfetch vim yazi thunar btop jq
         grim slurp satty playerctl brightnessctl imagemagick libvips

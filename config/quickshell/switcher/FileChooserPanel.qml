@@ -36,6 +36,8 @@ Item {
 
     // Browser UI state
     property var places: []
+    property var bookmarks: []
+    property var devices: []
     property var allEntries: []
     property string searchQuery: ""
     property bool showHidden: false
@@ -60,6 +62,59 @@ Item {
     property string previewPath: ""
     property string previewText: ""
 
+    // Centralized hover tooltip (rendered on top z-layer, never clipped)
+    property string tipText: ""
+    property real tipAnchorX: 0
+    property real tipAnchorY: 0
+
+    function showTip(item, rootItem, text) {
+        if (!item || !rootItem || !text) {
+            fc.tipText = "";
+            return;
+        }
+        var p = item.mapToItem(rootItem, item.width / 2, item.height + 6);
+        fc.tipAnchorX = p.x;
+        fc.tipAnchorY = p.y;
+        fc.tipText = text;
+    }
+
+    function hideTip() {
+        fc.tipText = "";
+    }
+
+    // Persistent stdio worker bookkeeping (active only while fc.open)
+    property int workerSeq: 0
+    property var workerMeta: ({})
+    property var workerQueue: []
+
+    function sendWorker(cmd, args, meta) {
+        fc.workerSeq += 1;
+        var rid = fc.workerSeq;
+        if (meta) {
+            var m = fc.workerMeta;
+            m[String(rid)] = meta;
+            fc.workerMeta = m;
+        }
+        var line = JSON.stringify({ rid: rid, cmd: cmd, args: args || [] }) + "\n";
+        if (fcWorkerProc.running) {
+            fcWorkerProc.write(line);
+        } else {
+            var q = fc.workerQueue.slice();
+            q.push(line);
+            fc.workerQueue = q;
+        }
+        return rid;
+    }
+
+    function flushWorkerQueue() {
+        if (!fcWorkerProc.running || fc.workerQueue.length === 0)
+            return;
+        var q = fc.workerQueue.slice();
+        fc.workerQueue = [];
+        for (var i = 0; i < q.length; i++)
+            fcWorkerProc.write(q[i]);
+    }
+
     readonly property var filteredEntries: {
         var q = fc.searchQuery.trim().toLowerCase();
         if (q === "")
@@ -83,7 +138,19 @@ Item {
         if (!dir)
             return [];
         var home = Quickshell.env("HOME") || "";
+        var trashRoot = home + "/.local/share/Trash/files";
         var crumbs = [];
+        if (home !== "" && (dir === trashRoot || dir.indexOf(trashRoot + "/") === 0)) {
+            crumbs.push({ label: "󰩺 Trash", path: trashRoot });
+            var trel = dir.substring(trashRoot.length);
+            var tparts = trel.split("/").filter(function(p) { return p !== ""; });
+            var tacc = trashRoot;
+            for (var t = 0; t < tparts.length; t++) {
+                tacc += "/" + tparts[t];
+                crumbs.push({ label: tparts[t], path: tacc });
+            }
+            return crumbs;
+        }
         if (home !== "" && (dir === home || dir.indexOf(home + "/") === 0)) {
             crumbs.push({ label: "~", path: home });
             var rel = dir.substring(home.length);
@@ -262,10 +329,32 @@ Item {
     }
 
     function loadPlaces() {
-        placesProc.running = false;
-        placesProc.buf = "";
-        placesProc.command = ["python3", fc.helperPath, "places"];
-        placesProc.running = true;
+        fc.sendWorker("places", []);
+    }
+
+    function openDevice(dev) {
+        if (!dev)
+            return;
+        if (dev.mounted && dev.path !== "") {
+            fc.navigateTo(dev.path, true);
+        } else {
+            mountProc.running = false;
+            mountProc.buf = "";
+            mountProc.command = ["python3", fc.helperPath, "mount", dev.uri || "", dev.device || ""];
+            mountProc.running = true;
+        }
+    }
+
+    function unmountDevice(dev) {
+        if (!dev)
+            return;
+        var target = dev.uri || dev.path || "";
+        if (target === "")
+            return;
+        unmountProc.running = false;
+        unmountProc.buf = "";
+        unmountProc.command = ["python3", fc.helperPath, "unmount", target];
+        unmountProc.running = true;
     }
 
     function navigateTo(dir, pushHistory) {
@@ -292,22 +381,18 @@ Item {
 
     function refreshDir(dirOverride) {
         var target = dirOverride || fc.currentDir || Quickshell.env("HOME") || "/";
-        var filtJson = "";
+        var filt = null;
         if (fc.currentFilterIdx >= 0 && fc.currentFilterIdx < fc.filters.length) {
-            filtJson = JSON.stringify(fc.filters[fc.currentFilterIdx]);
+            filt = fc.filters[fc.currentFilterIdx];
         }
-        listProc.running = false;
-        listProc.buf = "";
-        listProc.command = [
-            "python3", fc.helperPath, "list",
+        fc.sendWorker("list", [
             target,
             fc.showHidden ? "1" : "0",
             fc.sortBy,
             fc.sortDesc ? "1" : "0",
             fc.directoryOnly ? "1" : "0",
-            filtJson
-        ];
-        listProc.running = true;
+            filt ? JSON.stringify(filt) : ""
+        ]);
     }
 
     function goBack() {
@@ -423,10 +508,7 @@ Item {
         fc.previewPath = entry.path;
         fc.previewText = "";
         if (!entry.isDir && entry.isText) {
-            previewProc.running = false;
-            previewProc.buf = "";
-            previewProc.command = ["python3", fc.helperPath, "preview", entry.path];
-            previewProc.running = true;
+            fc.sendWorker("preview", [entry.path], { path: entry.path });
         }
     }
 
@@ -434,10 +516,7 @@ Item {
         var trimmed = name.trim();
         if (trimmed === "")
             return;
-        mkdirProc.running = false;
-        mkdirProc.buf = "";
-        mkdirProc.command = ["python3", fc.helperPath, "mkdir", fc.currentDir, trimmed];
-        mkdirProc.running = true;
+        fc.sendWorker("mkdir", [fc.currentDir, trimmed]);
     }
 
     function toggleSort(col) {
@@ -506,88 +585,96 @@ Item {
     }
 
     Process {
-        id: placesProc
-        running: false
-        property string buf: ""
-        stdout: SplitParser {
-            splitMarker: ""
-            onRead: function(chunk) { placesProc.buf += chunk; }
-        }
-        onExited: function(code) {
-            if (code !== 0 || placesProc.buf.trim() === "")
-                return;
-            try {
-                var data = JSON.parse(placesProc.buf);
-                fc.places = data.places || [];
-            } catch (e) {}
-        }
-    }
+        id: fcWorkerProc
+        running: fc.open
+        stdinEnabled: true
+        command: ["python3", fc.helperPath, "worker"]
 
-    Process {
-        id: listProc
-        running: false
-        property string buf: ""
-        stdout: SplitParser {
-            splitMarker: ""
-            onRead: function(chunk) { listProc.buf += chunk; }
+        onRunningChanged: {
+            if (running)
+                Qt.callLater(fc.flushWorkerQueue);
         }
-        onExited: function(code) {
-            if (code !== 0 || listProc.buf.trim() === "")
-                return;
-            try {
-                var data = JSON.parse(listProc.buf);
-                fc.currentDir = data.dir || fc.currentDir;
-                fc.parentDir = data.parent || "";
-                fc.errorMsg = data.error || "";
-                fc.allEntries = data.entries || [];
-                fc.activeIndex = fc.allEntries.length > 0 ? 0 : -1;
-                if (fc.activeIndex >= 0)
-                    updatePreview(fc.allEntries[0]);
-            } catch (e) {
-                fc.errorMsg = "Failed to read directory";
+
+        stdout: SplitParser {
+            onRead: function(line) {
+                var trimmed = line.trim();
+                if (trimmed === "") return;
+                try {
+                    var msg = JSON.parse(trimmed);
+                    var cmd = msg.cmd || "";
+                    var data = msg.data || {};
+                    var ridKey = String(msg.rid || "");
+                    var meta = fc.workerMeta[ridKey];
+                    if (meta) {
+                        var m = fc.workerMeta;
+                        delete m[ridKey];
+                        fc.workerMeta = m;
+                    }
+
+                    if (cmd === "places") {
+                        fc.places = data.places || [];
+                        fc.bookmarks = data.bookmarks || [];
+                        fc.devices = data.devices || [];
+                    } else if (cmd === "list") {
+                        fc.currentDir = data.dir || fc.currentDir;
+                        fc.parentDir = data.parent || "";
+                        fc.errorMsg = data.error || "";
+                        fc.allEntries = data.entries || [];
+                        fc.activeIndex = fc.allEntries.length > 0 ? 0 : -1;
+                        if (fc.activeIndex >= 0)
+                            fc.updatePreview(fc.allEntries[0]);
+                    } else if (cmd === "preview") {
+                        if (!meta || meta.path === fc.previewPath)
+                            fc.previewText = data.ok ? (data.text || "") : "";
+                    } else if (cmd === "mkdir") {
+                        if (data.ok) {
+                            fc.newFolderMode = false;
+                            fc.errorMsg = "";
+                            fc.navigateTo(data.path, true);
+                        } else {
+                            fc.errorMsg = data.error || "Could not create folder";
+                        }
+                    }
+                } catch (e) {}
             }
         }
     }
 
     Process {
-        id: previewProc
+        id: mountProc
         running: false
         property string buf: ""
         stdout: SplitParser {
             splitMarker: ""
-            onRead: function(chunk) { previewProc.buf += chunk; }
+            onRead: function(chunk) { mountProc.buf += chunk; }
         }
         onExited: function(code) {
-            if (code !== 0 || previewProc.buf.trim() === "")
+            if (code !== 0 || mountProc.buf.trim() === "")
                 return;
             try {
-                var data = JSON.parse(previewProc.buf);
-                fc.previewText = data.ok ? (data.text || "") : "";
+                var data = JSON.parse(mountProc.buf);
+                if (data.ok && data.path) {
+                    fc.loadPlaces();
+                    fc.navigateTo(data.path, true);
+                } else {
+                    fc.errorMsg = data.error || "Could not mount device";
+                }
             } catch (e) {}
         }
     }
 
     Process {
-        id: mkdirProc
+        id: unmountProc
         running: false
         property string buf: ""
         stdout: SplitParser {
             splitMarker: ""
-            onRead: function(chunk) { mkdirProc.buf += chunk; }
+            onRead: function(chunk) { unmountProc.buf += chunk; }
         }
         onExited: function(code) {
-            if (code !== 0 || mkdirProc.buf.trim() === "")
-                return;
-            try {
-                var data = JSON.parse(mkdirProc.buf);
-                if (data.ok) {
-                    fc.newFolderMode = false;
-                    fc.errorMsg = "";
-                    fc.navigateTo(data.path, true);
-                } else {
-                    fc.errorMsg = data.error || "Could not create folder";
-                }
-            } catch (e) {}
+            fc.loadPlaces();
+            if (fc.currentDir.indexOf("/gvfs/") !== -1 || fc.currentDir.indexOf("/run/media/") !== -1)
+                fc.navigateTo(Quickshell.env("HOME") || "/", false);
         }
     }
 
@@ -906,20 +993,21 @@ Item {
                                 // Toolbar icon buttons
                                 Repeater {
                                     model: [
-                                        { id: "hidden", icon: fc.showHidden ? "󰈈" : "󰈉", active: fc.showHidden, tip: "Hidden (Ctrl+H)" },
-                                        { id: "newdir", icon: "󰝰", active: fc.newFolderMode, tip: "New folder" },
-                                        { id: "view",   icon: fc.gridView ? "󰉋" : "󰕰", active: fc.gridView, tip: "Grid/List view" },
-                                        { id: "preview", icon: "󰍜", active: fc.showPreview, tip: "Preview pane" }
+                                        { id: "hidden",  icon: fc.showHidden ? "󰈈" : "󰈉", active: fc.showHidden,    tip: "Toggle hidden (Ctrl+H)" },
+                                        { id: "newdir",  icon: "󰝰", active: fc.newFolderMode, tip: "New folder (Ctrl+Shift+N)" },
+                                        { id: "view",    icon: fc.gridView ? "󰕬" : "󰕰", active: false, tip: fc.gridView ? "Switch to list view" : "Switch to grid view" },
+                                        { id: "preview", icon: "󰋽", active: fc.showPreview,   tip: "Toggle preview pane" }
                                     ]
 
                                     delegate: Rectangle {
+                                        id: fcTbBtn
                                         Layout.preferredWidth: 32
                                         Layout.preferredHeight: 32
                                         radius: 8
-                                        color: modelData.active ? Qt.rgba(fc.accentColor.r, fc.accentColor.g, fc.accentColor.b, 0.22)
+                                        color: modelData.active ? Qt.rgba(fc.accentColor.r, fc.accentColor.g, fc.accentColor.b, 0.16)
                                                                 : (tbMa.containsMouse ? "#1CFFFFFF" : "#0DFFFFFF")
                                         border.width: 1
-                                        border.color: modelData.active ? fc.accentColor : "transparent"
+                                        border.color: modelData.active ? Qt.rgba(fc.accentColor.r, fc.accentColor.g, fc.accentColor.b, 0.55) : "transparent"
 
                                         Text {
                                             anchors.centerIn: parent
@@ -934,7 +1022,10 @@ Item {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
+                                            onEntered: fc.showTip(fcTbBtn, fcStage, modelData.tip)
+                                            onExited: fc.hideTip()
                                             onClicked: {
+                                                fc.hideTip();
                                                 if (modelData.id === "hidden") {
                                                     fc.showHidden = !fc.showHidden;
                                                     fc.refreshDir();
@@ -956,6 +1047,7 @@ Item {
 
                                 // Close button
                                 Rectangle {
+                                    id: fcCloseBtn
                                     Layout.preferredWidth: 32
                                     Layout.preferredHeight: 32
                                     radius: 8
@@ -974,6 +1066,8 @@ Item {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
+                                        onEntered: fc.showTip(fcCloseBtn, fcStage, "Cancel (Esc)")
+                                        onExited: fc.hideTip()
                                         onClicked: fc.cancel()
                                     }
                                 }
@@ -1002,6 +1096,7 @@ Item {
 
                                 // Back / Forward / Up
                                 Rectangle {
+                                    id: fcBackBtn
                                     Layout.preferredWidth: 28
                                     Layout.preferredHeight: 28
                                     radius: 7
@@ -1018,11 +1113,14 @@ Item {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: fc.backStack.length > 0 ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                        onEntered: fc.showTip(fcBackBtn, fcStage, "Back (Alt+Left)")
+                                        onExited: fc.hideTip()
                                         onClicked: fc.goBack()
                                     }
                                 }
 
                                 Rectangle {
+                                    id: fcFwdBtn
                                     Layout.preferredWidth: 28
                                     Layout.preferredHeight: 28
                                     radius: 7
@@ -1039,11 +1137,14 @@ Item {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: fc.forwardStack.length > 0 ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                        onEntered: fc.showTip(fcFwdBtn, fcStage, "Forward (Alt+Right)")
+                                        onExited: fc.hideTip()
                                         onClicked: fc.goForward()
                                     }
                                 }
 
                                 Rectangle {
+                                    id: fcUpBtn
                                     Layout.preferredWidth: 28
                                     Layout.preferredHeight: 28
                                     radius: 7
@@ -1060,6 +1161,8 @@ Item {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: fc.parentDir !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                        onEntered: fc.showTip(fcUpBtn, fcStage, "Parent folder (Alt+Up)")
+                                        onExited: fc.hideTip()
                                         onClicked: fc.goUp()
                                     }
                                 }
@@ -1138,6 +1241,7 @@ Item {
 
                                     // Edit path icon button on right
                                     Rectangle {
+                                        id: fcPeBtn
                                         visible: !fc.pathEditMode
                                         anchors.right: parent.right
                                         anchors.verticalCenter: parent.verticalCenter
@@ -1160,7 +1264,10 @@ Item {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
+                                            onEntered: fc.showTip(fcPeBtn, fcStage, "Edit path directly (Ctrl+L)")
+                                            onExited: fc.hideTip()
                                             onClicked: {
+                                                fc.hideTip();
                                                 fc.pathEditMode = true;
                                                 pathEditInput.text = fc.currentDir;
                                                 pathEditInput.forceActiveFocus();
@@ -1322,7 +1429,7 @@ Item {
 
                                         delegate: Rectangle {
                                             width: ListView.view.width
-                                            height: 34
+                                            height: 32
                                             radius: 8
                                             readonly property bool active: fc.currentDir === modelData.path
                                             color: active ? Qt.rgba(fc.accentColor.r, fc.accentColor.g, fc.accentColor.b, 0.18)
@@ -1360,6 +1467,101 @@ Item {
                                                 hoverEnabled: true
                                                 cursorShape: Qt.PointingHandCursor
                                                 onClicked: fc.navigateTo(modelData.path, true)
+                                            }
+                                        }
+                                    }
+
+                                    // DEVICES (USB / MTP phones)
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        Layout.leftMargin: 8
+                                        Layout.rightMargin: 4
+                                        Layout.topMargin: 6
+                                        visible: fc.devices.length > 0
+
+                                        Text {
+                                            text: "DEVICES"
+                                            color: "#63636c"
+                                            font.family: fc.monoFont
+                                            font.pixelSize: 10
+                                            font.bold: true
+                                            Layout.fillWidth: true
+                                        }
+
+                                        Text {
+                                            text: "󰑐"
+                                            color: "#63636c"
+                                            font.family: fc.iconFont
+                                            font.pixelSize: 12
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: fc.loadPlaces()
+                                            }
+                                        }
+                                    }
+
+                                    Repeater {
+                                        model: fc.devices
+
+                                        delegate: Rectangle {
+                                            Layout.fillWidth: true
+                                            Layout.preferredHeight: 32
+                                            radius: 8
+                                            readonly property bool active: modelData.path !== "" && fc.currentDir.indexOf(modelData.path) === 0
+                                            color: active ? Qt.rgba(fc.accentColor.r, fc.accentColor.g, fc.accentColor.b, 0.18)
+                                                          : (dMa.containsMouse ? "#14FFFFFF" : "transparent")
+                                            border.width: active ? 1 : 0
+                                            border.color: Qt.rgba(fc.accentColor.r, fc.accentColor.g, fc.accentColor.b, 0.45)
+
+                                            RowLayout {
+                                                anchors.fill: parent
+                                                anchors.leftMargin: 10
+                                                anchors.rightMargin: 6
+                                                spacing: 8
+
+                                                Text {
+                                                    text: modelData.icon
+                                                    color: active ? fc.accentColor : (modelData.mounted ? "#8fb596" : "#8a8a93")
+                                                    font.family: fc.iconFont
+                                                    font.pixelSize: 14
+                                                }
+
+                                                Text {
+                                                    Layout.fillWidth: true
+                                                    text: modelData.label
+                                                    color: active ? "#f2ede6" : "#b4b4bd"
+                                                    font.family: fc.uiFont
+                                                    font.pixelSize: 12
+                                                    elide: Text.ElideRight
+                                                }
+
+                                                Text {
+                                                    visible: modelData.mounted && modelData.canUnmount
+                                                    text: "󰐥"
+                                                    color: ejMa.containsMouse ? "#f87171" : "#63636c"
+                                                    font.family: fc.iconFont
+                                                    font.pixelSize: 12
+                                                    MouseArea {
+                                                        id: ejMa
+                                                        anchors.fill: parent
+                                                        hoverEnabled: true
+                                                        cursorShape: Qt.PointingHandCursor
+                                                        onClicked: function(ev) {
+                                                            ev.accepted = true;
+                                                            fc.unmountDevice(modelData);
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                            MouseArea {
+                                                id: dMa
+                                                anchors.fill: parent
+                                                anchors.rightMargin: (modelData.mounted && modelData.canUnmount) ? 24 : 0
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: fc.openDevice(modelData)
                                             }
                                         }
                                     }
@@ -1591,8 +1793,8 @@ Item {
                                         Layout.margins: 10
                                         model: fc.filteredEntries
                                         clip: true
-                                        cellWidth: Math.max(124, Math.floor(width / Math.max(2, Math.floor(width / 136))))
-                                        cellHeight: 132
+                                        cellWidth: Math.max(128, Math.floor(width / Math.max(2, Math.floor(width / 142))))
+                                        cellHeight: 142
                                         boundsBehavior: Flickable.StopAtBounds
 
                                         delegate: Item {
@@ -1604,16 +1806,20 @@ Item {
 
                                             Rectangle {
                                                 anchors.fill: parent
-                                                anchors.margins: 4
+                                                anchors.margins: 5
                                                 radius: 10
-                                                color: isSel ? Qt.rgba(fc.accentColor.r, fc.accentColor.g, fc.accentColor.b, 0.20)
-                                                             : (isAct ? "#16FFFFFF" : (gMa.containsMouse ? "#0EFFFFFF" : "#06FFFFFF"))
+                                                color: isSel ? Qt.rgba(fc.accentColor.r, fc.accentColor.g, fc.accentColor.b, 0.16)
+                                                             : (isAct ? "#12FFFFFF" : (gMa.containsMouse ? "#0DFFFFFF" : "transparent"))
                                                 border.width: 1
-                                                border.color: isSel ? fc.accentColor : (isAct ? "#26FFFFFF" : "#10FFFFFF")
+                                                border.color: isSel ? Qt.rgba(fc.accentColor.r, fc.accentColor.g, fc.accentColor.b, 0.65)
+                                                                    : (isAct ? "#24FFFFFF" : (gMa.containsMouse ? "#14FFFFFF" : "transparent"))
 
                                                 ColumnLayout {
                                                     anchors.fill: parent
-                                                    anchors.margins: 8
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    anchors.topMargin: 10
+                                                    anchors.bottomMargin: 8
                                                     spacing: 6
 
                                                     Item {
@@ -1634,20 +1840,26 @@ Item {
                                                             visible: !modelData.isImage
                                                             anchors.centerIn: parent
                                                             text: fc.iconForEntry(modelData)
-                                                            color: fc.iconColorForEntry(modelData)
+                                                            color: modelData.isDir
+                                                                   ? Qt.rgba(fc.accentColor.r, fc.accentColor.g, fc.accentColor.b, 0.85)
+                                                                   : fc.iconColorForEntry(modelData)
                                                             font.family: fc.iconFont
-                                                            font.pixelSize: 34
+                                                            font.pixelSize: 38
                                                         }
                                                     }
 
                                                     Text {
                                                         Layout.fillWidth: true
+                                                        Layout.preferredHeight: 32
                                                         text: modelData.name
                                                         color: isSel ? "#f5f5f7" : "#d4d4d8"
                                                         font.family: fc.uiFont
                                                         font.pixelSize: 12
                                                         horizontalAlignment: Text.AlignHCenter
-                                                        elide: Text.ElideMiddle
+                                                        verticalAlignment: Text.AlignTop
+                                                        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                                                        maximumLineCount: 2
+                                                        elide: Text.ElideRight
                                                     }
                                                 }
 
@@ -1964,6 +2176,29 @@ Item {
                                 }
                             }
                         }
+                    }
+                }
+
+                // ── GLOBAL FLOATING TOOLTIP ──
+                Rectangle {
+                    visible: fc.tipText !== ""
+                    width: fcGlobalTipTxt.implicitWidth + 16
+                    height: 24
+                    x: Math.max(8, Math.min(fc.tipAnchorX - width / 2, fcStage.width - width - 8))
+                    y: Math.max(8, Math.min(fc.tipAnchorY, fcStage.height - height - 8))
+                    radius: 6
+                    color: "#FF181822"
+                    border.width: 1
+                    border.color: "#2CFFFFFF"
+                    z: 95
+
+                    Text {
+                        id: fcGlobalTipTxt
+                        anchors.centerIn: parent
+                        text: fc.tipText
+                        color: "#f2ede6"
+                        font.family: fc.uiFont
+                        font.pixelSize: 11
                     }
                 }
             }

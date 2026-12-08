@@ -883,6 +883,33 @@ ShellRoot {
         panelRadius: root.themeRadius
     }
 
+    // Standalone Tileable QML File Manager (SUPER + ALT + E — LazyLoaded = 0 KB idle RAM)
+    IpcHandler {
+        target: "files"
+
+        function toggle(startDir: string): void {
+            fileManagerWindow.toggle(startDir);
+        }
+
+        function open(startDir: string): void {
+            fileManagerWindow.openManager(startDir);
+        }
+
+        function close(): void {
+            fileManagerWindow.close();
+        }
+    }
+
+    FileManagerWindow {
+        id: fileManagerWindow
+        themeId: root.activeThemeId
+        accentColor: root.themeAccent
+        accentAlt: root.themeAccentAlt
+        fgOnAccent: root.themeFgOnAccent
+        borderColor: root.themeBorder
+        panelRadius: root.themeRadius
+    }
+
     // Productivity: Focus Hub (Pomodoro Timer + Persistent Task Manager — LazyLoaded = 0 KB idle)
     IpcHandler {
         target: "focus"
