@@ -132,6 +132,26 @@ deploy_dir "$SCRIPT_DIR/config/sioyek"           "$HOME/.config/sioyek"         
 deploy_dir "$SCRIPT_DIR/config/wlogout"          "$HOME/.config/wlogout"          "Wlogout"
 deploy_dir "$SCRIPT_DIR/config/quickshell"       "$HOME/.config/quickshell"       "Quickshell (OSD/Notify/Audio/Bar)"
 deploy_dir "$SCRIPT_DIR/config/personal_scripts" "$HOME/.config/personal_scripts" "Personal scripts"
+deploy_dir "$SCRIPT_DIR/config/gtk-3.0"          "$HOME/.config/gtk-3.0"          "GTK 3 CSS overrides"
+deploy_dir "$SCRIPT_DIR/config/xdg-desktop-portal" "$HOME/.config/xdg-desktop-portal" "XDG Desktop Portal"
+deploy_dir "$SCRIPT_DIR/config/systemd"          "$HOME/.config/systemd"          "Systemd user units"
+
+# Wire Quickshell QML FileChooser portal (system portal symlinks + D-Bus activation)
+run_cmd mkdir -p "$HOME/.config/xdg-desktop-portal/portals" "$HOME/.local/share/dbus-1/services"
+for p in /usr/share/xdg-desktop-portal/portals/*.portal; do
+    [[ -f "$p" ]] && run_cmd ln -sf "$p" "$HOME/.config/xdg-desktop-portal/portals/$(basename "$p")"
+done
+run_cmd ln -sf ../hyprland-portals.conf "$HOME/.config/xdg-desktop-portal/portals/hyprland-portals.conf"
+if $DRY_RUN; then
+    echo -e "  ${CYAN}[dry-run]${NC} write ~/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.quickshell.service"
+else
+    cat > "$HOME/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.quickshell.service" <<DBUS_EOF
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.quickshell
+Exec=/usr/bin/python3 $HOME/.config/personal_scripts/qs-filechooser-portal.py
+SystemdService=xdg-desktop-portal-quickshell.service
+DBUS_EOF
+fi
 
 # Ensure scripts are executable and sync setwall.sh to ~/.local/bin
 run_cmd chmod +x "$HOME/.config/personal_scripts/"* "$HOME/.config/wlogout/logout-simple.sh"

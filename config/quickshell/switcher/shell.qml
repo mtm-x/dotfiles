@@ -376,7 +376,10 @@ ShellRoot {
         var idx = root.currentIndex;
         var target = (idx >= 0 && idx < root.items.length) ? root.items[idx] : null;
         root.open = false;
-        root.items = [];
+        Qt.callLater(function() {
+            if (!root.open)
+                root.items = [];
+        });
         if (target && target.address) {
             var addr = target.address;
             if (!addr.startsWith("0x"))
@@ -393,7 +396,10 @@ ShellRoot {
 
     function cancel() {
         root.open = false;
-        root.items = [];
+        Qt.callLater(function() {
+            if (!root.open)
+                root.items = [];
+        });
         resetSubmapProc.running = true;
     }
 
@@ -846,6 +852,37 @@ ShellRoot {
         borderColor: root.themeBorder
     }
 
+    // Native QML File Chooser (xdg-desktop-portal FileChooser backend — LazyLoaded = 0 KB idle RAM)
+    IpcHandler {
+        target: "filechooser"
+
+        function open(reqFile: string): void {
+            fileChooserPanel.openFromRequest(reqFile);
+        }
+
+        function standalone(startDir: string): void {
+            fileChooserPanel.openStandalone(startDir);
+        }
+
+        function cancel(reqId: string): void {
+            fileChooserPanel.cancelRequest(reqId);
+        }
+
+        function ping(): string {
+            return "ok";
+        }
+    }
+
+    FileChooserPanel {
+        id: fileChooserPanel
+        themeId: root.activeThemeId
+        accentColor: root.themeAccent
+        accentAlt: root.themeAccentAlt
+        fgOnAccent: root.themeFgOnAccent
+        borderColor: root.themeBorder
+        panelRadius: root.themeRadius
+    }
+
     // Productivity: Focus Hub (Pomodoro Timer + Persistent Task Manager — LazyLoaded = 0 KB idle)
     IpcHandler {
         target: "focus"
@@ -1015,8 +1052,8 @@ ShellRoot {
             Item {
                 id: rootAnim
                 anchors.fill: parent
-                opacity: 0
-                scale: 0.94
+                opacity: 0.85
+                scale: 0.96
 
                 Component.onCompleted: {
                     opacity = 1;
@@ -1024,10 +1061,10 @@ ShellRoot {
                 }
 
                 Behavior on opacity {
-                    NumberAnimation { duration: 130; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: 100; easing.type: Easing.OutCubic }
                 }
                 Behavior on scale {
-                    NumberAnimation { duration: 160; easing.type: Easing.OutExpo }
+                    NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
                 }
 
                 // Main smoky glass dock

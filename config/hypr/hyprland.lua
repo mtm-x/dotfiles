@@ -401,16 +401,16 @@ hl.layer_rule({
     name         = "rofi-blur-anim",
     match        = { namespace = "^rofi$" },
     blur         = true,
-    ignore_alpha = 0.2,
-    animation    = "popin 88%",
+    ignore_alpha = 0.6,
+    no_anim      = true,
 })
 
 hl.layer_rule({
     name         = "quickshell-switcher",
     match        = { namespace = "^quickshell-switcher$" },
     blur         = true,
-    ignore_alpha = 0.2,
-    animation    = "popin 92%",
+    ignore_alpha = 0.6,
+    no_anim      = true,
 })
 
 hl.layer_rule({
@@ -428,9 +428,10 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    name  = "wlogout-blur",
-    match = { namespace = "^logout_dialog$" },
-    blur  = true,
+    name    = "wlogout-blur",
+    match   = { namespace = "^logout_dialog$" },
+    blur    = true,
+    no_anim = true,
 })
 
 hl.layer_rule({
@@ -468,6 +469,14 @@ hl.layer_rule({
 hl.layer_rule({
     name         = "quickshell-clipboard",
     match        = { namespace = "^quickshell-clipboard$" },
+    blur         = true,
+    ignore_alpha = 0.6,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-filechooser",
+    match        = { namespace = "^quickshell-filechooser$" },
     blur         = true,
     ignore_alpha = 0.6,
     no_anim      = true,
@@ -697,9 +706,22 @@ hl.window_rule({
     no_initial_focus = true,
 })
 
+-- GTK portal file chooser: opaque surface, centered floating geometry, no blur/fade desync
+hl.window_rule({
+    name    = "gtk-portal-filechooser",
+    match   = { class = "^(xdg-desktop-portal-gtk|org\\.freedesktop\\.impl\\.portal\\.desktop\\.gtk)$" },
+    float   = true,
+    center  = true,
+    size    = "(monitor_w*0.62) (monitor_h*0.70)",
+    opaque  = true,
+    opacity = "1.0 1.0 1.0",
+    no_blur = true,
+    no_anim = true,
+})
+
 -- Common floating dialogs
 hl.window_rule({
     name  = "common-floating-apps",
-    match = { class = "^(org\\.pulseaudio\\.pavucontrol|blueman-manager|nm-connection-editor|hyprpolkitagent|hyprland-share-picker|org\\.freedesktop\\.impl\\.portal\\.desktop\\.(gtk|hyprland))$" },
+    match = { class = "^(org\\.pulseaudio\\.pavucontrol|blueman-manager|nm-connection-editor|hyprpolkitagent|hyprland-share-picker|org\\.freedesktop\\.impl\\.portal\\.desktop\\.hyprland)$" },
     float = true,
 })

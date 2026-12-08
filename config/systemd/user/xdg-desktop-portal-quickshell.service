@@ -1,0 +1,12 @@
+[Unit]
+Description=Quickshell QML FileChooser Desktop Portal
+PartOf=graphical-session.target
+Requires=dbus.service
+After=dbus.service graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.impl.portal.desktop.quickshell
+ExecStart=/usr/bin/python3 %h/.config/personal_scripts/qs-filechooser-portal.py
+Restart=on-failure
+Slice=session.slice
