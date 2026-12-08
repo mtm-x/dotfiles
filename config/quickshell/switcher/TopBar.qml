@@ -140,21 +140,24 @@ Item {
     function focusWindow(addr) {
         var a = normalizeAddr(addr);
         if (!a) return;
-        runProc.command = ["hyprctl", "dispatch", "focuswindow", "address:" + a];
+        runProc.running = false;
+        runProc.command = ["hyprctl", "eval", "hl.dispatch(hl.dsp.focus({ window = 'address:" + a + "' }))"];
         runProc.running = true;
     }
 
     function closeWindow(addr) {
         var a = normalizeAddr(addr);
         if (!a) return;
-        runProc.command = ["hyprctl", "dispatch", "closewindow", "address:" + a];
+        runProc.running = false;
+        runProc.command = ["hyprctl", "eval", "hl.dispatch(hl.dsp.window.close('address:" + a + "'))"];
         runProc.running = true;
     }
 
     function fullscreenWindow(addr) {
         var a = normalizeAddr(addr);
         if (!a) return;
-        runProc.command = ["hyprctl", "--batch", "dispatch focuswindow address:" + a + " ; dispatch fullscreen 0"];
+        runProc.running = false;
+        runProc.command = ["hyprctl", "eval", "hl.dispatch(hl.dsp.focus({ window = 'address:" + a + "' })); hl.dispatch(hl.dsp.window.fullscreen(0))"];
         runProc.running = true;
     }
 

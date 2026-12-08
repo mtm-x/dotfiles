@@ -123,12 +123,26 @@ Item {
         runProc.running = true;
     }
 
+    function normalizeAddr(addr) {
+        if (!addr) return "";
+        var s = String(addr);
+        return s.startsWith("0x") ? s : ("0x" + s);
+    }
+
     function focusWindow(addr) {
-        execSh("hyprctl eval 'hl.dispatch(hl.dsp.focus({ window = \"address:0x" + addr + "\" }))'");
+        var a = normalizeAddr(addr);
+        if (!a) return;
+        runProc.running = false;
+        runProc.command = ["hyprctl", "eval", "hl.dispatch(hl.dsp.focus({ window = 'address:" + a + "' }))"];
+        runProc.running = true;
     }
 
     function closeWindow(addr) {
-        execSh("hyprctl eval 'hl.dispatch(hl.dsp.window.close(\"address:0x" + addr + "\"))'");
+        var a = normalizeAddr(addr);
+        if (!a) return;
+        runProc.running = false;
+        runProc.command = ["hyprctl", "eval", "hl.dispatch(hl.dsp.window.close('address:" + a + "'))"];
+        runProc.running = true;
     }
 
     function resolveIcon(cls) {
