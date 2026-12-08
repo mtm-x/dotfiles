@@ -1,21 +1,17 @@
 /* =====================================================================
- * Kintsugi (金継ぎ) — Seiji Stoneware Architectural Command Palette (Rofi)
- * Sharp 4px joinery geometry, slim pre-scaled ceramic header, hairline left-bar selection
+ * Velvet (紫) — Obsidian Charcoal & Muted Lavender Mist (Rofi)
  * ===================================================================== */
 
 * {
-    bg:          #0C1011F0;
-    bg-solid:    #0C1011;
-    surface:     #141B1DE6;
-    surface-hi:  #1B2729F2;
-    border-col:  #6CA8A230;
-    seam-brass:  #CBB48255;
-    fg:          #ebe8e0;
-    fg-soft:     #b6c0be;
-    fg-muted:    #657372;
-    accent:      #6ca8a2;
-    brass:       #cbb482;
-    ink:         #0c1011;
+    bg:          #0B0B0FEE;
+    bg-solid:    #0B0B0F;
+    surface:     #14141CE8;
+    border-col:  #9A8EC22C;
+    fg:          #ebe9f2;
+    fg-soft:     #b6b3c4;
+    fg-muted:    #737082;
+    accent:      #9a8ec2;
+    ink:         #0b0b0f;
 
     background-color: transparent;
     text-color:       @fg;
@@ -28,10 +24,10 @@ window {
     transparency:     "real";
     location:         center;
     anchor:           center;
-    width:            700px;
+    width:            680px;
     border:           1px solid;
     border-color:     @border-col;
-    border-radius:    4px;
+    border-radius:    18px;
     background-color: @bg;
     cursor:           "default";
 }
@@ -39,38 +35,27 @@ window {
 mainbox {
     enabled:          true;
     orientation:      vertical;
-    children:         [ "imagebox", "listbox" ];
+    padding:          18px;
+    spacing:          14px;
+    children:         [ "inputbar", "listview" ];
     background-color: transparent;
-}
-
-/* Slim Ceramic Artwork Header (pre-scaled fast banner) */
-imagebox {
-    padding:          18px 20px 14px 20px;
-    background-image: url("~/.config/rofi/banner.jpg", width);
-    background-color: @bg-solid;
-    border:           0px 0px 1px 0px;
-    border-color:     @seam-brass;
-    border-radius:    3px 3px 0px 0px;
-    orientation:      vertical;
-    spacing:          12px;
-    children:         [ "inputbar", "mode-switcher" ];
 }
 
 inputbar {
     enabled:          true;
     spacing:          12px;
-    padding:          10px 14px;
+    padding:          11px 16px;
     border:           1px solid;
     border-color:     @border-col;
-    border-radius:    3px;
-    background-color: #0C1011E8;
+    border-radius:    12px;
+    background-color: @surface;
     children:         [ "prompt", "entry" ];
 }
 
 prompt {
     enabled:          true;
-    font:             "JetBrainsMono Nerd Font Bold 10";
-    text-color:       @brass;
+    font:             "Noto Sans CJK JP Bold 10";
+    text-color:       @accent;
     vertical-align:   0.5;
 }
 
@@ -85,38 +70,6 @@ entry {
     vertical-align:   0.5;
 }
 
-mode-switcher {
-    enabled:          true;
-    orientation:      horizontal;
-    spacing:          6px;
-    background-color: transparent;
-}
-
-button {
-    padding:          5px 12px;
-    border:           1px solid;
-    border-color:     @border-col;
-    border-radius:    3px;
-    background-color: #0C1011DC;
-    text-color:       @fg-soft;
-    font:             "Noto Sans CJK JP Bold 9";
-    cursor:           pointer;
-}
-
-button selected {
-    background-color: @accent;
-    border-color:     @accent;
-    text-color:       @ink;
-}
-
-listbox {
-    expand:           true;
-    orientation:      vertical;
-    padding:          14px 18px 18px 18px;
-    background-color: transparent;
-    children:         [ "listview" ];
-}
-
 listview {
     enabled:          true;
     columns:          2;
@@ -125,17 +78,15 @@ listview {
     dynamic:          true;
     scrollbar:        false;
     layout:           vertical;
-    spacing:          5px;
+    spacing:          6px;
     background-color: transparent;
 }
 
 element {
     enabled:          true;
-    spacing:          12px;
+    spacing:          11px;
     padding:          9px 12px;
-    border:           0px 0px 0px 2px;
-    border-color:     transparent;
-    border-radius:    3px;
+    border-radius:    11px;
     background-color: transparent;
     text-color:       @fg-soft;
     cursor:           pointer;
@@ -147,23 +98,21 @@ element alternate.normal {
     text-color:       @fg-soft;
 }
 
-element selected.normal,
-element selected.active {
-    background-color: @surface-hi;
-    border:           0px 0px 0px 2px;
-    border-color:     @accent;
-    text-color:       @fg;
+element selected.normal {
+    background-color: @accent;
+    text-color:       @ink;
 }
 
 element-icon {
     size:             24px;
-    cursor:           inherit;
     background-color: transparent;
+    cursor:           inherit;
 }
 
 element-text {
     font:             "Inter 10.5";
+    vertical-align:   0.5;
+    background-color: transparent;
     text-color:       inherit;
     cursor:           inherit;
-    vertical-align:   0.5;
 }

@@ -9,7 +9,7 @@ Item {
 
     property string themeId: "sumi-ink"
     property color accentColor: "#dc2626"
-    property color fgOnAccent: "#09090b"
+    property color fgOnAccent: "#ffffff"
     property color borderColor: "#1FFFFFFF"
     property int panelRadius: 14
 
@@ -27,12 +27,12 @@ Item {
 
     readonly property bool isSumi: themeId === "sumi-ink"
     readonly property bool isKintsugi: themeId === "kintsugi"
-    readonly property int cardRadius: isSumi ? 4 : (isKintsugi ? 6 : Math.min(panelRadius, 16))
-    readonly property int innerRadius: isSumi ? 2 : (isKintsugi ? 4 : 9)
+    readonly property int cardRadius: isSumi ? 4 : Math.min(panelRadius, 16)
+    readonly property int innerRadius: isSumi ? 2 : 10
 
     readonly property color surfaceBg: {
         if (themeId === "sumi-ink") return "#F209090B";
-        if (themeId === "kintsugi") return "#F20C1011";
+        if (themeId === "kintsugi") return "#F20B0B0F";
         if (themeId === "nordic") return "#F20F131A";
         if (themeId === "matcha") return "#F2111613";
         if (themeId === "terracotta") return "#F2140F0C";
@@ -283,9 +283,8 @@ Item {
 
                                 TextEdit {
                                     id: editor
-                                    width: editFlick.width
+                                    width: editFlick.width - 10
                                     height: Math.max(editFlick.height, paintedHeight + 20)
-                                    text: np.noteText
                                     color: "#f4f1ea"
                                     selectionColor: np.accentColor
                                     selectedTextColor: np.fgOnAccent
@@ -293,6 +292,24 @@ Item {
                                     font.pixelSize: 13
                                     wrapMode: TextEdit.Wrap
                                     selectByMouse: true
+
+                                    Component.onCompleted: text = np.noteText
+
+                                    Connections {
+                                        target: np
+                                        function onNoteTextChanged() {
+                                            if (editor.text !== np.noteText)
+                                                editor.text = np.noteText;
+                                        }
+                                    }
+
+                                    onCursorRectangleChanged: {
+                                        if (cursorRectangle.y < editFlick.contentY) {
+                                            editFlick.contentY = cursorRectangle.y;
+                                        } else if (cursorRectangle.y + cursorRectangle.height > editFlick.contentY + editFlick.height) {
+                                            editFlick.contentY = Math.max(0, cursorRectangle.y + cursorRectangle.height - editFlick.height + 8);
+                                        }
+                                    }
 
                                     Text {
                                         visible: editor.text === ""
@@ -312,6 +329,8 @@ Item {
 
                                     Keys.onEscapePressed: np.close()
                                 }
+
+                                SlimScrollBar { target: editFlick }
                             }
                         }
                     }

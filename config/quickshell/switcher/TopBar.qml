@@ -18,6 +18,7 @@ Item {
     property string themeId: "sumi-ink"
     property int unreadCount: 0
     property bool dndActive: false
+    property bool noPopupsActive: false
     property bool caffeineActive: false
     property string focusLabel: ""
     property bool focusRunning: false
@@ -317,7 +318,7 @@ Item {
                                         else if (ev.button === Qt.MiddleButton)
                                             tb.openThemePicker();
                                         else
-                                            tb.execSh("pkill -x rofi || rofi -show drun");
+                                            tb.execSh("qs -c switcher ipc call launcher toggle");
                                     }
                                 }
                             }
@@ -575,14 +576,14 @@ Item {
 
                                     Text {
                                         text: tb.batIcon()
-                                        color: parent.parent.crit ? "#000000" : (tb.batCharging ? "#4ade80" : (parent.parent.warn ? "#f59e0b" : "#ece7df"))
+                                        color: parent.parent.crit ? "#ffffff" : (tb.batCharging ? "#4ade80" : (parent.parent.warn ? "#f59e0b" : "#ece7df"))
                                         font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 13
                                     }
 
                                     Text {
                                         text: tb.batPct + "%"
-                                        color: parent.parent.crit ? "#000000" : (tb.batCharging ? "#4ade80" : (parent.parent.warn ? "#f59e0b" : "#ece7df"))
+                                        color: parent.parent.crit ? "#ffffff" : (tb.batCharging ? "#4ade80" : (parent.parent.warn ? "#f59e0b" : "#ece7df"))
                                         font.family: "Inter"
                                         font.pixelSize: 13
                                     }
@@ -708,7 +709,7 @@ Item {
 
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: tb.dndActive ? "󰂛" : (tb.unreadCount > 0 ? "󱅫" : "󰂚")
+                                        text: tb.dndActive ? "󰂛" : (tb.noPopupsActive ? "󰂟" : (tb.unreadCount > 0 ? "󱅫" : "󰂚"))
                                         color: sumiBellMa.containsMouse ? "#ece7df" : (parent.parent.hasUnread ? "#dc2626" : "#7a7572")
                                         font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 14
@@ -798,7 +799,7 @@ Item {
                                         else if (ev.button === Qt.MiddleButton)
                                             tb.openThemePicker();
                                         else
-                                            tb.execSh("pkill -x rofi || rofi -show drun");
+                                            tb.execSh("qs -c switcher ipc call launcher toggle");
                                     }
                                 }
                             }
@@ -1215,7 +1216,7 @@ Item {
 
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: tb.dndActive ? "󰂛" : (tb.unreadCount > 0 ? "󱅫" : "󰂚")
+                                        text: tb.dndActive ? "󰂛" : (tb.noPopupsActive ? "󰂟" : (tb.unreadCount > 0 ? "󱅫" : "󰂚"))
                                         color: monoBellPill.hasUnread ? "#09090b" : (tb.dndActive ? "#68655f" : (monoBellMa.containsMouse ? "#f4f1ea" : "#b6b2aa"))
                                         font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 13
@@ -1298,7 +1299,7 @@ Item {
                                             else if (ev.button === Qt.MiddleButton)
                                                 tb.openThemePicker();
                                             else
-                                                tb.execSh("pkill -x rofi || rofi -show drun");
+                                                tb.execSh("qs -c switcher ipc call launcher toggle");
                                         }
                                     }
                                 }
@@ -1454,6 +1455,8 @@ Item {
                                             anchors.fill: parent
                                             source: (mediaInline.pl && mediaInline.pl.trackArtUrl) ? mediaInline.pl.trackArtUrl : ""
                                             fillMode: Image.PreserveAspectCrop
+                                            asynchronous: true
+                                            sourceSize: Qt.size(36, 36)
                                             smooth: true
                                         }
                                     }
@@ -1666,7 +1669,7 @@ Item {
                                         spacing: 4
 
                                         Text {
-                                            text: tb.dndActive ? "󰂛" : (tb.unreadCount > 0 ? "󱅫" : "󰂚")
+                                            text: tb.dndActive ? "󰂛" : (tb.noPopupsActive ? "󰂟" : (tb.unreadCount > 0 ? "󱅫" : "󰂚"))
                                             color: bellPill.hasUnread ? "#0b0a08" : (tb.dndActive ? "#686157" : "#e8e0d2")
                                             font.family: "JetBrainsMono Nerd Font"
                                             font.pixelSize: 13

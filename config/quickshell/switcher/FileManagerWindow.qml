@@ -10,7 +10,7 @@ Item {
     property string themeId: "sumi-ink"
     property color accentColor: "#dc2626"
     property color accentAlt: "#991b1b"
-    property color fgOnAccent: "#070709"
+    property color fgOnAccent: "#ffffff"
     property color borderColor: "#1EFFFFFF"
     property int panelRadius: 10
 
@@ -1148,14 +1148,24 @@ Item {
                                         font.family: fm.uiFont
                                         font.pixelSize: 12
                                         clip: true
-                                        text: fm.searchQuery
+                                        selectByMouse: true
+                                        Component.onCompleted: text = fm.searchQuery
+                                        Connections {
+                                            target: fm
+                                            function onSearchQueryChanged() {
+                                                if (searchInput.text !== fm.searchQuery)
+                                                    searchInput.text = fm.searchQuery;
+                                            }
+                                        }
                                         onTextChanged: {
-                                            fm.searchQuery = text;
-                                            if (fm.recursiveMode) {
-                                                if (text.trim().length >= 2) searchDebounce.restart();
-                                                else fm.searchResults = [];
-                                            } else {
-                                                fm.activeIndex = fm.displayedEntries.length > 0 ? 0 : -1;
+                                            if (fm.searchQuery !== text) {
+                                                fm.searchQuery = text;
+                                                if (fm.recursiveMode) {
+                                                    if (text.trim().length >= 2) searchDebounce.restart();
+                                                    else fm.searchResults = [];
+                                                } else {
+                                                    fm.activeIndex = fm.displayedEntries.length > 0 ? 0 : -1;
+                                                }
                                             }
                                         }
                                         Keys.onReturnPressed: {
@@ -1458,6 +1468,7 @@ Item {
                                     font.family: fm.monoFont
                                     font.pixelSize: 12
                                     clip: true
+                                    selectByMouse: true
 
                                     Keys.onReturnPressed: {
                                         fm.pathEditMode = false;
@@ -1592,6 +1603,7 @@ Item {
                                     font.family: fm.uiFont
                                     font.pixelSize: 12
                                     clip: true
+                                    selectByMouse: true
 
                                     Keys.onReturnPressed: { fm.submitPrompt(text); fmRoot.forceActiveFocus(); }
                                     Keys.onEscapePressed: { fm.promptMode = ""; fmRoot.forceActiveFocus(); }
@@ -1624,7 +1636,7 @@ Item {
                                     color: (fm.promptMode === "delete" || fm.promptMode === "empty_trash") ? "#ffffff" : fm.fgOnAccent
                                     font.family: fm.uiFont
                                     font.pixelSize: 12
-                                    font.bold: true
+                                    font.weight: Font.DemiBold
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -2171,6 +2183,8 @@ Item {
                                     topMargin: 4
                                     bottomMargin: 4
 
+                                    SlimScrollBar { target: fileList }
+
                                     delegate: Rectangle {
                                         width: fileList.width
                                         height: 34
@@ -2279,6 +2293,8 @@ Item {
                                     cellWidth: Math.max(128, Math.floor(width / Math.max(2, Math.floor(width / 142))))
                                     cellHeight: 142
                                     boundsBehavior: Flickable.StopAtBounds
+
+                                    SlimScrollBar { target: gridList }
 
                                     delegate: Item {
                                         width: gridList.cellWidth

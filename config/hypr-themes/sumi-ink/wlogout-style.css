@@ -39,7 +39,7 @@ button:focus {
 #shutdown:hover,
 #shutdown:focus {
     background-color: rgba(220, 38, 38, 0.85);
-    color: #070709;
+    color: #ffffff;
     border: 1px solid #ef4444;
 }
 

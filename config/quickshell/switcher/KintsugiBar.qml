@@ -15,6 +15,7 @@ Item {
 
     property int unreadCount: 0
     property bool dndActive: false
+    property bool noPopupsActive: false
     property bool caffeineActive: false
     property string focusLabel: ""
     property bool focusRunning: false
@@ -145,6 +146,7 @@ Item {
     }
 
     function execSh(cmd) {
+        runProc.running = false;
         runProc.command = ["sh", "-c", cmd];
         runProc.running = true;
     }
@@ -204,8 +206,8 @@ Item {
     function pad2(n) { return n < 10 ? "0" + n : String(n); }
     function formatTime() { return pad2(now.getHours()) + ":" + pad2(now.getMinutes()); }
     function formatShortDate() {
-        var mos = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-        return pad2(now.getDate()) + " " + mos[now.getMonth()];
+        var mos = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return mos[now.getMonth()] + " " + pad2(now.getDate());
     }
 
     Process { id: runProc; running: false }
@@ -231,58 +233,47 @@ Item {
                     right: true
                 }
                 margins {
-                    top: 0
-                    left: 0
-                    right: 0
+                    top: 8
+                    left: 12
+                    right: 12
                     bottom: 0
                 }
-                implicitHeight: 34
+                implicitHeight: 36
                 color: "transparent"
 
-                // Full-width razor-flat Seiji Stoneware Architectural Ledger
+                // ── LEFT ISLAND: Velvet Orb · Pill Workspaces · Active Window ──
                 Rectangle {
-                    anchors.fill: parent
-                    color: "#F00C1011"
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: 36
+                    width: leftRow.implicitWidth + 14
+                    radius: 14
+                    color: "#EA0B0B0F"
+                    border.width: 1
+                    border.color: "#249A8EC2"
 
-                    // Full-width subtle stoneware hairline bottom rule
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        height: 1
-                        color: "#226CA8A2"
-                    }
-
-                    // Understated pale champagne-brass joinery accent under the left seal
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                        width: 38
-                        height: 1
-                        color: "#B8CBB482"
-                    }
-
-                    // LEFT CHAMBER: Seal · Tabular Workspaces · Active Window
                     RowLayout {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        spacing: 0
+                        id: leftRow
+                        anchors.centerIn: parent
+                        spacing: 6
 
-                        // Flat 金 Launcher Stamp
+                        // 紫 Velvet Launcher Orb
                         Rectangle {
-                            Layout.preferredWidth: 38
-                            Layout.fillHeight: true
-                            color: kbLaunchMa.containsMouse ? "#1D2A2C" : "transparent"
+                            Layout.preferredWidth: 26
+                            Layout.preferredHeight: 26
+                            radius: 10
+                            color: kbLaunchMa.containsMouse ? "#9a8ec2" : "#1C9A8EC2"
+                            border.width: 1
+                            border.color: kbLaunchMa.containsMouse ? "#c0b8d8" : "#349A8EC2"
                             Behavior on color { ColorAnimation { duration: 120 } }
 
                             Text {
                                 anchors.centerIn: parent
-                                text: "金"
-                                color: kbLaunchMa.containsMouse ? "#ebe8e0" : "#cbb482"
+                                text: "紫"
+                                color: kbLaunchMa.containsMouse ? "#0b0b0f" : "#c0b8d8"
                                 font.family: "Noto Sans CJK JP"
-                                font.pixelSize: 13
-                                font.bold: true
+                                font.pixelSize: 12
+                                font.weight: Font.Bold
                             }
 
                             MouseArea {
@@ -294,80 +285,70 @@ Item {
                                 onClicked: function(ev) {
                                     if (ev.button === Qt.RightButton) kb.execSh("~/.config/wlogout/logout-simple.sh");
                                     else if (ev.button === Qt.MiddleButton) kb.openThemePicker();
-                                    else kb.execSh("pkill -x rofi || rofi -show drun");
+                                    else kb.execSh("qs -c switcher ipc call launcher toggle");
                                 }
                             }
                         }
 
-                        // Vertical joinery seam
-                        Rectangle {
-                            Layout.preferredWidth: 1
-                            Layout.fillHeight: true
-                            color: "#1F6CA8A2"
-                        }
+                        // Soft Pill Workspaces
+                        Row {
+                            spacing: 4
+                            Repeater {
+                                model: [1, 2, 3, 4, 5, 6, 7]
 
-                        // Tabular Numbered Workspaces (01 .. 05+)
-                        Repeater {
-                            model: [1, 2, 3, 4, 5, 6, 7]
+                                delegate: Rectangle {
+                                    id: kbWsCell
+                                    readonly property int wsId: modelData
+                                    readonly property bool active: kb.activeWorkspaceId() === wsId
+                                    readonly property bool occupied: kb.workspaceHasWindows(wsId)
+                                    visible: wsId <= 5 || active || occupied
+                                    width: visible ? (active ? 28 : 22) : 0
+                                    height: 22
+                                    radius: 8
+                                    color: active ? "#9a8ec2" : (kbWsMa.containsMouse ? "#1E9A8EC2" : (occupied ? "#149A8EC2" : "transparent"))
+                                    Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                                    Behavior on color { ColorAnimation { duration: 120 } }
 
-                            delegate: Rectangle {
-                                id: kbWsCell
-                                readonly property int wsId: modelData
-                                readonly property bool active: kb.activeWorkspaceId() === wsId
-                                readonly property bool occupied: kb.workspaceHasWindows(wsId)
-                                visible: wsId <= 5 || active || occupied
-                                Layout.preferredWidth: visible ? 32 : 0
-                                Layout.fillHeight: true
-                                color: active ? "#162123" : (kbWsMa.containsMouse ? "#121B1D" : "transparent")
-                                Behavior on color { ColorAnimation { duration: 120 } }
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: String(kbWsCell.wsId)
+                                        color: kbWsCell.active ? "#0b0b0f" : (kbWsCell.occupied ? "#c8c2dc" : "#646173")
+                                        font.family: "JetBrainsMono Nerd Font"
+                                        font.pixelSize: 11
+                                        font.weight: kbWsCell.active ? Font.Bold : Font.Medium
+                                    }
 
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: "0" + String(kbWsCell.wsId)
-                                    color: kbWsCell.active ? "#ebe8e0" : (kbWsCell.occupied ? "#cbb482" : "#516060")
-                                    font.family: "JetBrainsMono Nerd Font"
-                                    font.pixelSize: 11
-                                    font.bold: kbWsCell.active
-                                }
-
-                                // Crisp 2px patina-teal bottom rule on active workspace
-                                Rectangle {
-                                    anchors.bottom: parent.bottom
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    height: kbWsCell.active ? 2 : 0
-                                    color: "#6ca8a2"
-                                }
-
-                                MouseArea {
-                                    id: kbWsMa
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: kb.switchWorkspace(kbWsCell.wsId)
+                                    MouseArea {
+                                        id: kbWsMa
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: kb.switchWorkspace(kbWsCell.wsId)
+                                    }
                                 }
                             }
                         }
 
-                        Rectangle {
-                            Layout.preferredWidth: 1
-                            Layout.fillHeight: true
-                            color: "#1F6CA8A2"
-                        }
-
-                        // Active Window Readout (clean, flat, no pill)
+                        // Active Window Chip
                         Item {
                             id: kbWinCell
                             readonly property var info: kb.activeWindowInfo()
                             visible: info !== null && info.title !== ""
-                            Layout.preferredWidth: visible ? (kbWinRow.implicitWidth + 24) : 0
-                            Layout.fillHeight: true
+                            Layout.preferredWidth: visible ? (kbWinRow.implicitWidth + 14) : 0
+                            Layout.preferredHeight: 26
+
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 1; height: 14
+                                color: "#229A8EC2"
+                            }
 
                             Row {
                                 id: kbWinRow
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.left: parent.left
-                                anchors.leftMargin: 12
+                                anchors.leftMargin: 10
                                 spacing: 7
 
                                 IconImage {
@@ -380,9 +361,9 @@ Item {
 
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    width: Math.min(implicitWidth, 230)
+                                    width: Math.min(implicitWidth, 190)
                                     text: kbWinCell.info ? kbWinCell.info.title : ""
-                                    color: "#b9c4c2"
+                                    color: "#c5c1d2"
                                     font.family: "Inter"
                                     font.pixelSize: 12
                                     elide: Text.ElideRight
@@ -390,81 +371,148 @@ Item {
                             }
                         }
                     }
+                }
 
-                    // CENTER QUIET MEDIA LEDGER (flat inline text, hidden when silent)
-                    Item {
-                        id: kbMediaCell
-                        readonly property var pl: kb.activePlayer()
-                        visible: pl !== null && (pl.trackTitle || "") !== ""
-                        anchors.centerIn: parent
-                        height: parent.height
-                        width: kbMediaRow.implicitWidth + 20
+                // ── CENTER ISLAND: Sculpted Clock + Quiet Media Pill ──
+                Rectangle {
+                    id: centerIsland
+                    readonly property var pl: kb.activePlayer()
+                    readonly property bool hasMedia: pl !== null && (pl.trackTitle || "") !== ""
+                    anchors.centerIn: parent
+                    height: 36
+                    width: centerRow.implicitWidth + 28
+                    radius: 14
+                    color: "#EA0B0B0F"
+                    border.width: 1
+                    border.color: "#249A8EC2"
 
-                        Row {
-                            id: kbMediaRow
-                            anchors.centerIn: parent
-                            spacing: 7
-
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: (kbMediaCell.pl && kbMediaCell.pl.isPlaying) ? "♪" : "󰏤"
-                                color: "#6ca8a2"
-                                font.family: "JetBrainsMono Nerd Font"
-                                font.pixelSize: 12
-                            }
-
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: Math.min(implicitWidth, 240)
-                                text: kbMediaCell.pl ? (kbMediaCell.pl.trackTitle || "") : ""
-                                color: (kbMediaCell.pl && kbMediaCell.pl.isPlaying) ? "#ebe8e0" : "#6c7a79"
-                                font.family: "Inter"
-                                font.pixelSize: 12
-                                elide: Text.ElideRight
-                            }
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                            onClicked: function(ev) {
-                                var pl = kb.activePlayer();
-                                if (!pl) return;
-                                if (ev.button === Qt.RightButton) pl.next();
-                                else if (ev.button === Qt.MiddleButton) pl.togglePlaying();
-                                else kb.toggleMusic();
-                            }
-                        }
-                    }
-
-                    // RIGHT LEDGER CHAMBERS: Audio | Net | Bat | Tray | Clock | Theme | Bell
                     RowLayout {
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        spacing: 0
+                        id: centerRow
+                        anchors.centerIn: parent
+                        height: 36
+                        spacing: 10
 
-                        // Audio cell
-                        Rectangle {
-                            Layout.preferredWidth: kbVolRow.implicitWidth + 20
-                            Layout.fillHeight: true
-                            color: kbVolMa.containsMouse ? "#152022" : "transparent"
-
-                            Rectangle {
-                                anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
-                                width: 1; color: "#1A6CA8A2"
-                            }
+                        // Clock button (clean Item wrapper so implicitWidth/height never collapse)
+                        Item {
+                            Layout.preferredWidth: clockInner.implicitWidth
+                            Layout.preferredHeight: 36
 
                             Row {
-                                id: kbVolRow
+                                id: clockInner
+                                anchors.centerIn: parent
+                                spacing: 7
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: kb.formatTime()
+                                    color: "#ebe9f2"
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                }
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: kb.formatShortDate()
+                                    color: "#9a8ec2"
+                                    font.family: "Inter"
+                                    font.pixelSize: 11
+                                    font.weight: Font.Medium
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: kb.toggleClock()
+                            }
+                        }
+
+                        // Media divider + title (auto-hides when silent)
+                        Rectangle {
+                            visible: centerIsland.hasMedia
+                            Layout.preferredWidth: 1
+                            Layout.preferredHeight: 14
+                            color: "#249A8EC2"
+                        }
+
+                        Item {
+                            visible: centerIsland.hasMedia
+                            Layout.preferredWidth: mediaInner.implicitWidth
+                            Layout.preferredHeight: 36
+
+                            Row {
+                                id: mediaInner
                                 anchors.centerIn: parent
                                 spacing: 6
 
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
+                                    text: (centerIsland.pl && centerIsland.pl.isPlaying) ? "♪" : "󰏤"
+                                    color: "#9a8ec2"
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 12
+                                }
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: Math.min(implicitWidth, 180)
+                                    text: centerIsland.pl ? (centerIsland.pl.trackTitle || "") : ""
+                                    color: (centerIsland.pl && centerIsland.pl.isPlaying) ? "#ebe9f2" : "#7b788a"
+                                    font.family: "Inter"
+                                    font.pixelSize: 12
+                                    elide: Text.ElideRight
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                                onClicked: function(ev) {
+                                    var pl = kb.activePlayer();
+                                    if (!pl) return;
+                                    if (ev.button === Qt.RightButton) pl.next();
+                                    else if (ev.button === Qt.MiddleButton) pl.togglePlaying();
+                                    else kb.toggleMusic();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ── RIGHT ISLAND: Audio · Net · Bat · Focus · Caffeine · Tray · Bell ──
+                Rectangle {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: 36
+                    width: rightRow.implicitWidth + 14
+                    radius: 14
+                    color: "#EA0B0B0F"
+                    border.width: 1
+                    border.color: "#249A8EC2"
+
+                    RowLayout {
+                        id: rightRow
+                        anchors.centerIn: parent
+                        spacing: 4
+
+                        // Audio
+                        Rectangle {
+                            Layout.preferredWidth: kbVolRow.implicitWidth + 14
+                            Layout.preferredHeight: 26
+                            radius: 9
+                            color: kbVolMa.containsMouse ? "#1E9A8EC2" : "transparent"
+
+                            Row {
+                                id: kbVolRow
+                                anchors.centerIn: parent
+                                spacing: 5
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
                                     text: kb.volIcon()
-                                    color: kb.volMuted ? "#cc6e66" : "#6ca8a2"
+                                    color: kb.volMuted ? "#d9778b" : "#9a8ec2"
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 13
                                 }
@@ -472,7 +520,7 @@ Item {
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: kb.volMuted ? "MUTE" : (kb.volPct + "%")
-                                    color: kb.volMuted ? "#6c7a79" : "#d8dad6"
+                                    color: kb.volMuted ? "#7b788a" : "#dcd8e8"
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 11
                                 }
@@ -494,29 +542,19 @@ Item {
                             }
                         }
 
-                        // Network cell
+                        // Network
                         Rectangle {
-                            Layout.preferredWidth: kbNetRow.implicitWidth + 18
-                            Layout.fillHeight: true
-                            color: kbNetMa.containsMouse ? "#152022" : "transparent"
+                            Layout.preferredWidth: 28
+                            Layout.preferredHeight: 26
+                            radius: 9
+                            color: kbNetMa.containsMouse ? "#1E9A8EC2" : "transparent"
 
-                            Rectangle {
-                                anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
-                                width: 1; color: "#1A6CA8A2"
-                            }
-
-                            Row {
-                                id: kbNetRow
+                            Text {
                                 anchors.centerIn: parent
-                                spacing: 5
-
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: kb.netInfo.icon
-                                    color: kb.netInfo.connected ? "#6ca8a2" : "#59696b"
-                                    font.family: "JetBrainsMono Nerd Font"
-                                    font.pixelSize: 13
-                                }
+                                text: kb.netInfo.icon
+                                color: kb.netInfo.connected ? "#9a8ec2" : "#646173"
+                                font.family: "JetBrainsMono Nerd Font"
+                                font.pixelSize: 13
                             }
 
                             MouseArea {
@@ -532,19 +570,15 @@ Item {
                             }
                         }
 
-                        // Battery cell
+                        // Battery
                         Rectangle {
                             readonly property bool crit: !kb.batCharging && kb.batPct >= 0 && kb.batPct <= 12
                             readonly property bool warn: !kb.batCharging && kb.batPct > 12 && kb.batPct <= 25
                             visible: kb.batPct >= 0
-                            Layout.preferredWidth: kbBatRow.implicitWidth + 20
-                            Layout.fillHeight: true
-                            color: crit ? "#33cc6e66" : "transparent"
-
-                            Rectangle {
-                                anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
-                                width: 1; color: "#1A6CA8A2"
-                            }
+                            Layout.preferredWidth: kbBatRow.implicitWidth + 14
+                            Layout.preferredHeight: 26
+                            radius: 9
+                            color: crit ? "#38D9778B" : "transparent"
 
                             Row {
                                 id: kbBatRow
@@ -554,7 +588,7 @@ Item {
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: kb.batIcon()
-                                    color: parent.parent.crit ? "#de8982" : (kb.batCharging ? "#82b394" : (parent.parent.warn ? "#cbb482" : "#8e9e9c"))
+                                    color: parent.parent.crit ? "#d9778b" : (kb.batCharging ? "#86c5a3" : (parent.parent.warn ? "#d9b87a" : "#9a8ec2"))
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 13
                                 }
@@ -562,29 +596,22 @@ Item {
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: kb.batPct + "%"
-                                    color: parent.parent.crit ? "#ebe8e0" : (kb.batCharging ? "#82b394" : "#d8dad6")
+                                    color: parent.parent.crit ? "#ebe9f2" : (kb.batCharging ? "#86c5a3" : "#dcd8e8")
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 11
                                 }
                             }
                         }
 
-                        // Live Pomodoro Countdown (auto-hides when idle)
+                        // Focus Pomodoro pill
                         Rectangle {
                             visible: kb.focusLabel !== ""
-                            Layout.preferredWidth: visible ? (kbFocRow.implicitWidth + 20) : 0
-                            Layout.fillHeight: true
-                            color: kb.focusRunning ? "#1B292B" : (kbFocMa.containsMouse ? "#152022" : "transparent")
-
-                            Rectangle {
-                                anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
-                                width: 1; color: "#1A6CA8A2"
-                            }
-                            Rectangle {
-                                visible: kb.focusRunning
-                                anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
-                                height: 2; color: "#6ca8a2"
-                            }
+                            Layout.preferredWidth: visible ? (kbFocRow.implicitWidth + 14) : 0
+                            Layout.preferredHeight: 26
+                            radius: 9
+                            color: kb.focusRunning ? "#229A8EC2" : (kbFocMa.containsMouse ? "#169A8EC2" : "transparent")
+                            border.width: kb.focusRunning ? 1 : 0
+                            border.color: "#449A8EC2"
 
                             Row {
                                 id: kbFocRow
@@ -593,17 +620,17 @@ Item {
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: "󰔟"
-                                    color: kb.focusRunning ? "#6ca8a2" : "#8e9e9c"
+                                    color: kb.focusRunning ? "#c0b8d8" : "#7b788a"
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 12
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: kb.focusLabel
-                                    color: "#ebe8e0"
+                                    color: "#ebe9f2"
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 11
-                                    font.bold: kb.focusRunning
+                                    font.weight: kb.focusRunning ? Font.DemiBold : Font.Normal
                                 }
                             }
 
@@ -620,28 +647,18 @@ Item {
                             }
                         }
 
-                        // Caffeine Cell (Stay Awake / Auto Sleep)
+                        // Caffeine toggle
                         Rectangle {
-                            Layout.preferredWidth: 34
-                            Layout.fillHeight: true
-                            color: kb.caffeineActive ? "#1B292B" : (kbCafMa.containsMouse ? "#152022" : "transparent")
+                            Layout.preferredWidth: 28
+                            Layout.preferredHeight: 26
+                            radius: 9
+                            color: kb.caffeineActive ? "#229A8EC2" : (kbCafMa.containsMouse ? "#169A8EC2" : "transparent")
                             Behavior on color { ColorAnimation { duration: 120 } }
-
-                            Rectangle {
-                                anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
-                                width: 1; color: "#1A6CA8A2"
-                            }
-
-                            Rectangle {
-                                visible: kb.caffeineActive
-                                anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
-                                height: 2; color: "#cbb482"
-                            }
 
                             Text {
                                 anchors.centerIn: parent
                                 text: kb.caffeineActive ? "󰅶" : "󰛊"
-                                color: kb.caffeineActive ? "#cbb482" : (kbCafMa.containsMouse ? "#ebe8e0" : "#6c7a79")
+                                color: kb.caffeineActive ? "#c0b8d8" : (kbCafMa.containsMouse ? "#ebe9f2" : "#726f82")
                                 font.family: "JetBrainsMono Nerd Font"
                                 font.pixelSize: 13
                             }
@@ -655,96 +672,40 @@ Item {
                             }
                         }
 
-                        // System Tray (background apps)
+                        // System Tray
                         TrayStrip {
-                            fullHeightDivider: true
-                            dividerColor: "#1A6CA8A2"
-                            hoverBg: "#1A6CA8A2"
-                            activeBg: "#2E6CA8A2"
-                            accentColor: "#cbb482"
-                            textColor: "#ebe8e0"
-                            pillRadius: 2
-                            itemWidth: 26
-                            itemHeight: 26
-                            horizontalPadding: 6
+                            fullHeightDivider: false
+                            dividerColor: "#209A8EC2"
+                            hoverBg: "#1E9A8EC2"
+                            activeBg: "#2E9A8EC2"
+                            accentColor: "#9a8ec2"
+                            textColor: "#ebe9f2"
+                            pillRadius: 8
+                            itemWidth: 24
+                            itemHeight: 24
+                            horizontalPadding: 4
                             onOpenMenu: function(item, ax) { kb.openTrayMenu(item, ax); }
                         }
 
-                        // Dedicated Right-Side Tabular Clock Chamber (distinct from center-clock themes)
-                        Rectangle {
-                            Layout.preferredWidth: kbClockRow.implicitWidth + 24
-                            Layout.fillHeight: true
-                            color: kbClockMa.containsMouse ? "#152022" : "transparent"
-
-                            Rectangle {
-                                anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
-                                width: 1; color: "#26CBB482"
-                            }
-
-                            Row {
-                                id: kbClockRow
-                                anchors.centerIn: parent
-                                spacing: 8
-
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: kb.formatTime()
-                                    color: "#ebe8e0"
-                                    font.family: "JetBrainsMono Nerd Font"
-                                    font.pixelSize: 12
-                                    font.bold: true
-                                }
-
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: kb.formatShortDate()
-                                    color: "#cbb482"
-                                    font.family: "JetBrainsMono Nerd Font"
-                                    font.pixelSize: 10
-                                }
-                            }
-
-                            MouseArea {
-                                id: kbClockMa
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: kb.toggleClock()
-                            }
-                        }
-
-                        // Notification Bell Cell
+                        // Notification Bell
                         Rectangle {
                             id: kbBell
                             readonly property bool hasUnread: !kb.dndActive && kb.unreadCount > 0
-                            Layout.preferredWidth: kbBellRow.implicitWidth + 24
-                            Layout.fillHeight: true
-                            color: kbBellMa.containsMouse ? "#152022" : "transparent"
-
-                            Rectangle {
-                                anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
-                                width: 1; color: "#1A6CA8A2"
-                            }
-
-                            // Crisp 2px top-edge patina bar when unread (zero loud glowing boxes)
-                            Rectangle {
-                                visible: kbBell.hasUnread
-                                anchors.top: parent.top
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                height: 2
-                                color: "#6ca8a2"
-                            }
+                            Layout.preferredWidth: kbBellRow.implicitWidth + 14
+                            Layout.preferredHeight: 26
+                            radius: 9
+                            color: kbBell.hasUnread ? "#9a8ec2" : (kbBellMa.containsMouse ? "#1E9A8EC2" : "transparent")
+                            Behavior on color { ColorAnimation { duration: 120 } }
 
                             Row {
                                 id: kbBellRow
                                 anchors.centerIn: parent
-                                spacing: 5
+                                spacing: 4
 
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: kb.dndActive ? "󰂛" : (kb.unreadCount > 0 ? "󱅫" : "󰂚")
-                                    color: kbBell.hasUnread ? "#6ca8a2" : (kb.dndActive ? "#516060" : "#9aa8a6")
+                                    text: kb.dndActive ? "󰂛" : (kb.noPopupsActive ? "󰂟" : (kb.unreadCount > 0 ? "󱅫" : "󰂚"))
+                                    color: kbBell.hasUnread ? "#0b0b0f" : (kb.dndActive ? "#646173" : "#c0b8d8")
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 13
                                 }
@@ -753,10 +714,10 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     visible: kbBell.hasUnread
                                     text: String(kb.unreadCount)
-                                    color: "#ebe8e0"
+                                    color: "#0b0b0f"
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 11
-                                    font.bold: true
+                                    font.weight: Font.Bold
                                 }
                             }
 

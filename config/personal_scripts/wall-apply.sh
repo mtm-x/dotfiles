@@ -16,11 +16,20 @@ ln -sfn "$WALL" "$CURRENT_LINK"
 printf '%s\n' "$WALL" > "$THEMES_DIR/saved_wallpaper"
 printf '%s\n' "$WALL" > "$THEMES_DIR/last_wallpaper"
 
-# Pre-scale tiny fast Rofi banner (~30 KB) in background so Rofi opens with zero lag
+# Pre-scale tiny fast launcher banner (~35 KB) in background so launcher opens with zero lag
 if command -v vipsthumbnail >/dev/null 2>&1; then
-    (vipsthumbnail "$WALL" --size 740x480 -o "${ROFI_BANNER}.tmp[Q=82,strip]" >/dev/null 2>&1 && mv -f "${ROFI_BANNER}.tmp" "$ROFI_BANNER") &
+    (
+        TMP_BANNER="${ROFI_BANNER%.jpg}.tmp.jpg"
+        if vipsthumbnail "$WALL" --size 960x540 -o "${TMP_BANNER}[Q=84,strip]" >/dev/null 2>&1; then
+            mv -f "$TMP_BANNER" "$ROFI_BANNER"
+        else
+            ln -sfn "$CURRENT_LINK" "$ROFI_BANNER"
+        fi
+        qs -c switcher ipc call launcher syncWall >/dev/null 2>&1 || true
+    ) &
 else
     ln -sfn "$CURRENT_LINK" "$ROFI_BANNER"
+    qs -c switcher ipc call launcher syncWall >/dev/null 2>&1 || true
 fi
 
 if ! swww query >/dev/null 2>&1; then

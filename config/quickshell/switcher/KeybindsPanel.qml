@@ -326,6 +326,8 @@ Item {
                                         id: kbSearch
                                         Layout.fillWidth: true
                                         color: "#f4f1ea"
+                                        selectionColor: kb.accentColor
+                                        selectedTextColor: kb.fgOnAccent
                                         font.family: kb.uiFont
                                         font.pixelSize: 13
                                         clip: true
@@ -432,6 +434,8 @@ Item {
                             cellWidth: Math.floor(width / 2)
                             cellHeight: 50
                             model: kb.filteredBinds
+
+                            SlimScrollBar { target: kbGrid }
 
                             delegate: Item {
                                 required property var modelData

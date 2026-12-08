@@ -19,7 +19,7 @@ ShellRoot {
     property color themeAccentAlt: "#991b1b"
     property color themeAccentAura: "#38dc2626"
     property color themeAccentPill: "#E6dc2626"
-    property color themeFgOnAccent: "#070709"
+    property color themeFgOnAccent: "#ffffff"
     property color themeBg: "#DE07070A"
     property color themeCardBg: "#FF111116"
     property color themeCardIdleBg: "#CC0B0B0F"
@@ -60,15 +60,15 @@ ShellRoot {
         {
             id: "kintsugi",
             num: "03",
-            name: "Kintsugi",
-            jp: "金",
+            name: "Velvet",
+            jp: "紫",
             style: "kintsugi",
-            barBg: "#0c1011",
-            winBg: "#141b1d",
-            winRadius: 3,
-            accent: "#6ca8a2",
-            fg: "#ebe8e0",
-            swatches: ["#0c1011", "#162022", "#cbb482", "#6ca8a2"]
+            barBg: "#0b0b0f",
+            winBg: "#14141c",
+            winRadius: 14,
+            accent: "#9a8ec2",
+            fg: "#ebe9f2",
+            swatches: ["#0b0b0f", "#181822", "#ebe9f2", "#9a8ec2"]
         },
         {
             id: "nordic",
@@ -184,17 +184,17 @@ ShellRoot {
             root.themeRadius = 14;
         } else if (id === "kintsugi") {
             root.activeThemeId = "kintsugi";
-            root.themeAccent = "#6ca8a2";
-            root.themeAccentAlt = "#38615d";
-            root.themeAccentAura = "#306ca8a2";
-            root.themeAccentPill = "#EB6ca8a2";
-            root.themeFgOnAccent = "#0c1011";
-            root.themeBg = "#EB0C1011";
-            root.themeCardBg = "#FF141B1D";
-            root.themeCardIdleBg = "#CC0F1516";
-            root.themeBorder = "#2A6CA8A2";
-            root.themeOsdTop = 42;
-            root.themeRadius = 6;
+            root.themeAccent = "#9a8ec2";
+            root.themeAccentAlt = "#5a5378";
+            root.themeAccentAura = "#289a8ec2";
+            root.themeAccentPill = "#EB9a8ec2";
+            root.themeFgOnAccent = "#0b0b0f";
+            root.themeBg = "#EB0B0B0F";
+            root.themeCardBg = "#FF14141C";
+            root.themeCardIdleBg = "#CC101016";
+            root.themeBorder = "#249A8EC2";
+            root.themeOsdTop = 52;
+            root.themeRadius = 14;
         } else if (id === "monolith") {
             root.activeThemeId = "monolith";
             root.themeAccent = "#f4f1ea";
@@ -214,7 +214,7 @@ ShellRoot {
             root.themeAccentAlt = "#991b1b";
             root.themeAccentAura = "#38dc2626";
             root.themeAccentPill = "#E6dc2626";
-            root.themeFgOnAccent = "#070709";
+            root.themeFgOnAccent = "#ffffff";
             root.themeBg = "#DE07070A";
             root.themeCardBg = "#FF111116";
             root.themeCardIdleBg = "#CC0B0B0F";
@@ -245,6 +245,7 @@ ShellRoot {
             return;
         var chosen = root.themeCatalog[idx];
         root.pickerOpen = false;
+        switchThemeProc.running = false;
         switchThemeProc.command = [
             "sh", "-c",
             "\"$HOME/.config/personal_scripts/theme-switch.sh\" " + chosen.id
@@ -254,6 +255,11 @@ ShellRoot {
 
     Process {
         id: switchThemeProc
+        running: false
+    }
+
+    Process {
+        id: musicProc
         running: false
     }
 
@@ -281,7 +287,7 @@ ShellRoot {
         applyThemePreset(id);
         var defaultMark = "墨";
         if (id === "monolith") defaultMark = "零";
-        else if (id === "kintsugi") defaultMark = "金";
+        else if (id === "kintsugi") defaultMark = "紫";
         else if (id === "nordic") defaultMark = "霜";
         else if (id === "matcha") defaultMark = "茶";
         else if (id === "terracotta") defaultMark = "陶";
@@ -513,6 +519,7 @@ ShellRoot {
             themeId: root.activeThemeId
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
+            noPopupsActive: notifyCenter.noPopups
             caffeineActive: root.caffeineActive
             onToggleCaffeine: root.toggleCaffeine()
             focusLabel: focusPanel.barLabel
@@ -525,11 +532,13 @@ ShellRoot {
             onToggleWifi: wifiPanel.toggle()
             onToggleClock: clockOverlay.toggle()
             onToggleMusic: {
-                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
-                switchThemeProc.running = true;
+                musicProc.running = false;
+                musicProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+                musicProc.running = true;
             }
             onOpenThemePicker: root.openThemePicker()
             onToggleTheme: {
+                switchThemeProc.running = false;
                 switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
                 switchThemeProc.running = true;
             }
@@ -545,6 +554,7 @@ ShellRoot {
         KintsugiBar {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
+            noPopupsActive: notifyCenter.noPopups
             caffeineActive: root.caffeineActive
             onToggleCaffeine: root.toggleCaffeine()
             focusLabel: focusPanel.barLabel
@@ -557,11 +567,13 @@ ShellRoot {
             onToggleWifi: wifiPanel.toggle()
             onToggleClock: clockOverlay.toggle()
             onToggleMusic: {
-                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
-                switchThemeProc.running = true;
+                musicProc.running = false;
+                musicProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+                musicProc.running = true;
             }
             onOpenThemePicker: root.openThemePicker()
             onToggleTheme: {
+                switchThemeProc.running = false;
                 switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
                 switchThemeProc.running = true;
             }
@@ -577,6 +589,7 @@ ShellRoot {
         NordicBar {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
+            noPopupsActive: notifyCenter.noPopups
             caffeineActive: root.caffeineActive
             onToggleCaffeine: root.toggleCaffeine()
             focusLabel: focusPanel.barLabel
@@ -589,11 +602,13 @@ ShellRoot {
             onToggleWifi: wifiPanel.toggle()
             onToggleClock: clockOverlay.toggle()
             onToggleMusic: {
-                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
-                switchThemeProc.running = true;
+                musicProc.running = false;
+                musicProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+                musicProc.running = true;
             }
             onOpenThemePicker: root.openThemePicker()
             onToggleTheme: {
+                switchThemeProc.running = false;
                 switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
                 switchThemeProc.running = true;
             }
@@ -609,6 +624,7 @@ ShellRoot {
         MatchaBar {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
+            noPopupsActive: notifyCenter.noPopups
             caffeineActive: root.caffeineActive
             onToggleCaffeine: root.toggleCaffeine()
             focusLabel: focusPanel.barLabel
@@ -621,11 +637,13 @@ ShellRoot {
             onToggleWifi: wifiPanel.toggle()
             onToggleClock: clockOverlay.toggle()
             onToggleMusic: {
-                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
-                switchThemeProc.running = true;
+                musicProc.running = false;
+                musicProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+                musicProc.running = true;
             }
             onOpenThemePicker: root.openThemePicker()
             onToggleTheme: {
+                switchThemeProc.running = false;
                 switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
                 switchThemeProc.running = true;
             }
@@ -641,6 +659,7 @@ ShellRoot {
         TerracottaBar {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
+            noPopupsActive: notifyCenter.noPopups
             caffeineActive: root.caffeineActive
             onToggleCaffeine: root.toggleCaffeine()
             focusLabel: focusPanel.barLabel
@@ -653,11 +672,13 @@ ShellRoot {
             onToggleWifi: wifiPanel.toggle()
             onToggleClock: clockOverlay.toggle()
             onToggleMusic: {
-                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
-                switchThemeProc.running = true;
+                musicProc.running = false;
+                musicProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+                musicProc.running = true;
             }
             onOpenThemePicker: root.openThemePicker()
             onToggleTheme: {
+                switchThemeProc.running = false;
                 switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
                 switchThemeProc.running = true;
             }
@@ -673,6 +694,7 @@ ShellRoot {
         YozakuraBar {
             unreadCount: notifyCenter.history.length
             dndActive: notifyCenter.dnd
+            noPopupsActive: notifyCenter.noPopups
             caffeineActive: root.caffeineActive
             onToggleCaffeine: root.toggleCaffeine()
             focusLabel: focusPanel.barLabel
@@ -685,11 +707,13 @@ ShellRoot {
             onToggleWifi: wifiPanel.toggle()
             onToggleClock: clockOverlay.toggle()
             onToggleMusic: {
-                switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
-                switchThemeProc.running = true;
+                musicProc.running = false;
+                musicProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+                musicProc.running = true;
             }
             onOpenThemePicker: root.openThemePicker()
             onToggleTheme: {
+                switchThemeProc.running = false;
                 switchThemeProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/theme-switch.sh\" --toggle"];
                 switchThemeProc.running = true;
             }
@@ -745,6 +769,10 @@ ShellRoot {
 
         function dnd(): void {
             notifyCenter.toggleDnd();
+        }
+
+        function noPopups(): void {
+            notifyCenter.toggleNoPopups();
         }
 
         function clear(): void {
@@ -852,6 +880,37 @@ ShellRoot {
         borderColor: root.themeBorder
     }
 
+    // Native Theme-Adaptive Application Launcher (SUPER + A — replaces Rofi, LazyLoaded = 0 KB idle RAM)
+    IpcHandler {
+        target: "launcher"
+
+        function toggle(): void {
+            appLauncher.toggle("");
+        }
+
+        function mode(m: string): void {
+            appLauncher.toggle(m);
+        }
+
+        function close(): void {
+            appLauncher.close();
+        }
+
+        function syncWall(): void {
+            appLauncher.syncWall();
+        }
+    }
+
+    AppLauncher {
+        id: appLauncher
+        themeId: root.activeThemeId
+        accentColor: root.themeAccent
+        accentAlt: root.themeAccentAlt
+        fgOnAccent: root.themeFgOnAccent
+        borderColor: root.themeBorder
+        panelRadius: root.themeRadius
+    }
+
     // Native QML File Chooser (xdg-desktop-portal FileChooser backend — LazyLoaded = 0 KB idle RAM)
     IpcHandler {
         target: "filechooser"
@@ -936,7 +995,7 @@ ShellRoot {
         borderColor: root.themeBorder
         panelRadius: root.themeRadius
         onRequestDnd: function(enable) {
-            notifyCenter.dnd = enable;
+            notifyCenter.setDnd(enable);
         }
     }
 
@@ -1692,82 +1751,79 @@ ShellRoot {
                                                 }
                                             }
 
-                                            // Theme 3 (Kintsugi: Seiji patina-teal ceramic wallpaper + flush hairline ledger bar)
+                                            // Theme 3 (Velvet Indigo: midnight indigo + electric lavender floating islands + sculpted 14px windows)
                                             Item {
                                                 anchors.fill: parent
                                                 visible: modelData.style === "kintsugi"
 
-                                                Image {
+                                                Rectangle {
                                                     anchors.fill: parent
-                                                    source: "file:///home/mtm/.config/hypr-themes/kintsugi/banner.jpg"
-                                                    fillMode: Image.PreserveAspectCrop
-                                                    asynchronous: true
-                                                    opacity: 0.88
+                                                    gradient: Gradient {
+                                                        orientation: Gradient.Vertical
+                                                        GradientStop { position: 0.0; color: "#14131c" }
+                                                        GradientStop { position: 1.0; color: "#0b0b0f" }
+                                                    }
                                                 }
 
-                                                // Flush edge-to-edge architectural top ledger
-                                                Rectangle {
+                                                // Floating 3-island calm obsidian bar
+                                                Row {
                                                     anchors.top: parent.top
                                                     anchors.left: parent.left
                                                     anchors.right: parent.right
-                                                    height: 14
-                                                    color: "#F00C1011"
+                                                    anchors.topMargin: 6
+                                                    anchors.leftMargin: 8
+                                                    anchors.rightMargin: 8
+                                                    spacing: 6
 
                                                     Rectangle {
-                                                        anchors.bottom: parent.bottom
-                                                        anchors.left: parent.left
-                                                        anchors.right: parent.right
-                                                        height: 1
-                                                        color: "#336CA8A2"
+                                                        width: 58; height: 12; radius: 6
+                                                        color: "#E80B0B0F"; border.width: 1; border.color: "#339A8EC2"
+                                                        Row {
+                                                            anchors.centerIn: parent; spacing: 4
+                                                            Rectangle { width: 5; height: 5; radius: 2.5; color: "#9a8ec2" }
+                                                            Rectangle { width: 12; height: 3; radius: 1.5; color: "#9a8ec2"; anchors.verticalCenter: parent.verticalCenter }
+                                                            Rectangle { width: 6; height: 3; radius: 1.5; color: "#44ebe9f2"; anchors.verticalCenter: parent.verticalCenter }
+                                                        }
                                                     }
-
                                                     Rectangle {
-                                                        anchors.bottom: parent.bottom
-                                                        anchors.left: parent.left
-                                                        width: 14; height: 1
-                                                        color: "#cbb482"
+                                                        width: 48; height: 12; radius: 6
+                                                        color: "#E80B0B0F"; border.width: 1; border.color: "#339A8EC2"
+                                                        Rectangle { anchors.centerIn: parent; width: 22; height: 3; radius: 1.5; color: "#ebe9f2" }
                                                     }
-
-                                                    Row {
-                                                        x: 5; anchors.verticalCenter: parent.verticalCenter
-                                                        spacing: 5
-                                                        Rectangle { width: 5; height: 5; radius: 1; color: "#cbb482" }
-                                                        Rectangle { width: 14; height: 2; color: "#6ca8a2"; anchors.verticalCenter: parent.verticalCenter }
-                                                        Rectangle { width: 8; height: 2; color: "#44ebe8e0"; anchors.verticalCenter: parent.verticalCenter }
-                                                    }
-
-                                                    Row {
-                                                        anchors.right: parent.right
-                                                        anchors.rightMargin: 6
-                                                        anchors.verticalCenter: parent.verticalCenter
-                                                        spacing: 5
-                                                        Rectangle { width: 16; height: 3; color: "#ebe8e0" }
-                                                        Rectangle { width: 8; height: 3; color: "#cbb482" }
+                                                    Rectangle {
+                                                        width: 52; height: 12; radius: 6
+                                                        color: "#E80B0B0F"; border.width: 1; border.color: "#339A8EC2"
+                                                        Row {
+                                                            anchors.centerIn: parent; spacing: 4
+                                                            Rectangle { width: 10; height: 3; radius: 1.5; color: "#c0b8d8" }
+                                                            Rectangle { width: 10; height: 3; radius: 1.5; color: "#9a8ec2" }
+                                                        }
                                                     }
                                                 }
 
-                                                // Sharp 3px Seiji ceramic window on left, leaving patina seam visible on right
+                                                // Sculpted rounded Velvet preview window
                                                 Rectangle {
                                                     anchors.left: parent.left
+                                                    anchors.right: parent.right
                                                     anchors.top: parent.top
                                                     anchors.bottom: parent.bottom
-                                                    anchors.topMargin: 22
-                                                    anchors.leftMargin: 9
-                                                    anchors.bottomMargin: 9
-                                                    width: 118
-                                                    radius: 3
-                                                    color: "#CC0F1516"
+                                                    anchors.topMargin: 24
+                                                    anchors.leftMargin: 10
+                                                    anchors.rightMargin: 10
+                                                    anchors.bottomMargin: 10
+                                                    radius: 10
+                                                    color: "#D814141C"
                                                     border.width: 1
-                                                    border.color: "#996ca8a2"
+                                                    border.color: "#669A8EC2"
 
                                                     Rectangle {
-                                                        x: 9; y: 11; width: 42; height: 3; color: "#6ca8a2"
+                                                        x: 11; y: 12; width: 46; height: 4; radius: 2; color: "#9a8ec2"
                                                     }
                                                     Rectangle {
-                                                        x: 9; y: 20; width: 68; height: 2; color: "#44ebe8e0"
+                                                        x: 11; y: 22; width: 84; height: 3; radius: 1.5; color: "#44ebe9f2"
                                                     }
                                                     Rectangle {
-                                                        x: 9; y: 27; width: 50; height: 2; color: "#36cbb482"
+                                                        x: 11; y: 30; width: 60; height: 3; radius: 1.5; color: "#34c0b8d8"
                                                     }
                                                 }
                                             }

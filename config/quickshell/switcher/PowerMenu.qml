@@ -11,7 +11,7 @@ Item {
     property color accentColor: "#dc2626"
     property color accentAlt: "#991b1b"
     property color accentAura: "#38dc2626"
-    property color fgOnAccent: "#070709"
+    property color fgOnAccent: "#ffffff"
     property color bgColor: "#E807070A"
     property color cardBg: "#FF131318"
     property color borderColor: "#22FFFFFF"
@@ -37,7 +37,7 @@ Item {
 
     function themeKanji() {
         if (pm.themeId === "monolith") return "零";
-        if (pm.themeId === "kintsugi") return "金";
+        if (pm.themeId === "kintsugi") return "紫";
         if (pm.themeId === "nordic") return "霜";
         if (pm.themeId === "matcha") return "茶";
         if (pm.themeId === "terracotta") return "陶";

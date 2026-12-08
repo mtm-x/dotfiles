@@ -11,7 +11,7 @@ Item {
     property string themeId: "sumi-ink"
     property color accentColor: "#dc2626"
     property color accentAlt: "#991b1b"
-    property color fgOnAccent: "#070709"
+    property color fgOnAccent: "#ffffff"
     property color borderColor: "#1EFFFFFF"
     property int panelRadius: 12
 
@@ -951,10 +951,20 @@ Item {
                                             font.family: fc.uiFont
                                             font.pixelSize: 12
                                             clip: true
-                                            text: fc.searchQuery
+                                            selectByMouse: true
+                                            Component.onCompleted: text = fc.searchQuery
+                                            Connections {
+                                                target: fc
+                                                function onSearchQueryChanged() {
+                                                    if (searchInput.text !== fc.searchQuery)
+                                                        searchInput.text = fc.searchQuery;
+                                                }
+                                            }
                                             onTextChanged: {
-                                                fc.searchQuery = text;
-                                                fc.activeIndex = fc.filteredEntries.length > 0 ? 0 : -1;
+                                                if (fc.searchQuery !== text) {
+                                                    fc.searchQuery = text;
+                                                    fc.activeIndex = fc.filteredEntries.length > 0 ? 0 : -1;
+                                                }
                                             }
                                             Keys.onDownPressed: {
                                                 fcStage.forceActiveFocus();
@@ -1181,7 +1191,7 @@ Item {
                                     Flickable {
                                         anchors.fill: parent
                                         anchors.leftMargin: 8
-                                        anchors.rightMargin: 8
+                                        anchors.rightMargin: 30
                                         visible: !fc.pathEditMode
                                         contentWidth: crumbRow.implicitWidth
                                         contentHeight: height
@@ -1290,6 +1300,7 @@ Item {
                                         font.family: fc.monoFont
                                         font.pixelSize: 12
                                         clip: true
+                                        selectByMouse: true
 
                                         Keys.onReturnPressed: {
                                             fc.pathEditMode = false;
@@ -1349,9 +1360,12 @@ Item {
                                         anchors.rightMargin: 8
                                         verticalAlignment: TextInput.AlignVCenter
                                         color: "#f2ede6"
+                                        selectionColor: fc.accentColor
+                                        selectedTextColor: fc.fgOnAccent
                                         font.family: fc.uiFont
                                         font.pixelSize: 12
                                         clip: true
+                                        selectByMouse: true
 
                                         Keys.onReturnPressed: fc.createFolder(text)
                                         Keys.onEscapePressed: {
@@ -1373,7 +1387,7 @@ Item {
                                         color: fc.fgOnAccent
                                         font.family: fc.uiFont
                                         font.pixelSize: 12
-                                        font.bold: true
+                                        font.weight: Font.DemiBold
                                     }
 
                                     MouseArea {
@@ -1704,6 +1718,8 @@ Item {
                                         topMargin: 4
                                         bottomMargin: 4
 
+                                        SlimScrollBar { target: fileList }
+
                                         delegate: Rectangle {
                                             width: fileList.width
                                             height: 34
@@ -1796,6 +1812,8 @@ Item {
                                         cellWidth: Math.max(128, Math.floor(width / Math.max(2, Math.floor(width / 142))))
                                         cellHeight: 142
                                         boundsBehavior: Flickable.StopAtBounds
+
+                                        SlimScrollBar { target: gridList }
 
                                         delegate: Item {
                                             width: gridList.cellWidth
@@ -2052,8 +2070,16 @@ Item {
                                             font.family: fc.uiFont
                                             font.pixelSize: 13
                                             clip: true
-                                            text: fc.saveName
-                                            onTextChanged: fc.saveName = text
+                                            selectByMouse: true
+                                            Component.onCompleted: text = fc.saveName
+                                            Connections {
+                                                target: fc
+                                                function onSaveNameChanged() {
+                                                    if (saveNameInput.text !== fc.saveName)
+                                                        saveNameInput.text = fc.saveName;
+                                                }
+                                            }
+                                            onTextChanged: if (fc.saveName !== text) fc.saveName = text
                                             Keys.onReturnPressed: fc.confirm()
                                             Keys.onEnterPressed: fc.confirm()
                                         }
@@ -2153,7 +2179,9 @@ Item {
                                     Layout.preferredHeight: 34
                                     radius: 8
                                     color: fc.canConfirm
-                                           ? (okMa.containsMouse ? Qt.lighter(fc.accentColor, 1.12) : fc.accentColor)
+                                           ? (okMa.containsMouse
+                                              ? (fc.accentColor.hslLightness > 0.7 ? Qt.darker(fc.accentColor, 1.12) : Qt.lighter(fc.accentColor, 1.12))
+                                              : fc.accentColor)
                                            : "#18FFFFFF"
 
                                     Text {
@@ -2163,7 +2191,7 @@ Item {
                                         color: fc.canConfirm ? fc.fgOnAccent : "#63636c"
                                         font.family: fc.uiFont
                                         font.pixelSize: 13
-                                        font.bold: true
+                                        font.weight: Font.DemiBold
                                     }
 
                                     MouseArea {

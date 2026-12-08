@@ -17,9 +17,51 @@ Item {
 
     property bool drawerOpen: false
     property bool dnd: false
+    property bool noPopups: false
     property var history: []
     property var toasts: []
     property int clockTick: 0
+    property bool _bootSuppress: true
+    property string _prefsBuf: ""
+
+    // Suppress toast popups during initial Quickshell reload replay
+    Timer {
+        interval: 1500
+        running: true
+        repeat: false
+        onTriggered: nc._bootSuppress = false
+    }
+
+    Process {
+        id: prefsReadProc
+        running: true
+        command: ["sh", "-c", "cat \"$HOME/.config/hypr-themes/notify_prefs.json\" 2>/dev/null || true"]
+        stdout: SplitParser {
+            splitMarker: ""
+            onRead: function(chunk) { nc._prefsBuf += chunk; }
+        }
+        onExited: {
+            if (!nc._prefsBuf || nc._prefsBuf.trim() === "") return;
+            try {
+                var p = JSON.parse(nc._prefsBuf);
+                if (p && typeof p.dnd === "boolean") nc.dnd = p.dnd;
+                if (p && typeof p.noPopups === "boolean") nc.noPopups = p.noPopups;
+            } catch (e) {}
+        }
+    }
+
+    Process { id: prefsWriteProc; running: false }
+
+    function savePrefs() {
+        var payload = JSON.stringify({ dnd: nc.dnd, noPopups: nc.noPopups });
+        prefsWriteProc.running = false;
+        prefsWriteProc.command = [
+            "sh", "-c",
+            "mkdir -p \"$HOME/.config/hypr-themes\" && printf '%s' \"$1\" > \"$HOME/.config/hypr-themes/notify_prefs.json\"",
+            "sh", payload
+        ];
+        prefsWriteProc.running = true;
+    }
 
     // Refresh calendar + relative timestamps every 30s while drawer is open
     Timer {
@@ -27,6 +69,15 @@ Item {
         running: nc.drawerOpen
         repeat: true
         onTriggered: nc.clockTick++
+    }
+
+    function resolveImage(rawImg) {
+        if (!rawImg || rawImg === "") return "";
+        if (rawImg.startsWith("image://icon/")) {
+            var name = rawImg.substring("image://icon/".length).split("?")[0];
+            return Quickshell.iconPath(name, true) || "";
+        }
+        return rawImg;
     }
 
     function resolveIcon(appIcon, desktopEntry, appName) {
@@ -60,9 +111,24 @@ Item {
         nc.drawerOpen = !nc.drawerOpen;
     }
 
-    function toggleDnd() {
-        nc.dnd = !nc.dnd;
+    function setDnd(enable) {
+        nc.dnd = !!enable;
         if (nc.dnd) nc.toasts = [];
+        nc.savePrefs();
+    }
+
+    function toggleDnd() {
+        nc.setDnd(!nc.dnd);
+    }
+
+    function setNoPopups(enable) {
+        nc.noPopups = !!enable;
+        if (nc.noPopups) nc.toasts = [];
+        nc.savePrefs();
+    }
+
+    function toggleNoPopups() {
+        nc.setNoPopups(!nc.noPopups);
     }
 
     function dismissToast(nid) {
@@ -155,36 +221,58 @@ Item {
         onNotification: function(n) {
             n.tracked = true;
             var nid = n.id;
-            var img = (n.image && n.image !== "") ? n.image : "";
+            var img = nc.resolveImage(n.image);
             var iconUrl = nc.resolveIcon(n.appIcon, n.desktopEntry, n.appName);
             var isCrit = (n.urgency === NotificationUrgency.Critical);
             var timeoutMs = isCrit ? 0 : ((n.expireTimeout && n.expireTimeout > 0) ? Math.min(10000, Math.max(2500, Math.round(n.expireTimeout * 1000))) : 4500);
+            var appNameStr = n.appName || "System";
+            var bodyStr = n.body || "";
+            var syncTag = "";
+            try {
+                if (n.hints && n.hints["x-canonical-private-synchronous"])
+                    syncTag = String(n.hints["x-canonical-private-synchronous"]);
+            } catch (e) {}
+            if (syncTag === "" && appNameStr === "Bluetooth" && bodyStr !== "") {
+                // Normalize "realme Buds Air7  (80%)" -> "bt:realme Buds Air7" so Connect replaces stale Disconnect
+                syncTag = "bt:" + bodyStr.replace(/\s*\(\d+%\)\s*$/, "").trim();
+            }
 
             var entry = {
                 id: nid,
                 ref: n,
-                appName: n.appName || "System",
+                syncTag: syncTag,
+                appName: appNameStr,
                 iconUrl: iconUrl,
                 image: img,
                 summary: n.summary || "",
-                body: n.body || "",
+                body: bodyStr,
                 critical: isCrit,
                 actions: n.actions || [],
                 timeMs: Date.now(),
                 durationMs: timeoutMs
             };
 
-            // Replace if same ID exists, otherwise prepend
+            // Replace same ID or same synchronous tag (and dismiss superseded notification from server)
             var nextHist = [entry];
             for (var i = 0; i < nc.history.length && nextHist.length < 50; i++) {
-                if (nc.history[i].id !== nid) nextHist.push(nc.history[i]);
+                var old = nc.history[i];
+                var replaced = (old.id === nid) || (syncTag !== "" && old.syncTag === syncTag);
+                if (replaced) {
+                    if (old.id !== nid) {
+                        try { if (old.ref) old.ref.dismiss(); } catch (e) {}
+                    }
+                } else {
+                    nextHist.push(old);
+                }
             }
             nc.history = nextHist;
 
-            if (!nc.dnd || isCrit) {
+            if (!n.lastGeneration && !nc._bootSuppress && !nc.noPopups && (!nc.dnd || isCrit)) {
                 var nextToasts = [entry];
                 for (var j = 0; j < nc.toasts.length && nextToasts.length < 4; j++) {
-                    if (nc.toasts[j].id !== nid) nextToasts.push(nc.toasts[j]);
+                    var oldT = nc.toasts[j];
+                    if (oldT.id !== nid && !(syncTag !== "" && oldT.syncTag === syncTag))
+                        nextToasts.push(oldT);
                 }
                 nc.toasts = nextToasts;
             }
@@ -329,6 +417,8 @@ Item {
                                         visible: modelData.image !== ""
                                         source: modelData.image
                                         fillMode: Image.PreserveAspectCrop
+                                        asynchronous: true
+                                        sourceSize: Qt.size(68, 68)
                                         mipmap: true
                                     }
 
@@ -350,6 +440,7 @@ Item {
                                         spacing: 6
 
                                         Text {
+                                            Layout.fillWidth: true
                                             text: modelData.appName
                                             color: "#7a7670"
                                             font.family: "Inter"
@@ -357,8 +448,6 @@ Item {
                                             font.bold: true
                                             elide: Text.ElideRight
                                         }
-
-                                        Item { Layout.fillWidth: true }
 
                                         Text {
                                             text: "×"
@@ -420,6 +509,8 @@ Item {
 
                                         Text {
                                             anchors.centerIn: parent
+                                            width: parent.width - 12
+                                            horizontalAlignment: Text.AlignHCenter
                                             text: modelData.text || ""
                                             color: actArea.containsMouse ? "#09090b" : "#d4d0c8"
                                             font.family: "Inter"
@@ -586,27 +677,93 @@ Item {
                                     }
                                 }
 
-                                // Silent (DND) pill toggle
-                                Rectangle {
-                                    Layout.preferredWidth: 34
-                                    Layout.preferredHeight: 34
-                                    radius: 17
-                                    color: nc.dnd ? nc.accentColor : (dndHover.containsMouse ? "#1EFFFFFF" : "#10FFFFFF")
+                                // Compact synced notification controls: No Popups (stack only) + Silent (DND)
+                                Row {
+                                    spacing: 6
 
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: nc.dnd ? "󰂛" : "󰂚"
-                                        color: nc.dnd ? nc.fgOnAccent : "#c8c4bc"
-                                        font.family: "JetBrainsMono Nerd Font"
-                                        font.pixelSize: 14
+                                    // No Popups toggle (stacks in center without floating toast)
+                                    Rectangle {
+                                        height: 30
+                                        width: noPopRow.implicitWidth + 16
+                                        radius: 15
+                                        color: nc.noPopups ? nc.accentColor : (noPopMa.containsMouse ? "#1EFFFFFF" : "#10FFFFFF")
+                                        border.width: 1
+                                        border.color: nc.noPopups ? nc.accentColor : "#16FFFFFF"
+                                        Behavior on color { ColorAnimation { duration: 120 } }
+
+                                        Row {
+                                            id: noPopRow
+                                            anchors.centerIn: parent
+                                            spacing: 5
+
+                                            Text {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                text: "󰂟"
+                                                color: nc.noPopups ? nc.fgOnAccent : "#b6b2aa"
+                                                font.family: "JetBrainsMono Nerd Font"
+                                                font.pixelSize: 12
+                                            }
+
+                                            Text {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                text: "No Pop"
+                                                color: nc.noPopups ? nc.fgOnAccent : "#b6b2aa"
+                                                font.family: "Inter"
+                                                font.pixelSize: 11
+                                                font.weight: nc.noPopups ? Font.DemiBold : Font.Medium
+                                            }
+                                        }
+
+                                        MouseArea {
+                                            id: noPopMa
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: nc.toggleNoPopups()
+                                        }
                                     }
 
-                                    MouseArea {
-                                        id: dndHover
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: nc.toggleDnd()
+                                    // Silent (DND) toggle — synced 1:1 with status bar bell
+                                    Rectangle {
+                                        height: 30
+                                        width: dndRow.implicitWidth + 16
+                                        radius: 15
+                                        color: nc.dnd ? Qt.rgba(nc.accentColor.r, nc.accentColor.g, nc.accentColor.b, 0.22)
+                                                      : (dndHover.containsMouse ? "#1EFFFFFF" : "#10FFFFFF")
+                                        border.width: 1
+                                        border.color: nc.dnd ? nc.accentColor : "#16FFFFFF"
+                                        Behavior on color { ColorAnimation { duration: 120 } }
+
+                                        Row {
+                                            id: dndRow
+                                            anchors.centerIn: parent
+                                            spacing: 5
+
+                                            Text {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                text: nc.dnd ? "󰂛" : "󰂚"
+                                                color: nc.dnd ? nc.accentColor : "#c8c4bc"
+                                                font.family: "JetBrainsMono Nerd Font"
+                                                font.pixelSize: 13
+                                            }
+
+                                            Text {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                text: "Silent"
+                                                color: nc.dnd ? "#f4f1ea" : "#b6b2aa"
+                                                font.family: "Inter"
+                                                font.pixelSize: 11
+                                                font.weight: nc.dnd ? Font.DemiBold : Font.Medium
+                                            }
+                                        }
+
+                                        MouseArea {
+                                            id: dndHover
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: nc.toggleDnd()
+                                        }
                                     }
                                 }
                             }
@@ -696,6 +853,8 @@ Item {
                                             anchors.fill: parent
                                             source: (mediaWrap.player && mediaWrap.player.trackArtUrl) ? mediaWrap.player.trackArtUrl : ""
                                             fillMode: Image.PreserveAspectCrop
+                                            asynchronous: true
+                                            sourceSize: Qt.size(104, 104)
                                             mipmap: true
                                         }
 
@@ -836,7 +995,7 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 visible: nc.history.length === 0
-                                text: nc.dnd ? "󰂛" : "󰂚"
+                                text: nc.dnd ? "󰂛" : (nc.noPopups ? "󰂟" : "󰂚")
                                 color: "#28FFFFFF"
                                 font.family: "JetBrainsMono Nerd Font"
                                 font.pixelSize: 32
@@ -851,9 +1010,11 @@ Item {
                                 clip: true
                                 boundsBehavior: Flickable.StopAtBounds
 
+                                SlimScrollBar { target: feedList }
+
                                 delegate: Rectangle {
                                     id: card
-                                    width: feedList.width
+                                    width: feedList.width - (feedList.contentHeight > feedList.height + 1 ? 10 : 0)
                                     implicitHeight: cardInner.implicitHeight + 22
                                     radius: 12
                                     color: cardHover.containsMouse ? "#19191F" : "#121216"
@@ -909,6 +1070,8 @@ Item {
                                                     visible: modelData.image !== ""
                                                     source: modelData.image
                                                     fillMode: Image.PreserveAspectCrop
+                                                    asynchronous: true
+                                                    sourceSize: Qt.size(68, 68)
                                                     mipmap: true
                                                 }
 
@@ -930,6 +1093,7 @@ Item {
                                                     spacing: 6
 
                                                     Text {
+                                                        Layout.maximumWidth: 160
                                                         text: modelData.appName
                                                         color: "#76726c"
                                                         font.family: "Inter"
@@ -1005,6 +1169,8 @@ Item {
 
                                                     Text {
                                                         anchors.centerIn: parent
+                                                        width: parent.width - 12
+                                                        horizontalAlignment: Text.AlignHCenter
                                                         text: modelData.text || ""
                                                         color: dActMa.containsMouse ? "#09090b" : "#c8c4bc"
                                                         font.family: "Inter"

@@ -11,13 +11,13 @@ Item {
     property color accentColor: "#dc2626"
     property color accentAlt: "#991b1b"
     property color accentAura: "#38dc2626"
-    property color fgOnAccent: "#070709"
+    property color fgOnAccent: "#ffffff"
     property color borderColor: "#1BFFFFFF"
     property int panelRadius: 14
     property int topMargin: 44
 
-    readonly property color uiAccent: themeId === "kintsugi" ? "#d4b16a" : "#f5f5f7"
-    readonly property color uiAccentFg: themeId === "kintsugi" ? "#0b0a08" : "#09090b"
+    readonly property color uiAccent: themeId === "kintsugi" ? "#9a8ec2" : "#f5f5f7"
+    readonly property color uiAccentFg: themeId === "kintsugi" ? "#0b0b0f" : "#09090b"
     readonly property string uiFont: "Inter"
     readonly property string iconFont: "JetBrainsMono Nerd Font"
 
@@ -553,6 +553,7 @@ Item {
                                                     font.pixelSize: 12
                                                     echoMode: wf.showPsk ? TextInput.Normal : TextInput.Password
                                                     clip: true
+                                                    selectByMouse: true
                                                     focus: netRow.isPrompt
 
                                                     onVisibleChanged: {

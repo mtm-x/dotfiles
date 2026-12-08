@@ -15,6 +15,7 @@ Item {
 
     property int unreadCount: 0
     property bool dndActive: false
+    property bool noPopupsActive: false
     property bool caffeineActive: false
     property string focusLabel: ""
     property bool focusRunning: false
@@ -272,7 +273,7 @@ Item {
                                 onClicked: function(ev) {
                                     if (ev.button === Qt.RightButton) mb.execSh("~/.config/wlogout/logout-simple.sh");
                                     else if (ev.button === Qt.MiddleButton) mb.openThemePicker();
-                                    else mb.execSh("pkill -x rofi || rofi -show drun");
+                                    else mb.execSh("qs -c switcher ipc call launcher toggle");
                                 }
                             }
                         }
@@ -708,7 +709,7 @@ Item {
 
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: mb.dndActive ? "󰂛" : (mb.unreadCount > 0 ? "󱅫" : "󰂚")
+                                    text: mb.dndActive ? "󰂛" : (mb.noPopupsActive ? "󰂟" : (mb.unreadCount > 0 ? "󱅫" : "󰂚"))
                                     color: mBell.hasUnread ? "#111613" : (mb.dndActive ? "#636e64" : "#e6e2d3")
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 13

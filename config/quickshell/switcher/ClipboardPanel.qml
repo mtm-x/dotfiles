@@ -12,8 +12,8 @@ Item {
     property color borderColor: "#1AFFFFFF"
     property int panelRadius: 18
 
-    readonly property color uiAccent: themeId === "kintsugi" ? "#d4b16a" : "#f5f5f7"
-    readonly property color uiAccentFg: themeId === "kintsugi" ? "#0b0a08" : "#09090b"
+    readonly property color uiAccent: themeId === "kintsugi" ? "#9a8ec2" : "#f5f5f7"
+    readonly property color uiAccentFg: themeId === "kintsugi" ? "#0b0b0f" : "#09090b"
     readonly property string uiFont: "Inter"
     readonly property string monoFont: "JetBrainsMono Nerd Font"
     readonly property string iconFont: "JetBrainsMono Nerd Font"
@@ -257,7 +257,8 @@ Item {
                                         font.family: cb.uiFont
                                         font.pixelSize: 14
                                         clip: true
-                                        text: cb.query
+                                        selectByMouse: true
+                                        Component.onCompleted: text = cb.query
                                         onTextChanged: {
                                             cb.query = text;
                                             cb.selectedIdx = 0;
@@ -374,9 +375,11 @@ Item {
                             clip: true
                             boundsBehavior: Flickable.StopAtBounds
 
+                            SlimScrollBar { target: clipList }
+
                             delegate: Rectangle {
                                 id: clipRow
-                                width: clipList.width
+                                width: clipList.width - (clipList.contentHeight > clipList.height + 1 ? 10 : 0)
                                 height: modelData.isImage ? 76 : 62
                                 radius: 13
 

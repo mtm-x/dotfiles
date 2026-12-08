@@ -24,11 +24,20 @@ else
     ln -sf "$WALLPAPER" "$CURRENT_LINK"
 fi
 
-# Pre-scale tiny fast Rofi banner (~30 KB) so Rofi opens instantly
+# Pre-scale tiny fast launcher banner (~35 KB) so launcher opens instantly
 if command -v vipsthumbnail >/dev/null 2>&1; then
-    (vipsthumbnail "$WALLPAPER" --size 740x480 -o "${ROFI_BANNER}.tmp[Q=82,strip]" >/dev/null 2>&1 && mv -f "${ROFI_BANNER}.tmp" "$ROFI_BANNER") &
+    (
+        TMP_BANNER="${ROFI_BANNER%.jpg}.tmp.jpg"
+        if vipsthumbnail "$WALLPAPER" --size 960x540 -o "${TMP_BANNER}[Q=84,strip]" >/dev/null 2>&1; then
+            mv -f "$TMP_BANNER" "$ROFI_BANNER"
+        else
+            ln -sf "$CURRENT_LINK" "$ROFI_BANNER"
+        fi
+        qs -c switcher ipc call launcher syncWall >/dev/null 2>&1 || true
+    ) &
 else
     ln -sf "$CURRENT_LINK" "$ROFI_BANNER"
+    qs -c switcher ipc call launcher syncWall >/dev/null 2>&1 || true
 fi
 
 if ! command -v swww &>/dev/null; then

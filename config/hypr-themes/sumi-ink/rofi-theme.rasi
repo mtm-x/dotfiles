@@ -78,7 +78,7 @@ button {
 button selected {
     background-color: @accent;
     border-color:     @accent;
-    text-color:       @bg-solid;
+    text-color:       #ffffff;
 }
 
 /* Right Search & List Pane */

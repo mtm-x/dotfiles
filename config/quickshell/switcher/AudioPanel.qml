@@ -11,7 +11,7 @@ Item {
     property color accentColor: "#dc2626"
     property color accentAlt: "#991b1b"
     property color accentAura: "#38dc2626"
-    property color fgOnAccent: "#070709"
+    property color fgOnAccent: "#ffffff"
     property color panelBg: "#EB09090C"
     property color cardBg: "#FF111116"
     property color cardIdleBg: "#CC0B0B0F"

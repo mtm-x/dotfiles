@@ -9,7 +9,7 @@ Item {
 
     property string themeId: "sumi-ink"
     property color accentColor: "#dc2626"
-    property color fgOnAccent: "#09090b"
+    property color fgOnAccent: "#ffffff"
     property color bgColor: "#E80A0A0D"
     property color borderColor: "#1FFFFFFF"
     property int panelRadius: 14
@@ -60,12 +60,12 @@ Item {
     readonly property string monoFont: "JetBrainsMono Nerd Font"
     readonly property string iconFont: "JetBrainsMono Nerd Font"
 
-    readonly property int cardRadius: themeId === "sumi-ink" ? 4 : (themeId === "kintsugi" ? 6 : Math.min(panelRadius, 12))
-    readonly property int innerRadius: themeId === "sumi-ink" ? 3 : 6
+    readonly property int cardRadius: themeId === "sumi-ink" ? 4 : Math.min(panelRadius, 14)
+    readonly property int innerRadius: themeId === "sumi-ink" ? 3 : 8
 
     readonly property color surfaceBg: {
         if (themeId === "sumi-ink") return "#F80A0A0D";
-        if (themeId === "kintsugi") return "#F80C1012";
+        if (themeId === "kintsugi") return "#F80B0B0F";
         if (themeId === "nordic") return "#F80F131A";
         if (themeId === "matcha") return "#F8101613";
         if (themeId === "terracotta") return "#F8140F0C";
@@ -75,7 +75,7 @@ Item {
 
     readonly property color railBg: {
         if (themeId === "sumi-ink") return "#FF070709";
-        if (themeId === "kintsugi") return "#FF090C0E";
+        if (themeId === "kintsugi") return "#FF08080C";
         if (themeId === "nordic") return "#FF0C1016";
         if (themeId === "matcha") return "#FF0C110E";
         if (themeId === "terracotta") return "#FF0F0B09";
@@ -930,6 +930,7 @@ Item {
 
                                 // Flat frameless task rows
                                 Flickable {
+                                    id: taskFlick
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
                                     contentWidth: width
@@ -937,9 +938,11 @@ Item {
                                     clip: true
                                     boundsBehavior: Flickable.StopAtBounds
 
+                                    SlimScrollBar { target: taskFlick }
+
                                     Column {
                                         id: taskCol
-                                        width: parent.width
+                                        width: taskFlick.width - (taskFlick.contentHeight > taskFlick.height + 1 ? 10 : 0)
                                         spacing: 1
 
                                         Text {
@@ -1202,7 +1205,9 @@ Item {
                                         Layout.fillWidth: true
                                         Layout.preferredHeight: 36
                                         radius: fp.innerRadius
-                                        color: playMa.containsMouse ? Qt.lighter(fp.accentColor, 1.06) : fp.accentColor
+                                        color: playMa.containsMouse
+                                               ? (fp.accentColor.hslLightness > 0.7 ? Qt.darker(fp.accentColor, 1.12) : Qt.lighter(fp.accentColor, 1.08))
+                                               : fp.accentColor
 
                                         Text {
                                             anchors.centerIn: parent
@@ -1210,7 +1215,7 @@ Item {
                                             color: fp.fgOnAccent
                                             font.family: fp.uiFont
                                             font.pixelSize: 13
-                                            font.bold: true
+                                            font.weight: Font.DemiBold
                                         }
 
                                         MouseArea {
