@@ -31,6 +31,8 @@ Item {
     property int anchorX: 960
     property int barBottomY: 44
     property int playerIndex: 0
+    property var lengthCache: ({})
+    property int lengthCacheRev: 0
 
     readonly property int cardWidth: 386
     readonly property int bridgeHeight: 12
@@ -240,7 +242,52 @@ Item {
         }
     }
 
+    function trackCacheKey(p) {
+        if (!p) return "";
+        var title = (p.trackTitle || "").trim();
+        if (title === "") return "";
+        return (p.dbusName || p.identity || "") + "|" + title + "|" + (p.trackArtist || "").trim();
+    }
+
+    function rawPlayerLength(p) {
+        if (!p) return 0;
+        if (p.lengthSupported && !isNaN(p.length) && p.length > 0)
+            return p.length;
+        if (p.metadata && p.metadata["mpris:length"] !== undefined) {
+            var us = Number(p.metadata["mpris:length"]);
+            if (!isNaN(us) && us >= 1000000)
+                return us / 1000000.0;
+        }
+        return 0;
+    }
+
+    function rememberLength(p) {
+        var key = mp.trackCacheKey(p);
+        if (key === "") return;
+        var len = mp.rawPlayerLength(p);
+        if (len > 0 && mp.lengthCache[key] !== len) {
+            var next = Object.assign({}, mp.lengthCache);
+            var keys = Object.keys(next);
+            if (keys.length > 24)
+                delete next[keys[0]];
+            next[key] = len;
+            mp.lengthCache = next;
+            mp.lengthCacheRev++;
+        }
+    }
+
     onThemeIdChanged: closeNow()
+
+    onActivePlayerChanged: rememberLength(activePlayer)
+
+    Connections {
+        target: mp.activePlayer
+        function onLengthChanged() { mp.rememberLength(mp.activePlayer); }
+        function onLengthSupportedChanged() { mp.rememberLength(mp.activePlayer); }
+        function onMetadataChanged() { mp.rememberLength(mp.activePlayer); }
+        function onTrackTitleChanged() { mp.rememberLength(mp.activePlayer); }
+        function onTrackChanged() { mp.rememberLength(mp.activePlayer); }
+    }
 
     onValidPlayersChanged: {
         if (mp.validPlayers.length === 0 && mp.mounted) {
@@ -316,10 +363,24 @@ Item {
 
             readonly property var pl: mp.activePlayer
             readonly property bool playing: pl !== null && pl.isPlaying
-            readonly property bool hasLength: pl !== null && pl.lengthSupported && pl.length > 0
-            readonly property bool canSeek: hasLength && pl.canSeek
+            readonly property real effectiveLength: {
+                var _rev = mp.lengthCacheRev;
+                if (!pl) return 0;
+                if (pl.lengthSupported && !isNaN(pl.length) && pl.length > 0)
+                    return pl.length;
+                if (pl.metadata && pl.metadata["mpris:length"] !== undefined) {
+                    var us = Number(pl.metadata["mpris:length"]);
+                    if (!isNaN(us) && us >= 1000000)
+                        return us / 1000000.0;
+                }
+                var key = mp.trackCacheKey(pl);
+                return (key !== "" && mp.lengthCache[key] > 0) ? mp.lengthCache[key] : 0;
+            }
+            readonly property bool hasLength: effectiveLength > 0
+            readonly property bool canRelativeSeek: pl !== null && pl.canSeek
+            readonly property bool canSeek: hasLength && canRelativeSeek
             readonly property bool hasVolume: pl !== null && pl.volumeSupported
-            readonly property string trackKey: pl ? ((pl.trackTitle || "") + "|" + (pl.trackArtist || "") + "|" + (pl.trackArtUrl || "")) : ""
+            readonly property string trackKey: pl ? ((pl.trackTitle || "") + "|" + (pl.trackArtist || "")) : ""
             readonly property real safeVol: (pl && hasVolume && !isNaN(pl.volume)) ? Math.max(0, Math.min(1, pl.volume)) : 1.0
             readonly property string subtitleText: {
                 if (!pl) return "";
@@ -343,12 +404,12 @@ Item {
             property string statusFlash: ""
             property real wavePhase: 0
 
-            function syncPos() {
+            function syncPos(resetIfUnsupported) {
                 if (mp.seeking) return;
                 if (popWin.pl && popWin.pl.positionSupported) {
                     var p = popWin.pl.position;
                     popWin.livePos = (isNaN(p) || p < 0) ? 0 : p;
-                } else {
+                } else if (resetIfUnsupported || !popWin.pl) {
                     popWin.livePos = 0;
                 }
             }
@@ -358,25 +419,41 @@ Item {
                 flashTimer.restart();
             }
 
-            onPlChanged: syncPos()
+            onPlChanged: {
+                mp.rememberLength(pl);
+                syncPos(true);
+            }
             onTrackKeyChanged: {
-                syncPos();
+                mp.rememberLength(pl);
+                syncPos(true);
                 if (cardShell.entered)
                     trackSwapAnim.restart();
             }
-            Component.onCompleted: syncPos()
+            Component.onCompleted: {
+                mp.rememberLength(pl);
+                syncPos(true);
+            }
 
             Connections {
                 target: popWin.pl
-                function onPositionChanged() { popWin.syncPos(); }
-                function onTrackChanged() { popWin.syncPos(); }
+                function onPositionChanged() { popWin.syncPos(false); }
+                function onTrackChanged() {
+                    mp.rememberLength(popWin.pl);
+                    popWin.syncPos(true);
+                }
             }
 
             Timer {
                 interval: 450
                 running: mp.mounted && !mp.closing && popWin.playing && popWin.hasLength
                 repeat: true
-                onTriggered: popWin.syncPos()
+                onTriggered: {
+                    if (popWin.pl && popWin.pl.positionSupported) {
+                        popWin.syncPos(false);
+                    } else if (!mp.seeking) {
+                        popWin.livePos = Math.min(popWin.effectiveLength, popWin.livePos + 0.45);
+                    }
+                }
             }
 
             // Gentle ambient wave tick ONLY when playing a stream without length while popup is visible
@@ -422,9 +499,13 @@ Item {
                             var nextVol = Math.max(0, Math.min(1, popWin.safeVol + (up ? 0.05 : -0.05)));
                             p.volume = nextVol;
                             popWin.flashStatus("VOL " + Math.round(nextVol * 100) + "%");
-                        } else if (p.canSeek && popWin.hasLength) {
-                            p.seek(up ? 5 : -5);
-                            popWin.syncPos();
+                        } else if (popWin.canRelativeSeek) {
+                            var delta = up ? 5 : -5;
+                            p.seek(delta);
+                            if (p.positionSupported)
+                                popWin.syncPos(false);
+                            else if (popWin.hasLength)
+                                popWin.livePos = Math.max(0, Math.min(popWin.effectiveLength, popWin.livePos + delta));
                             popWin.flashStatus(up ? "+5S" : "-5S");
                         }
                     }
@@ -823,6 +904,7 @@ Item {
 
                                 Text {
                                     Layout.fillWidth: true
+                                    Layout.minimumWidth: 0
                                     text: popWin.statusFlash !== ""
                                         ? popWin.statusFlash
                                         : popWin.cleanSource
@@ -895,6 +977,7 @@ Item {
 
                                 Text {
                                     Layout.fillWidth: true
+                                    Layout.minimumWidth: 0
                                     text: popWin.pl ? (popWin.pl.trackTitle || "") : ""
                                     color: titleMa.containsMouse ? mp.accentColor : mp.textPrimary
                                     font.family: "Inter"
@@ -917,6 +1000,7 @@ Item {
 
                                 Text {
                                     Layout.fillWidth: true
+                                    Layout.minimumWidth: 0
                                     visible: popWin.subtitleText !== ""
                                     text: popWin.subtitleText
                                     color: mp.textMuted
@@ -946,7 +1030,7 @@ Item {
                                     readonly property real frac: {
                                         if (!popWin.hasLength) return 0;
                                         if (mp.seeking) return popWin.dragFrac;
-                                        return Math.max(0, Math.min(1, popWin.livePos / popWin.pl.length));
+                                        return Math.max(0, Math.min(1, popWin.livePos / popWin.effectiveLength));
                                     }
 
                                     Rectangle {
@@ -971,7 +1055,7 @@ Item {
                                         Text {
                                             id: tipTxt
                                             anchors.centerIn: parent
-                                            text: popWin.hasLength ? mp.formatDuration(seekTip.tipFrac * popWin.pl.length) : "0:00"
+                                            text: popWin.hasLength ? mp.formatDuration(seekTip.tipFrac * popWin.effectiveLength) : "0:00"
                                             color: mp.textPrimary
                                             font.family: "JetBrainsMono Nerd Font"
                                             font.pixelSize: 9
@@ -1034,8 +1118,12 @@ Item {
                                         onReleased: function(ev) {
                                             popWin.dragFrac = calcFrac(ev.x);
                                             if (popWin.pl && popWin.hasLength) {
-                                                var target = popWin.dragFrac * popWin.pl.length;
-                                                popWin.pl.position = target;
+                                                var target = popWin.dragFrac * popWin.effectiveLength;
+                                                if (popWin.pl.positionSupported && popWin.pl.lengthSupported && popWin.pl.length > 0) {
+                                                    popWin.pl.position = target;
+                                                } else if (popWin.pl.canSeek) {
+                                                    popWin.pl.seek(target - popWin.livePos);
+                                                }
                                                 popWin.livePos = target;
                                             }
                                             mp.seeking = false;
@@ -1050,7 +1138,7 @@ Item {
                                     Layout.fillWidth: true
 
                                     Text {
-                                        text: mp.formatDuration(mp.seeking && popWin.hasLength ? (popWin.dragFrac * popWin.pl.length) : popWin.livePos)
+                                        text: mp.formatDuration(mp.seeking && popWin.hasLength ? (popWin.dragFrac * popWin.effectiveLength) : popWin.livePos)
                                         color: mp.seeking ? mp.accentColor : mp.textMuted
                                         font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 9
@@ -1059,7 +1147,7 @@ Item {
                                     Item { Layout.fillWidth: true }
 
                                     Text {
-                                        text: popWin.hasLength ? mp.formatDuration(popWin.pl.length) : "0:00"
+                                        text: popWin.hasLength ? mp.formatDuration(popWin.effectiveLength) : "0:00"
                                         color: mp.textMuted
                                         font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 9
@@ -1110,13 +1198,13 @@ Item {
                             // ── BALANCED TRANSPORT ROW ──
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: 10
+                                spacing: 0
 
                                 // Left Utility: Shuffle or -10s
                                 Rectangle {
                                     id: leftUtilBtn
                                     readonly property bool useShuffle: popWin.pl !== null && popWin.pl.shuffleSupported
-                                    readonly property bool useSeek: !useShuffle && popWin.canSeek
+                                    readonly property bool useSeek: !useShuffle && popWin.canRelativeSeek
                                     readonly property bool active: useShuffle && popWin.pl.shuffle
                                     visible: useShuffle || useSeek
                                     Layout.preferredWidth: 30
@@ -1157,137 +1245,145 @@ Item {
                                             if (leftUtilBtn.useShuffle) {
                                                 popWin.pl.shuffle = !popWin.pl.shuffle;
                                                 popWin.flashStatus(popWin.pl.shuffle ? "SHUFFLE ON" : "SHUFFLE OFF");
-                                            } else if (popWin.canSeek) {
+                                            } else if (popWin.canRelativeSeek) {
                                                 popWin.pl.seek(-10);
-                                                popWin.syncPos();
+                                                if (popWin.pl.positionSupported)
+                                                    popWin.syncPos(false);
+                                                else if (popWin.hasLength)
+                                                    popWin.livePos = Math.max(0, popWin.livePos - 10);
                                                 popWin.flashStatus("-10S");
                                             }
                                         }
                                     }
                                 }
 
-                                Item { Layout.fillWidth: true }
+                                Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }
 
-                                // Previous
-                                Rectangle {
-                                    id: prevBtn
-                                    readonly property bool canPrev: popWin.pl !== null && popWin.pl.canGoPrevious
-                                    Layout.preferredWidth: 36
-                                    Layout.preferredHeight: 34
-                                    radius: mp.isSumi ? 2 : 11
-                                    color: (canPrev && prevMa.containsMouse) ? mp.btnHoverBg : "transparent"
-                                    opacity: canPrev ? 1.0 : 0.28
-                                    scale: prevMa.pressed ? 0.90 : 1.0
-                                    Behavior on color { ColorAnimation { duration: 120 } }
-                                    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutBack } }
+                                RowLayout {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    spacing: 8
 
-                                    Text {
-                                        anchors.centerIn: parent
-                                        anchors.horizontalCenterOffset: prevMa.pressed ? -2 : 0
-                                        text: "󰒮"
-                                        color: prevMa.containsMouse ? mp.textPrimary : mp.textSub
-                                        font.family: "JetBrainsMono Nerd Font"
-                                        font.pixelSize: 18
-                                        Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: 90 } }
-                                    }
-
-                                    MouseArea {
-                                        id: prevMa
-                                        anchors.fill: parent
-                                        enabled: prevBtn.canPrev
-                                        hoverEnabled: true
-                                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                        onClicked: if (popWin.pl) popWin.pl.previous()
-                                    }
-                                }
-
-                                // Play / Pause Hero Pill
-                                Item {
-                                    Layout.preferredWidth: 48
-                                    Layout.preferredHeight: 34
-
+                                    // Previous
                                     Rectangle {
-                                        anchors.centerIn: parent
-                                        width: 48
-                                        height: 34
-                                        radius: mp.playRadius
-                                        color: mp.accentColor
-                                        opacity: popWin.playing ? (playMa.containsMouse ? 0.34 : 0.16) : 0.0
-                                        scale: popWin.playing ? (playMa.containsMouse ? 1.18 : 1.10) : 0.90
-                                        Behavior on opacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-                                        Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutExpo } }
-                                    }
-
-                                    Rectangle {
-                                        id: playBtn
-                                        readonly property bool canToggle: popWin.pl !== null && (popWin.pl.canTogglePlaying || popWin.pl.canPlay || popWin.pl.canPause)
-                                        anchors.fill: parent
-                                        radius: mp.playRadius
-                                        color: mp.accentColor
-                                        opacity: canToggle ? 1.0 : 0.38
-                                        scale: playMa.pressed ? 0.90 : (playMa.containsMouse ? 1.05 : 1.0)
-                                        Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
+                                        id: prevBtn
+                                        readonly property bool canPrev: popWin.pl !== null && popWin.pl.canGoPrevious
+                                        Layout.preferredWidth: 36
+                                        Layout.preferredHeight: 34
+                                        radius: mp.isSumi ? 2 : 11
+                                        color: (canPrev && prevMa.containsMouse) ? mp.btnHoverBg : "transparent"
+                                        opacity: canPrev ? 1.0 : 0.28
+                                        scale: prevMa.pressed ? 0.90 : 1.0
+                                        Behavior on color { ColorAnimation { duration: 120 } }
+                                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutBack } }
 
                                         Text {
                                             anchors.centerIn: parent
-                                            anchors.horizontalCenterOffset: popWin.playing ? 0 : 1
-                                            text: popWin.playing ? "󰏤" : "󰐊"
-                                            color: mp.fgOnAccent
+                                            anchors.horizontalCenterOffset: prevMa.pressed ? -2 : 0
+                                            text: "󰒮"
+                                            color: prevMa.containsMouse ? mp.textPrimary : mp.textSub
                                             font.family: "JetBrainsMono Nerd Font"
-                                            font.pixelSize: 17
+                                            font.pixelSize: 18
+                                            Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: 90 } }
                                         }
 
                                         MouseArea {
-                                            id: playMa
+                                            id: prevMa
                                             anchors.fill: parent
-                                            enabled: playBtn.canToggle
+                                            enabled: prevBtn.canPrev
                                             hoverEnabled: true
                                             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                            onClicked: if (popWin.pl) popWin.pl.togglePlaying()
+                                            onClicked: if (popWin.pl) popWin.pl.previous()
+                                        }
+                                    }
+
+                                    // Play / Pause Hero Pill
+                                    Item {
+                                        Layout.preferredWidth: 48
+                                        Layout.preferredHeight: 34
+
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: 48
+                                            height: 34
+                                            radius: mp.playRadius
+                                            color: mp.accentColor
+                                            opacity: popWin.playing ? (playMa.containsMouse ? 0.34 : 0.16) : 0.0
+                                            scale: popWin.playing ? (playMa.containsMouse ? 1.18 : 1.10) : 0.90
+                                            Behavior on opacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                                            Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutExpo } }
+                                        }
+
+                                        Rectangle {
+                                            id: playBtn
+                                            readonly property bool canToggle: popWin.pl !== null && (popWin.pl.canTogglePlaying || popWin.pl.canPlay || popWin.pl.canPause)
+                                            anchors.fill: parent
+                                            radius: mp.playRadius
+                                            color: mp.accentColor
+                                            opacity: canToggle ? 1.0 : 0.38
+                                            scale: playMa.pressed ? 0.90 : (playMa.containsMouse ? 1.05 : 1.0)
+                                            Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
+
+                                            Text {
+                                                anchors.centerIn: parent
+                                                anchors.horizontalCenterOffset: popWin.playing ? 0 : 1
+                                                text: popWin.playing ? "󰏤" : "󰐊"
+                                                color: mp.fgOnAccent
+                                                font.family: "JetBrainsMono Nerd Font"
+                                                font.pixelSize: 17
+                                            }
+
+                                            MouseArea {
+                                                id: playMa
+                                                anchors.fill: parent
+                                                enabled: playBtn.canToggle
+                                                hoverEnabled: true
+                                                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                                onClicked: if (popWin.pl) popWin.pl.togglePlaying()
+                                            }
+                                        }
+                                    }
+
+                                    // Next
+                                    Rectangle {
+                                        id: nextBtn
+                                        readonly property bool canNext: popWin.pl !== null && popWin.pl.canGoNext
+                                        Layout.preferredWidth: 36
+                                        Layout.preferredHeight: 34
+                                        radius: mp.isSumi ? 2 : 11
+                                        color: (canNext && nextMa.containsMouse) ? mp.btnHoverBg : "transparent"
+                                        opacity: canNext ? 1.0 : 0.28
+                                        scale: nextMa.pressed ? 0.90 : 1.0
+                                        Behavior on color { ColorAnimation { duration: 120 } }
+                                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutBack } }
+
+                                        Text {
+                                            anchors.centerIn: parent
+                                            anchors.horizontalCenterOffset: nextMa.pressed ? 2 : 0
+                                            text: "󰒭"
+                                            color: nextMa.containsMouse ? mp.textPrimary : mp.textSub
+                                            font.family: "JetBrainsMono Nerd Font"
+                                            font.pixelSize: 18
+                                            Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: 90 } }
+                                        }
+
+                                        MouseArea {
+                                            id: nextMa
+                                            anchors.fill: parent
+                                            enabled: nextBtn.canNext
+                                            hoverEnabled: true
+                                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                            onClicked: if (popWin.pl) popWin.pl.next()
                                         }
                                     }
                                 }
 
-                                // Next
-                                Rectangle {
-                                    id: nextBtn
-                                    readonly property bool canNext: popWin.pl !== null && popWin.pl.canGoNext
-                                    Layout.preferredWidth: 36
-                                    Layout.preferredHeight: 34
-                                    radius: mp.isSumi ? 2 : 11
-                                    color: (canNext && nextMa.containsMouse) ? mp.btnHoverBg : "transparent"
-                                    opacity: canNext ? 1.0 : 0.28
-                                    scale: nextMa.pressed ? 0.90 : 1.0
-                                    Behavior on color { ColorAnimation { duration: 120 } }
-                                    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutBack } }
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        anchors.horizontalCenterOffset: nextMa.pressed ? 2 : 0
-                                        text: "󰒭"
-                                        color: nextMa.containsMouse ? mp.textPrimary : mp.textSub
-                                        font.family: "JetBrainsMono Nerd Font"
-                                        font.pixelSize: 18
-                                        Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: 90 } }
-                                    }
-
-                                    MouseArea {
-                                        id: nextMa
-                                        anchors.fill: parent
-                                        enabled: nextBtn.canNext
-                                        hoverEnabled: true
-                                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                        onClicked: if (popWin.pl) popWin.pl.next()
-                                    }
-                                }
-
-                                Item { Layout.fillWidth: true }
+                                Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }
 
                                 // Right Utility: Loop or +10s
                                 Rectangle {
                                     id: rightUtilBtn
                                     readonly property bool useLoop: popWin.pl !== null && popWin.pl.loopSupported
-                                    readonly property bool useSeek: !useLoop && popWin.canSeek
+                                    readonly property bool useSeek: !useLoop && popWin.canRelativeSeek
                                     readonly property bool active: useLoop && popWin.pl.loopState !== MprisLoopState.None
                                     visible: useLoop || useSeek
                                     Layout.preferredWidth: 30
@@ -1333,9 +1429,12 @@ Item {
                                                 mp.cycleLoop(popWin.pl);
                                                 var st = popWin.pl.loopState;
                                                 popWin.flashStatus(st === MprisLoopState.Track ? "LOOP ONE" : (st === MprisLoopState.Playlist ? "LOOP ALL" : "LOOP OFF"));
-                                            } else if (popWin.canSeek) {
+                                            } else if (popWin.canRelativeSeek) {
                                                 popWin.pl.seek(10);
-                                                popWin.syncPos();
+                                                if (popWin.pl.positionSupported)
+                                                    popWin.syncPos(false);
+                                                else if (popWin.hasLength)
+                                                    popWin.livePos = Math.min(popWin.effectiveLength, popWin.livePos + 10);
                                                 popWin.flashStatus("+10S");
                                             }
                                         }
