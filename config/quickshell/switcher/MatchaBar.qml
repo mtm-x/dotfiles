@@ -32,6 +32,8 @@ Item {
     signal openThemePicker()
     signal toggleTheme()
     signal openTrayMenu(var trayItem, int anchorX)
+    signal mediaHoverEnter(var targetScreen, int anchorX, int barBottomY)
+    signal mediaHoverExit()
 
     property bool barVisible: true
 
@@ -391,6 +393,7 @@ Item {
                             }
 
                             Rectangle {
+                                id: mMediaPill
                                 Layout.preferredWidth: Math.min(200, mMediaTxt.implicitWidth + 20)
                                 Layout.preferredHeight: 26
                                 radius: 8
@@ -413,6 +416,12 @@ Item {
                                     hoverEnabled: true
                                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                                     cursorShape: Qt.PointingHandCursor
+                                    onEntered: {
+                                        if (!mMedia.active) return;
+                                        var p = mMediaPill.mapToItem(null, Math.round(mMediaPill.width / 2), 0);
+                                        mb.mediaHoverEnter(matchaWin.modelData, matchaWin.margins.left + Math.round(p.x), matchaWin.margins.top + matchaWin.implicitHeight);
+                                    }
+                                    onExited: mb.mediaHoverExit()
                                     onClicked: function(ev) {
                                         var pl = mMedia.pl;
                                         if (ev.button === Qt.RightButton) { if (pl) pl.next(); }

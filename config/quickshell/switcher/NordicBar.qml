@@ -32,6 +32,8 @@ Item {
     signal openThemePicker()
     signal toggleTheme()
     signal openTrayMenu(var trayItem, int anchorX)
+    signal mediaHoverEnter(var targetScreen, int anchorX, int barBottomY)
+    signal mediaHoverExit()
 
     property bool barVisible: true
 
@@ -417,6 +419,12 @@ Item {
                                 hoverEnabled: true
                                 acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                                 cursorShape: Qt.PointingHandCursor
+                                onEntered: {
+                                    if (!nMediaChip.active) return;
+                                    var p = nMediaChip.mapToItem(null, Math.round(nMediaChip.width / 2), 0);
+                                    nb.mediaHoverEnter(nordWin.modelData, nordWin.margins.left + Math.round(p.x), nordWin.margins.top + nordWin.implicitHeight);
+                                }
+                                onExited: nb.mediaHoverExit()
                                 onClicked: function(ev) {
                                     var pl = nMediaChip.pl;
                                     if (ev.button === Qt.RightButton) { if (pl) pl.next(); }

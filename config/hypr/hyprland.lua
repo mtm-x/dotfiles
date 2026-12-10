@@ -451,6 +451,14 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
+    name         = "quickshell-media",
+    match        = { namespace = "^quickshell-media$" },
+    blur         = true,
+    ignore_alpha = 0.05,
+    no_anim      = true,
+})
+
+hl.layer_rule({
     name         = "quickshell-notify-toast",
     match        = { namespace = "^quickshell-notify-toast$" },
     blur         = true,

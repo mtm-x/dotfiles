@@ -32,6 +32,8 @@ Item {
     signal openThemePicker()
     signal toggleTheme()
     signal openTrayMenu(var trayItem, int anchorX)
+    signal mediaHoverEnter(var targetScreen, int anchorX, int barBottomY)
+    signal mediaHoverExit()
 
     property bool barVisible: true
 
@@ -463,6 +465,26 @@ Item {
                             hoverEnabled: true
                             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                             cursorShape: Qt.PointingHandCursor
+                            property bool overMedia: false
+                            function syncMediaHover(mx) {
+                                var nowOver = yzMediaRow.visible && mx >= (yzCenterRow.x + yzMediaRow.x - 6);
+                                if (nowOver && !overMedia) {
+                                    overMedia = true;
+                                    var p = yzMediaRow.mapToItem(null, Math.round(yzMediaRow.width / 2), 0);
+                                    yz.mediaHoverEnter(yzWin.modelData, yzWin.margins.left + Math.round(p.x), yzWin.margins.top + yzWin.implicitHeight);
+                                } else if (!nowOver && overMedia) {
+                                    overMedia = false;
+                                    yz.mediaHoverExit();
+                                }
+                            }
+                            onEntered: syncMediaHover(mouseX)
+                            onPositionChanged: function(ev) { syncMediaHover(ev.x); }
+                            onExited: {
+                                if (overMedia) {
+                                    overMedia = false;
+                                    yz.mediaHoverExit();
+                                }
+                            }
                             onClicked: function(ev) {
                                 var pl = yz.activePlayer();
                                 if (pl && (pl.trackTitle || "") !== "") {

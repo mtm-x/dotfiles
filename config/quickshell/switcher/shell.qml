@@ -543,6 +543,8 @@ ShellRoot {
                 switchThemeProc.running = true;
             }
             onOpenTrayMenu: function(item, ax) { trayMenu.openFor(item, ax); }
+            onMediaHoverEnter: function(scr, ax, by) { mediaPopup.enterBar(scr, ax, by); }
+            onMediaHoverExit: mediaPopup.leaveBar()
         }
     }
 
@@ -578,6 +580,8 @@ ShellRoot {
                 switchThemeProc.running = true;
             }
             onOpenTrayMenu: function(item, ax) { trayMenu.openFor(item, ax); }
+            onMediaHoverEnter: function(scr, ax, by) { mediaPopup.enterBar(scr, ax, by); }
+            onMediaHoverExit: mediaPopup.leaveBar()
         }
     }
 
@@ -613,6 +617,8 @@ ShellRoot {
                 switchThemeProc.running = true;
             }
             onOpenTrayMenu: function(item, ax) { trayMenu.openFor(item, ax); }
+            onMediaHoverEnter: function(scr, ax, by) { mediaPopup.enterBar(scr, ax, by); }
+            onMediaHoverExit: mediaPopup.leaveBar()
         }
     }
 
@@ -648,6 +654,8 @@ ShellRoot {
                 switchThemeProc.running = true;
             }
             onOpenTrayMenu: function(item, ax) { trayMenu.openFor(item, ax); }
+            onMediaHoverEnter: function(scr, ax, by) { mediaPopup.enterBar(scr, ax, by); }
+            onMediaHoverExit: mediaPopup.leaveBar()
         }
     }
 
@@ -683,6 +691,8 @@ ShellRoot {
                 switchThemeProc.running = true;
             }
             onOpenTrayMenu: function(item, ax) { trayMenu.openFor(item, ax); }
+            onMediaHoverEnter: function(scr, ax, by) { mediaPopup.enterBar(scr, ax, by); }
+            onMediaHoverExit: mediaPopup.leaveBar()
         }
     }
 
@@ -718,6 +728,26 @@ ShellRoot {
                 switchThemeProc.running = true;
             }
             onOpenTrayMenu: function(item, ax) { trayMenu.openFor(item, ax); }
+            onMediaHoverEnter: function(scr, ax, by) { mediaPopup.enterBar(scr, ax, by); }
+            onMediaHoverExit: mediaPopup.leaveBar()
+        }
+    }
+
+    // Hover Media Quick-Controls Dropdown (LazyLoaded = 0 KB idle RAM, shared across all 7 themes)
+    MediaPopup {
+        id: mediaPopup
+        themeId: root.activeThemeId
+        accentColor: root.themeAccent
+        accentAlt: root.themeAccentAlt
+        accentAura: root.themeAccentAura
+        fgOnAccent: root.themeFgOnAccent
+        bgColor: root.themeBg
+        borderColor: root.themeBorder
+        panelRadius: root.themeRadius
+        onToggleMusic: {
+            musicProc.running = false;
+            musicProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+            musicProc.running = true;
         }
     }
 

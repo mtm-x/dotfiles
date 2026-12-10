@@ -35,6 +35,8 @@ Item {
     signal openThemePicker()
     signal toggleTheme()
     signal openTrayMenu(var trayItem, int anchorX)
+    signal mediaHoverEnter(var targetScreen, int anchorX, int barBottomY)
+    signal mediaHoverExit()
 
     property bool barVisible: true
 
@@ -429,6 +431,12 @@ Item {
                                     hoverEnabled: true
                                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                                     cursorShape: Qt.PointingHandCursor
+                                    onEntered: {
+                                        if (!sumiMediaBox.active) return;
+                                        var p = sumiMediaBox.mapToItem(null, Math.round(sumiMediaBox.width / 2), 0);
+                                        tb.mediaHoverEnter(barWin.modelData, barWin.margins.left + Math.round(p.x), barWin.margins.top + barWin.implicitHeight);
+                                    }
+                                    onExited: tb.mediaHoverExit()
                                     onClicked: function(ev) {
                                         var pl = sumiMediaBox.pl;
                                         if (ev.button === Qt.RightButton) { if (pl) pl.next(); }
@@ -924,6 +932,7 @@ Item {
                                 }
 
                                 Item {
+                                    id: monoMediaBtn
                                     Layout.preferredWidth: monoMediaTxt.implicitWidth + 4
                                     Layout.preferredHeight: 28
 
@@ -943,8 +952,15 @@ Item {
 
                                     MouseArea {
                                         anchors.fill: parent
+                                        hoverEnabled: true
                                         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                                         cursorShape: Qt.PointingHandCursor
+                                        onEntered: {
+                                            if (!monoMediaBox.active) return;
+                                            var p = monoMediaBtn.mapToItem(null, Math.round(monoMediaBtn.width / 2), 0);
+                                            tb.mediaHoverEnter(barWin.modelData, barWin.margins.left + Math.round(p.x), barWin.margins.top + barWin.implicitHeight);
+                                        }
+                                        onExited: tb.mediaHoverExit()
                                         onClicked: function(ev) {
                                             var pl = monoMediaBox.pl;
                                             if (ev.button === Qt.RightButton) { if (pl) pl.next(); }
@@ -1478,6 +1494,26 @@ Item {
                                 hoverEnabled: true
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                                 cursorShape: Qt.PointingHandCursor
+                                property bool overMedia: false
+                                function syncMediaHover(mx) {
+                                    var nowOver = mediaInline.visible && mx >= (mediaInline.mapToItem(centerMa, 0, 0).x - 6);
+                                    if (nowOver && !overMedia) {
+                                        overMedia = true;
+                                        var p = mediaInline.mapToItem(null, Math.round(mediaInline.width / 2), 0);
+                                        tb.mediaHoverEnter(barWin.modelData, barWin.margins.left + Math.round(p.x), barWin.margins.top + barWin.implicitHeight);
+                                    } else if (!nowOver && overMedia) {
+                                        overMedia = false;
+                                        tb.mediaHoverExit();
+                                    }
+                                }
+                                onEntered: syncMediaHover(mouseX)
+                                onPositionChanged: function(ev) { syncMediaHover(ev.x); }
+                                onExited: {
+                                    if (overMedia) {
+                                        overMedia = false;
+                                        tb.mediaHoverExit();
+                                    }
+                                }
                                 onClicked: function(ev) {
                                     var pl = tb.activePlayer();
                                     if (pl && (pl.trackTitle || "") !== "") {

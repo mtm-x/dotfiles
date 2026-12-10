@@ -32,6 +32,8 @@ Item {
     signal openThemePicker()
     signal toggleTheme()
     signal openTrayMenu(var trayItem, int anchorX)
+    signal mediaHoverEnter(var targetScreen, int anchorX, int barBottomY)
+    signal mediaHoverExit()
 
     property bool barVisible: true
 
@@ -437,6 +439,7 @@ Item {
                         }
 
                         Item {
+                            id: kbMediaBox
                             visible: centerIsland.hasMedia
                             Layout.preferredWidth: mediaInner.implicitWidth
                             Layout.preferredHeight: 36
@@ -467,8 +470,15 @@ Item {
 
                             MouseArea {
                                 anchors.fill: parent
+                                hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                                onEntered: {
+                                    if (!centerIsland.hasMedia) return;
+                                    var p = kbMediaBox.mapToItem(null, Math.round(kbMediaBox.width / 2), 0);
+                                    kb.mediaHoverEnter(kbWin.modelData, kbWin.margins.left + Math.round(p.x), kbWin.margins.top + kbWin.implicitHeight);
+                                }
+                                onExited: kb.mediaHoverExit()
                                 onClicked: function(ev) {
                                     var pl = kb.activePlayer();
                                     if (!pl) return;
