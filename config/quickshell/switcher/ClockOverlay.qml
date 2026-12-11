@@ -179,11 +179,18 @@ Item {
         PanelWindow {
             id: clkWin
 
+            property bool _focusReleased: false
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "quickshell-clock"
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: clkWin._focusReleased ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
+
+            Timer {
+                interval: 60
+                running: true
+                onTriggered: clkWin._focusReleased = true
+            }
 
             anchors {
                 top: true
@@ -928,11 +935,18 @@ Item {
         PanelWindow {
             id: clkPickerWin
 
+            property bool _focusReleased: false
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "quickshell-clock"
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: clkPickerWin._focusReleased ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
+
+            Timer {
+                interval: 60
+                running: true
+                onTriggered: clkPickerWin._focusReleased = true
+            }
 
             anchors {
                 top: true

@@ -551,11 +551,18 @@ Item {
         PanelWindow {
             id: launchWin
 
+            property bool _focusReleased: false
             WlrLayershell.namespace: "quickshell-launcher"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: launchWin._focusReleased ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
+
+            Timer {
+                interval: 60
+                running: true
+                onTriggered: launchWin._focusReleased = true
+            }
 
             anchors {
                 top: true

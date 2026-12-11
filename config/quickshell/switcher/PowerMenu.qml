@@ -150,11 +150,18 @@ Item {
         PanelWindow {
             id: pmWin
 
+            property bool _focusReleased: false
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "quickshell-power"
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: pmWin._focusReleased ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
+
+            Timer {
+                interval: 60
+                running: true
+                onTriggered: pmWin._focusReleased = true
+            }
 
             anchors {
                 top: true
@@ -867,11 +874,18 @@ Item {
         PanelWindow {
             id: styleWin
 
+            property bool _focusReleased: false
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "quickshell-power"
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: styleWin._focusReleased ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
+
+            Timer {
+                interval: 60
+                running: true
+                onTriggered: styleWin._focusReleased = true
+            }
 
             anchors {
                 top: true

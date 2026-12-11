@@ -440,11 +440,18 @@ Item {
         PanelWindow {
             id: focusWin
 
+            property bool _focusReleased: false
             WlrLayershell.namespace: "quickshell-focus"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: focusWin._focusReleased ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
+
+            Timer {
+                interval: 60
+                running: true
+                onTriggered: focusWin._focusReleased = true
+            }
 
             anchors { top: true; bottom: true; left: true; right: true }
 

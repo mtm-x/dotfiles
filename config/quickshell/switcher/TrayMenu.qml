@@ -125,11 +125,18 @@ Item {
 
         PanelWindow {
             id: menuWin
+            property bool _focusReleased: false
             WlrLayershell.namespace: "quickshell-tray-menu"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: menuWin._focusReleased ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
+
+            Timer {
+                interval: 60
+                running: true
+                onTriggered: menuWin._focusReleased = true
+            }
 
             anchors {
                 top: true

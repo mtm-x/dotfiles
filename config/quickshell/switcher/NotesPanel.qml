@@ -131,11 +131,18 @@ Item {
         PanelWindow {
             id: notesWin
 
+            property bool _focusReleased: false
             WlrLayershell.namespace: "quickshell-notes"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: notesWin._focusReleased ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
+
+            Timer {
+                interval: 60
+                running: true
+                onTriggered: notesWin._focusReleased = true
+            }
 
             anchors {
                 top: true
