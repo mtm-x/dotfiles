@@ -8,7 +8,7 @@ $git_branch$git_commit$git_state$git_status\
 $python
 $character"""
 
-continuation_prompt = '▶▶ '
+continuation_prompt = '[∙](bright-black) '
 
 
 # style_choices:
