@@ -325,6 +325,7 @@ hl.bind(MOD .. " + V",         hl.dsp.exec_cmd("qs -c switcher ipc call clipboar
 hl.bind(MOD .. " + C",         hl.dsp.exec_cmd("qs -c switcher ipc call clock toggle"),               { description = "Floating clock" })
 hl.bind(MOD .. " + SHIFT + C", hl.dsp.exec_cmd("qs -c switcher ipc call clock picker"),               { description = "Clock style picker" })
 hl.bind(MOD .. " + M",         hl.dsp.exec_cmd(home .. "/.config/personal_scripts/music-scratchpad.sh"), { description = "Music scratchpad (cliamp)" })
+hl.bind(MOD .. " + SHIFT + M", hl.dsp.exec_cmd("qs -c switcher ipc call media toggle"),                   { description = "Media visualizer studio" })
 hl.bind(MOD .. " + SHIFT + B", hl.dsp.exec_cmd("qs -c switcher ipc call bluetooth toggle"),           { description = "Bluetooth popover" })
 hl.bind(MOD .. " + I",         hl.dsp.exec_cmd("qs -c switcher ipc call wifi toggle"),                { description = "Wi-Fi popover" })
 hl.bind(MOD .. " + SHIFT + I", hl.dsp.exec_cmd("qs -c switcher ipc call caffeine toggle"),            { description = "Toggle Caffeine (prevent sleep)" })
@@ -455,6 +456,14 @@ hl.layer_rule({
     match        = { namespace = "^quickshell-media$" },
     blur         = true,
     ignore_alpha = 0.05,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-mediastudio",
+    match        = { namespace = "^quickshell-mediastudio$" },
+    blur         = true,
+    ignore_alpha = 0.6,
     no_anim      = true,
 })
 

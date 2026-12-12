@@ -751,6 +751,49 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "media"
+
+        function toggle(): void {
+            mediaPopup.closeNow();
+            mediaStudio.toggle();
+        }
+
+        function open(): void {
+            mediaPopup.closeNow();
+            mediaStudio.openStudio();
+        }
+
+        function close(): void {
+            mediaStudio.close();
+        }
+
+        function mode(m: string): void {
+            if (m === "bars" || m === "wave" || m === "radial")
+                mediaStudio.setMode(m);
+            else
+                mediaStudio.cycleMode();
+        }
+    }
+
+    // Dedicated Animated Music Visualizer Studio (SUPER + SHIFT + M — LazyLoaded = 0 KB idle RAM)
+    MediaStudio {
+        id: mediaStudio
+        themeId: root.activeThemeId
+        accentColor: root.themeAccent
+        accentAlt: root.themeAccentAlt
+        accentAura: root.themeAccentAura
+        fgOnAccent: root.themeFgOnAccent
+        bgColor: root.themeBg
+        borderColor: root.themeBorder
+        panelRadius: root.themeRadius
+        onToggleMusic: {
+            musicProc.running = false;
+            musicProc.command = ["sh", "-c", "\"$HOME/.config/personal_scripts/music-scratchpad.sh\""];
+            musicProc.running = true;
+        }
+    }
+
     // Native System Tray Context Menu (LazyLoaded = 0 KB idle RAM, shared across all 7 themes)
     TrayMenu {
         id: trayMenu
