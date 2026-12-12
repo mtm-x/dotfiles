@@ -96,6 +96,8 @@ Item {
 
     function resolveIcon(appClass) {
         if (!appClass) return "";
+        // Custom kitty classes (session-manager kitty-ws-N, scratchpads) -> kitty icon
+        appClass = /^(kitty-ws-.+|kitty-session.*|floating-kitty|cliamp-scratchpad|bluetui-window|nmtui-window|tty-clock-window)$/i.test(appClass) ? "kitty" : appClass;
         var entry = DesktopEntries.heuristicLookup(appClass);
         if (entry && entry.icon)
             return Quickshell.iconPath(entry.icon, true);
@@ -330,7 +332,7 @@ Item {
                                 delegate: Item {
                                     id: mWin
                                     readonly property var ipcObj: modelData ? (modelData.lastIpcObject || {}) : {}
-                                    readonly property string cls: ipcObj.class || ipcObj.initialClass || ""
+                                    readonly property string cls: ipcObj.class || ipcObj.initialClass || ((modelData && modelData.wayland) ? (modelData.wayland.appId || "") : "")
                                     readonly property string ico: mb.resolveIcon(cls)
                                     readonly property bool focused: modelData ? modelData.activated : false
                                     readonly property bool valid: modelData && modelData.workspace && modelData.workspace.id > 0

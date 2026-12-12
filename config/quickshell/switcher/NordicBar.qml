@@ -96,6 +96,8 @@ Item {
 
     function resolveIcon(appClass) {
         if (!appClass) return "";
+        // Custom kitty classes (session-manager kitty-ws-N, scratchpads) -> kitty icon
+        appClass = /^(kitty-ws-.+|kitty-session.*|floating-kitty|cliamp-scratchpad|bluetui-window|nmtui-window|tty-clock-window)$/i.test(appClass) ? "kitty" : appClass;
         var entry = DesktopEntries.heuristicLookup(appClass);
         if (entry && entry.icon)
             return Quickshell.iconPath(entry.icon, true);
@@ -153,7 +155,7 @@ Item {
         var t = Hyprland.activeToplevel;
         if (!t) return { icon: "", title: "" };
         var ipc = t.lastIpcObject || {};
-        var cls = ipc.class || ipc.initialClass || "";
+        var cls = ipc.class || ipc.initialClass || (t.wayland ? (t.wayland.appId || "") : "");
         var title = t.title || cls || "";
         if (title.length > 36) title = title.slice(0, 35) + "…";
         return { icon: nb.resolveIcon(cls), title: title };

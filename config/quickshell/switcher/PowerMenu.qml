@@ -55,10 +55,10 @@ Item {
     readonly property var actions: [
         { id: "lock",      label: "Lock",      keyLabel: "L", icon: "󰌾", key: Qt.Key_L, danger: false, cmd: "pidof hyprlock || hyprlock" },
         { id: "suspend",   label: "Sleep",     keyLabel: "S", icon: "󰤄", key: Qt.Key_S, danger: false, cmd: "systemctl suspend" },
-        { id: "logout",    label: "Logout",    keyLabel: "E", icon: "󰍃", key: Qt.Key_E, danger: false, cmd: "hyprctl eval 'hl.dispatch(hl.dsp.exit())'" },
+        { id: "logout",    label: "Logout",    keyLabel: "E", icon: "󰍃", key: Qt.Key_E, danger: false, cmd: "systemctl --user is-enabled --quiet session-shutdown-guard.service && timeout 4 python3 \"$HOME/.config/personal_scripts/session-manager.py\" save --kind shutdown >/dev/null 2>&1; hyprctl eval 'hl.dispatch(hl.dsp.exit())'" },
         { id: "hibernate", label: "Hibernate", keyLabel: "H", icon: "󰒲", key: Qt.Key_H, danger: false, cmd: "systemctl hibernate" },
-        { id: "reboot",    label: "Reboot",    keyLabel: "R", icon: "󰜉", key: Qt.Key_R, danger: false, cmd: "systemctl reboot" },
-        { id: "shutdown",  label: "Power",     keyLabel: "P", icon: "󰐥", key: Qt.Key_P, danger: true,  cmd: "systemctl poweroff" }
+        { id: "reboot",    label: "Reboot",    keyLabel: "R", icon: "󰜉", key: Qt.Key_R, danger: false, cmd: "systemctl --user is-enabled --quiet session-shutdown-guard.service && timeout 4 python3 \"$HOME/.config/personal_scripts/session-manager.py\" save --kind shutdown >/dev/null 2>&1; systemctl reboot" },
+        { id: "shutdown",  label: "Power",     keyLabel: "P", icon: "󰐥", key: Qt.Key_P, danger: true,  cmd: "systemctl --user is-enabled --quiet session-shutdown-guard.service && timeout 4 python3 \"$HOME/.config/personal_scripts/session-manager.py\" save --kind shutdown >/dev/null 2>&1; systemctl poweroff" }
     ]
 
     Process {

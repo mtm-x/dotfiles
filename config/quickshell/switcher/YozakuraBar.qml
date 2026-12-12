@@ -155,6 +155,8 @@ Item {
     function resolveIcon(cls) {
         var raw = (cls || "").trim();
         if (!raw) return "";
+        // Custom kitty classes (session-manager kitty-ws-N, scratchpads) -> kitty icon
+        raw = /^(kitty-ws-.+|kitty-session.*|floating-kitty|cliamp-scratchpad|bluetui-window|nmtui-window|tty-clock-window)$/i.test(raw) ? "kitty" : raw;
         var low = raw.toLowerCase();
         var map = {
             "kitty": "kitty",
@@ -330,7 +332,7 @@ Item {
                             delegate: Item {
                                 id: yzApp
                                 readonly property var ipcObj: modelData ? (modelData.lastIpcObject || {}) : {}
-                                readonly property string cls: ipcObj.class || ipcObj.initialClass || ""
+                                readonly property string cls: ipcObj.class || ipcObj.initialClass || ((modelData && modelData.wayland) ? (modelData.wayland.appId || "") : "")
                                 readonly property string ico: yz.resolveIcon(cls)
                                 readonly property bool focused: modelData ? modelData.activated : false
                                 readonly property bool valid: modelData && modelData.workspace && modelData.workspace.id > 0

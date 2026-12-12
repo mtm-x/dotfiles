@@ -1,0 +1,8 @@
+[Unit]
+Description=Hyprland/Kitty/Vim Session Periodic Autosave
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.config/personal_scripts/session-manager.py save --kind autosave --if-changed
+Nice=15
+IOSchedulingClass=idle

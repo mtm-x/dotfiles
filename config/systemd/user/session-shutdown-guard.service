@@ -1,0 +1,12 @@
+[Unit]
+Description=Pre-Shutdown Session Snapshot Inhibitor Daemon
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.config/personal_scripts/session-shutdown-guard.py
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

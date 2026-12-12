@@ -332,6 +332,8 @@ hl.bind(MOD .. " + SHIFT + I", hl.dsp.exec_cmd("qs -c switcher ipc call caffeine
 hl.bind(MOD .. " + K",         hl.dsp.exec_cmd("qs -c switcher ipc call focus toggle"),               { description = "Focus Hub (Pomodoro & Tasks)" })
 hl.bind(MOD .. " + SHIFT + K", hl.dsp.exec_cmd("qs -c switcher ipc call focus toggleRun"),            { description = "Start/pause Pomodoro timer" })
 hl.bind(MOD .. " + O",         hl.dsp.exec_cmd("qs -c switcher ipc call notes toggle"),               { description = "Quick scratchpad notes" })
+hl.bind(MOD .. " + R",         hl.dsp.exec_cmd("qs -c switcher ipc call session toggle"),             { description = "Session restore & profiles" })
+hl.bind(MOD .. " + SHIFT + R", hl.dsp.exec_cmd("python3 " .. home .. "/.config/personal_scripts/session-manager.py save --kind manual --notify"), { description = "Quick-save session snapshot" })
 hl.bind(MOD .. " + SHIFT + W", hl.dsp.exec_cmd("qs -c switcher ipc call wallpaper toggle"),           { description = "Wallpaper coverflow picker" })
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("kitty --single-instance -e sh -c 'command -v btop >/dev/null && exec btop || exec htop'"), { description = "System monitor" })
 
@@ -579,6 +581,14 @@ hl.layer_rule({
     no_anim      = true,
 })
 
+hl.layer_rule({
+    name         = "quickshell-session",
+    match        = { namespace = "^quickshell-session$" },
+    blur         = true,
+    ignore_alpha = 0.05,
+    no_anim      = true,
+})
+
 ----------------------
 ---- WINDOW RULES ----
 ----------------------
@@ -634,9 +644,26 @@ hl.window_rule({
 
 hl.window_rule({
     name    = "kitty-fullscreen-opaque",
-    match   = { class = "^(kitty)$", fullscreen = true },
+    match   = { class = "^(kitty|kitty-ws-([0-9]+|scratchpad))$", fullscreen = true },
     opaque  = true,
     opacity = "1.0 1.0 1.0",
+})
+
+-- Session Manager: per-workspace Kitty placement while keeping --single-instance RAM sharing
+for i = 1, 15 do
+    hl.window_rule({
+        name      = "kitty-session-ws-" .. i,
+        match     = { class = "^(kitty-ws-" .. i .. ")$" },
+        workspace = tostring(i) .. " silent",
+        opacity   = "0.88 0.84 1.0",
+    })
+end
+
+hl.window_rule({
+    name      = "kitty-session-scratchpad",
+    match     = { class = "^(kitty-ws-scratchpad)$" },
+    workspace = "special:scratchpad silent",
+    opacity   = "0.88 0.84 1.0",
 })
 
 hl.window_rule({

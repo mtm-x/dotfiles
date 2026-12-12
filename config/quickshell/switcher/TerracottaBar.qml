@@ -95,7 +95,7 @@ Item {
             var w = wins[i];
             if (w && w.activated && w.workspace && w.workspace.id > 0) {
                 var obj = w.lastIpcObject || {};
-                var cls = obj.class || obj.initialClass || "";
+                var cls = obj.class || obj.initialClass || (w.wayland ? (w.wayland.appId || "") : "");
                 var title = obj.title || cls || "";
                 return { cls: cls, title: title, icon: resolveIcon(cls) };
             }
@@ -164,6 +164,8 @@ Item {
     function resolveIcon(cls) {
         var raw = (cls || "").trim();
         if (!raw) return "";
+        // Custom kitty classes (session-manager kitty-ws-N, scratchpads) -> kitty icon
+        raw = /^(kitty-ws-.+|kitty-session.*|floating-kitty|cliamp-scratchpad|bluetui-window|nmtui-window|tty-clock-window)$/i.test(raw) ? "kitty" : raw;
         var low = raw.toLowerCase();
         var map = {
             "kitty": "kitty",

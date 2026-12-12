@@ -263,11 +263,12 @@ Item {
             var t = toplevels[i];
             if (!t || !t.workspace || t.workspace.id <= 0) continue;
             var ipc = t.lastIpcObject || {};
-            var appClass = ipc.class || ipc.initialClass || "";
-            var entry = appClass ? DesktopEntries.heuristicLookup(appClass) : null;
+            var appClass = ipc.class || ipc.initialClass || (t.wayland ? (t.wayland.appId || "") : "");
+            var iconClass = /^(kitty-ws-.+|kitty-session.*|floating-kitty|cliamp-scratchpad|bluetui-window|nmtui-window|tty-clock-window)$/i.test(appClass) ? "kitty" : appClass;
+            var entry = iconClass ? DesktopEntries.heuristicLookup(iconClass) : null;
             var iconUrl = "";
             if (entry && entry.icon) iconUrl = Quickshell.iconPath(entry.icon, true);
-            if (!iconUrl && appClass) iconUrl = Quickshell.iconPath(appClass.toLowerCase(), true);
+            if (!iconUrl && iconClass) iconUrl = Quickshell.iconPath(iconClass.toLowerCase(), true);
             var title = t.title || appClass || "Window";
             list.push({
                 kind: "window",

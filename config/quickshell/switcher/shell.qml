@@ -318,6 +318,8 @@ ShellRoot {
 
     function resolveIcon(appClass) {
         if (!appClass) return "";
+        // Custom kitty classes (session-manager kitty-ws-N, scratchpads) -> kitty icon
+        appClass = /^(kitty-ws-.+|kitty-session.*|floating-kitty|cliamp-scratchpad|bluetui-window|nmtui-window|tty-clock-window)$/i.test(appClass) ? "kitty" : appClass;
         var entry = DesktopEntries.heuristicLookup(appClass);
         if (entry && entry.icon)
             return Quickshell.iconPath(entry.icon, true);
@@ -333,7 +335,7 @@ ShellRoot {
             if (!t || !t.workspace || t.workspace.id <= 0)
                 continue;
             var ipc = t.lastIpcObject || {};
-            var appClass = ipc.class || ipc.initialClass || "";
+            var appClass = ipc.class || ipc.initialClass || (t.wayland ? (t.wayland.appId || "") : "");
             list.push({
                 address: t.address,
                 title: t.title || appClass || "Window",
@@ -1087,6 +1089,36 @@ ShellRoot {
 
     NotesPanel {
         id: notesPanel
+        themeId: root.activeThemeId
+        accentColor: root.themeAccent
+        fgOnAccent: root.themeFgOnAccent
+        borderColor: root.themeBorder
+        panelRadius: root.themeRadius
+    }
+
+    // Session Manager: Save/Restore Hyprland + Kitty + Vim Snapshots & Profiles (LazyLoaded = 0 KB idle)
+    IpcHandler {
+        target: "session"
+
+        function toggle(): void {
+            sessionPanel.toggle();
+        }
+
+        function open(): void {
+            sessionPanel.openPanel();
+        }
+
+        function close(): void {
+            sessionPanel.close();
+        }
+
+        function quickSave(): void {
+            sessionPanel.quickSave();
+        }
+    }
+
+    SessionPanel {
+        id: sessionPanel
         themeId: root.activeThemeId
         accentColor: root.themeAccent
         fgOnAccent: root.themeFgOnAccent
