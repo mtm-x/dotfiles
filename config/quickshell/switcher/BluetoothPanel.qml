@@ -113,7 +113,10 @@ Item {
         if (dev.connected || dev.state === BluetoothDeviceState.Connecting) {
             try { dev.disconnect(); } catch (e) {}
         } else if (dev.paired) {
-            try { dev.connect(); } catch (e) {}
+            try {
+                if (!dev.trusted) dev.trusted = true;
+                dev.connect();
+            } catch (e) {}
         } else {
             try {
                 dev.trusted = true;

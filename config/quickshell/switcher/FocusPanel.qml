@@ -92,7 +92,7 @@ Item {
         for (var i = 0; i < taskLists.length; i++) {
             if (taskLists[i].id === activeListId) return taskLists[i];
         }
-        return taskLists.length > 0 ? taskLists[0] : { id: "today", title: "Today", tasks: [] };
+        return taskLists.length > 0 ? taskLists[0] : null;  // no lists at all is allowed
     }
 
     readonly property var activeTasks: activeListObj ? (activeListObj.tasks || []) : []
@@ -236,6 +236,15 @@ Item {
     }
 
     function updateActiveListTasks(fn) {
+        // No lists (user deleted them all): adding a task creates a fresh "Tasks" list so the
+        // task isn't silently dropped.
+        if (!fp.activeListObj) {
+            var nid = "list_" + String(Date.now()) + "_" + Math.floor(Math.random() * 1000);
+            fp.taskLists = [{ id: nid, title: "Tasks", tasks: fn([]) }];
+            fp.activeListId = nid;
+            saveTasks();
+            return;
+        }
         var updated = [];
         for (var i = 0; i < fp.taskLists.length; i++) {
             var lst = fp.taskLists[i];
@@ -274,7 +283,6 @@ Item {
     }
 
     function deleteList(listId) {
-        if (fp.taskLists.length <= 1) return;
         var next = [];
         for (var i = 0; i < fp.taskLists.length; i++) {
             var lst = fp.taskLists[i];
@@ -287,7 +295,7 @@ Item {
             }
         }
         fp.taskLists = next;
-        if (fp.activeListId === listId && next.length > 0) fp.activeListId = next[0].id;
+        if (fp.activeListId === listId) fp.activeListId = next.length > 0 ? next[0].id : "";
         saveTasks();
     }
 
@@ -415,9 +423,10 @@ Item {
                     if (Array.isArray(parsed)) {
                         fp.taskLists = [{ id: "today", title: "Today", tasks: parsed }];
                         fp.activeListId = "today";
-                    } else if (parsed && Array.isArray(parsed.lists) && parsed.lists.length > 0) {
+                    } else if (parsed && Array.isArray(parsed.lists)) {
+                        // An empty array is a valid state (every list deleted), keep it.
                         fp.taskLists = parsed.lists;
-                        fp.activeListId = parsed.activeListId || parsed.lists[0].id;
+                        fp.activeListId = parsed.activeListId || (parsed.lists.length > 0 ? parsed.lists[0].id : "");
                     }
                 } catch (e) {
                     fp.taskLists = [{ id: "today", title: "Today", tasks: [] }];
@@ -802,6 +811,7 @@ Item {
 
                                     Text {
                                         id: renListBtn
+                                        visible: fp.taskLists.length > 0
                                         text: "󰏫"
                                         color: renMa.containsMouse ? "#f4f1ea" : "#63636c"
                                         font.family: fp.iconFont
@@ -827,7 +837,7 @@ Item {
 
                                     Text {
                                         id: delListBtn
-                                        visible: fp.taskLists.length > 1
+                                        visible: fp.taskLists.length > 0
                                         text: "󰆴"
                                         color: delListMa.containsMouse ? "#f87171" : "#63636c"
                                         font.family: fp.iconFont
